@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Symphon fork only. Kept apart from strings.xml, which Crowdin overwrites. -->
+<resources>
+    <string name="reset_recommendations_option_history">История и статистика прослушивания</string>
+    <string name="reset_recommendations_option_search">История поиска и недавние запросы</string>
+    <string name="reset_recommendations_option_home">Кэш и данные главной (сохранённая страница, похожие треки, быстрый доступ)</string>
+    <string name="reset_recommendations_signed_in">Вы вошли в аккаунт. «Быстрый выбор», «Слушать снова», миксы и большинство других блоков главной приходят из аккаунта YouTube Music, поэтому очистка данных на устройстве их не меняет.</string>
+    <string name="reset_recommendations_signed_out">Вы не вошли в аккаунт. Если выбраны данные главной, приложение запросит у YouTube новый анонимный идентификатор и загрузит страницу заново. Часть блоков одинакова для всех в вашем регионе.</string>
+    <string name="reset_recommendations_delete_account">Удалить историю и в аккаунте YouTube Music</string>
+    <string name="reset_recommendations_delete_account_warning">Это необратимо. Выбранная история просмотров и поиска будет удалена из аккаунта на всех ваших устройствах. Лайки и подписки останутся.</string>
+    <string name="reset_recommendations_delete_account_needs_sync">Историю прослушивания в аккаунте можно удалить только при включённой синхронизации с YouTube Music и не приостановленной истории.</string>
+    <string name="reset_recommendations_deleting_watch">Удаление истории прослушивания из аккаунта, удалено: %1$d</string>
+    <string name="reset_recommendations_deleting_search">Удаление истории поиска из аккаунта, удалено: %1$d</string>
+    <string name="reset_recommendations_account_cancelled">Остановлено. Уже удалённые из аккаунта записи не вернутся (%1$d). На этом устройстве ничего не стёрто.</string>
+    <string name="reset_recommendations_account_failed">Не удалось до конца удалить историю в аккаунте (удалено: %1$d). На этом устройстве ничего не стёрто. Остальное можно удалить в разделе «Мои действия» Google.</string>
+    <string name="reset_recommendations_done_list">Сброшено на этом устройстве:</string>
+    <string name="reset_recommendations_done_account">Выбранная история удалена из аккаунта YouTube. Рекомендации обновляются не сразу, а лайки и подписки продолжают на них влиять.</string>
+    <string name="reset_recommendations_done_unchanged">История прослушивания в аккаунте не менялась, поэтому «Быстрый выбор», «Слушать снова» и миксы могут остаться прежними. Чтобы изменить их, удалите свои действия в разделе «Мои действия» Google.</string>
+    <string name="reset_recommendations_done_new_visitor">Приложение получило новый анонимный идентификатор, и YouTube собирает главную заново. Часть блоков общая для всего региона и может повторяться.</string>
+    <string name="reset_recommendations_done_old_visitor">Не удалось получить новый анонимный идентификатор, поэтому блоки YouTube могут не измениться. Повторите при подключении к интернету.</string>
+    <string name="reset_recommendations_searches_not_hidden">Не удалось загрузить запросы, сохранённые в аккаунте, поэтому они могут отображаться. Повторите при подключении к интернету.</string>
+</resources>
