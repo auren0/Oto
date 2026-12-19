@@ -145,13 +145,14 @@ fun playbackNormalizationGain(
     enabled: Boolean,
     level: LoudnessLevel = LoudnessLevel.BALANCED,
     perceptualLoudnessDb: Double? = null,
+    attenuateOnly: Boolean = false,
 ): Float {
     if (!enabled) return 1f
     val measuredLufs =
         perceptualLoudnessDb?.takeIf { it.isFinite() }
             ?: loudnessDb?.takeIf { it.isFinite() }?.let { it + LoudnessLevel.AGGRESSIVE.targetLufs }
             ?: return 1f
-    val gainMb = ((level.targetLufs - measuredLufs) * 100.0).toInt().coerceIn(-1500, 300)
+    val gainMb = ((level.targetLufs - measuredLufs) * 100.0).toInt().coerceIn(-1500, if (attenuateOnly) 0 else 300)
     return 10.0.pow(gainMb / 2000.0).toFloat()
 }
 

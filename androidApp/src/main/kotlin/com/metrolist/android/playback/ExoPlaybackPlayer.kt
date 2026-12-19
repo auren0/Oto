@@ -1139,7 +1139,12 @@ class ExoPlaybackPlayer(
                 Triple(
                     EqualizerProfiles.configuration,
                     Settings.shared.skipSilence to Settings.shared.crossfadeEnabled,
-                    Triple(Settings.shared.audioNormalization, Settings.shared.loudnessLevel, Settings.shared.volumeLimit),
+                    listOf(
+                        Settings.shared.audioNormalization,
+                        Settings.shared.loudnessLevel,
+                        Settings.shared.normalizationAttenuateOnly,
+                        Settings.shared.volumeLimit,
+                    ),
                 )
             }.combine(AudioSpectrumMeter.hasConsumers) { _, _ -> Unit }
                 .collect { applyAudioPreferences() }
@@ -2432,6 +2437,7 @@ class ExoPlaybackPlayer(
             enabled = Settings.shared.audioNormalization,
             level = Settings.shared.loudnessLevel,
             perceptualLoudnessDb = this?.perceptualLoudnessDb,
+                attenuateOnly = Settings.shared.normalizationAttenuateOnly,
         )
 
     override fun startNextPlayback(): Boolean {

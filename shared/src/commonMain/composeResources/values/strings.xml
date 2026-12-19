@@ -6071,4 +6071,8 @@
     <string name="volume_limit">Volume limiter</string>
     <!-- Translators: Supporting text of the volume limiter slider. -->
     <string name="volume_limit_description">Lowers the player volume. 100% leaves it unchanged. Does not apply to casting.</string>
+    <!-- Translators: Switch under audio normalization. -->
+    <string name="normalization_attenuate_only">Only lower volume</string>
+    <!-- Translators: Supporting text of the "Only lower volume" switch. -->
+    <string name="normalization_attenuate_only_description">Normalization turns loud songs down and never boosts quiet ones</string>
 </resources>

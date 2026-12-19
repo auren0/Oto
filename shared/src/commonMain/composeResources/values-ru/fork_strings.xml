@@ -21,4 +21,6 @@
     <string name="reset_recommendations_searches_not_hidden">Не удалось загрузить запросы, сохранённые в аккаунте, поэтому они могут отображаться. Повторите при подключении к интернету.</string>
     <string name="volume_limit">Ограничитель громкости</string>
     <string name="volume_limit_description">Снижает громкость плеера. 100% — без изменений. На трансляцию не действует.</string>
+    <string name="normalization_attenuate_only">Только ослаблять</string>
+    <string name="normalization_attenuate_only_description">Нормализация делает громкие треки тише и не усиливает тихие</string>
 </resources>

@@ -112,6 +112,7 @@ import coil3.toBitmap
 import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.playback.LocalPlayerConnection
+import com.metrolist.android.playback.toggleMute
 import com.metrolist.android.ui.player.MusicVideoSurface
 import com.metrolist.android.ui.theme.PlayerColorExtractor
 import com.metrolist.shared.constants.MiniPlayerHeight
@@ -401,7 +402,7 @@ fun MiniPlayer(
                 onTogglePlay = {
                     hapticManager.perform(HapticEvent.PRESS)
                     if (isListenTogetherGuest) {
-                        playerConnection.setVolume(if (volume > 0.01f) 0f else 1f)
+                        playerConnection.toggleMute()
                     } else {
                         playerConnection.togglePlayPause()
                     }
@@ -502,7 +503,7 @@ fun MiniPlayer(
             onTogglePlayPause = {
                 hapticManager.toggle(if (isListenTogetherGuest) isMuted else !isPlaying)
                 if (isListenTogetherGuest) {
-                    playerConnection.setVolume(if (volume > 0.01f) 0f else 1f)
+                    playerConnection.toggleMute()
                 } else {
                     playerConnection.togglePlayPause()
                 }

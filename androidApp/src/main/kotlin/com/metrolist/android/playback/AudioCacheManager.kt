@@ -48,6 +48,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.audioCacheBudget
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.isPublisherPodcast
+import com.metrolist.shared.youtube.playback.cachedFormatKeepingLoudness
 import com.metrolist.shared.youtube.playback.toCachedFormatEntity
 import com.metrolist.shared.youtube.playback.withCachedFormat
 import kotlinx.coroutines.CancellationException
@@ -1143,6 +1144,7 @@ class AudioCacheManager(
                         val now = System.currentTimeMillis()
                         val storedBytes = audioSize(path).takeIf { it >= 0 } ?: sourceBytes
                         val artist = song.artists.joinToString(", ") { it.name }.ifBlank { getString(Res.string.unknown_artist) }
+                        val previousFormat = database.dao().format(song.id).first()
                         database.withDatabaseTransaction {
                             database.dao().upsertHistorySong(song)
                             database.dao().upsert(
@@ -1161,7 +1163,8 @@ class AudioCacheManager(
                                     kind = kind,
                                 ),
                             )
-                            resource.toCachedFormatEntity(song.id, storedMimeType, storedBytes)?.let { database.dao().upsert(it) }
+                            val format = resource.toCachedFormatEntity(song.id, storedMimeType, storedBytes)
+                            resource.cachedFormatKeepingLoudness(format, previousFormat)?.let { database.dao().upsert(it) }
                             if (kind == KIND_DOWNLOAD) {
                                 database.dao().updateDownloadedInfo(song.id, true, Clock.System.now().toLocalDateTime(TimeZone.UTC))
                                 database.dao().updateCachedInfo(song.id, false)

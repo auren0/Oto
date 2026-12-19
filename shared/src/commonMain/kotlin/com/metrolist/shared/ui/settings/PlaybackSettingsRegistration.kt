@@ -254,6 +254,16 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 settings.loudnessLevel = LoudnessLevel.valueOf(it)
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
+            switch(
+                id = "normalizationAttenuateOnly",
+                title = stringResource(Res.string.normalization_attenuate_only),
+                description = stringResource(Res.string.normalization_attenuate_only_description),
+                checked = settings.normalizationAttenuateOnly,
+                enabled = settings.audioNormalization,
+            ) {
+                settings.normalizationAttenuateOnly = it
+                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+            }
             if (host.platform != SettingsPlatform.IOS) {
                 inlineSlider(
                     id = "volumeLimit",

@@ -646,7 +646,9 @@ class MusicPlayer internal constructor(
                 }
         }
         scope.launch {
-            snapshotFlow { Settings.shared.audioNormalization to Settings.shared.loudnessLevel }.distinctUntilChanged().collect {
+            snapshotFlow {
+                Triple(Settings.shared.audioNormalization, Settings.shared.loudnessLevel, Settings.shared.normalizationAttenuateOnly)
+            }.distinctUntilChanged().collect {
                 applyPlaybackVolume()
                 sampleChanges.trySend(Unit)
             }
@@ -654,7 +656,9 @@ class MusicPlayer internal constructor(
         scope.launch {
             combine(
                 snapshotFlow { EqualizerProfiles.configuration.isIdentity },
-                snapshotFlow { Settings.shared.audioNormalization to Settings.shared.loudnessLevel },
+                snapshotFlow {
+                    Triple(Settings.shared.audioNormalization, Settings.shared.loudnessLevel, Settings.shared.normalizationAttenuateOnly)
+                },
                 _playbackPitch,
                 AudioSpectrumMeter.hasConsumers,
             ) { eqIdentity, normalization, pitch, meterActive ->
@@ -869,6 +873,7 @@ class MusicPlayer internal constructor(
             Settings.shared.audioNormalization,
             Settings.shared.loudnessLevel,
             resource?.perceptualLoudnessDb,
+            Settings.shared.normalizationAttenuateOnly,
         )
 
     private fun needsAudioTap(resource: PlaybackResource?): Boolean {
@@ -1718,12 +1723,13 @@ class MusicPlayer internal constructor(
     private fun applyPlaybackVolume(positionMs: Long = nativePositionMs()) {
         val normalizationEnabled = Settings.shared.audioNormalization
         val level = Settings.shared.loudnessLevel
+        val attenuateOnly = Settings.shared.normalizationAttenuateOnly
         val resource = _currentPlaybackResource.value
         val nextResource = preparedPlayback?.resource
         val currentNormalizationGain =
-            playbackNormalizationGain(resource?.loudnessDb, normalizationEnabled, level, resource?.perceptualLoudnessDb)
+            playbackNormalizationGain(resource?.loudnessDb, normalizationEnabled, level, resource?.perceptualLoudnessDb, attenuateOnly)
         val nextNormalizationGain =
-            playbackNormalizationGain(nextResource?.loudnessDb, normalizationEnabled, level, nextResource?.perceptualLoudnessDb)
+            playbackNormalizationGain(nextResource?.loudnessDb, normalizationEnabled, level, nextResource?.perceptualLoudnessDb, attenuateOnly)
         // Keep AirPlay attenuation before the limiter on both sides of the handoff.
         val mixedGain = bridgeOverlap?.mixedGain
         audioTapGain.value = mixedGain ?: tapNormalizationGain(currentNormalizationGain)
@@ -1751,7 +1757,7 @@ class MusicPlayer internal constructor(
             )
         if (fading != null) {
             val tailNormalizationGain =
-                playbackNormalizationGain(fading.resource?.loudnessDb, normalizationEnabled, level, fading.resource?.perceptualLoudnessDb)
+                playbackNormalizationGain(fading.resource?.loudnessDb, normalizationEnabled, level, fading.resource?.perceptualLoudnessDb, attenuateOnly)
             fading.audioTapGain.value = tapNormalizationGain(tailNormalizationGain)
             fading.player.volume =
                 playbackOutputGain(

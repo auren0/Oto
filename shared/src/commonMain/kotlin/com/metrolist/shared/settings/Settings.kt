@@ -511,6 +511,7 @@ class Settings(
 
     var audioQuality by preference("AUTO")
     var audioNormalization by preference(false)
+    var normalizationAttenuateOnly by preference(false)
     var loudnessLevel by preference(LoudnessLevelKey, LoudnessLevel.BALANCED)
     var volume by preference(0.7f)
     var volumeLimit by preference(100)

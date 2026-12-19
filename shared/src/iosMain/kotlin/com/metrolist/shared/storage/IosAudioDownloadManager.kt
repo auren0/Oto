@@ -27,6 +27,7 @@ import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import com.metrolist.shared.youtube.playback.cachedFormatKeepingLoudness
 import com.metrolist.shared.youtube.playback.toCachedFormatEntity
 import com.metrolist.shared.youtube.playback.withCachedFormat
 import io.ktor.client.HttpClient
@@ -904,7 +905,7 @@ class IosAudioDownloadManager(
                                     contentLengthBytes = resource.contentLengthBytes?.takeIf { it > 0L } ?: size,
                                 )
                             if (format != null) {
-                                dao.upsert(format)
+                                dao.upsert(resource.cachedFormatKeepingLoudness(format, dao.format(song.id).first()) ?: format)
                             } else {
                                 dao.deleteFormat(song.id)
                             }
