@@ -106,7 +106,7 @@ import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.DesktopDensityProvider
-import com.metrolist.desktop.ui.theme.MetrolistTheme
+import com.metrolist.desktop.ui.theme.MiniplayerTheme
 import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.utils.WindowDragHandle
@@ -229,7 +229,7 @@ fun MiniplayerWindow() {
         val correctHyprlandFrame =
             frame != null && OsUtil.isLinux && WaylandScale.isWayland() &&
                 !Settings.shared.disableWaylandScaleFix && WaylandScale.isHyprland()
-        MetrolistTheme {
+        MiniplayerTheme {
             DesktopDensityProvider(useWindowOriginForScale = correctHyprlandFrame) {
                 val scale = LocalDensity.current.density
                 val awtTransform = if (correctHyprlandFrame) frame?.graphicsConfiguration?.defaultTransform else null

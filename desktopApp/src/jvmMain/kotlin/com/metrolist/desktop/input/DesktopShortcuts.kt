@@ -37,6 +37,7 @@ import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.web.DesktopWebViewAvailability
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.ClearFocusOnOutsidePress
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.playback.LocalPlaybackKeyFocus
 import com.metrolist.shared.ui.playback.PlaybackKeyFocus
@@ -198,7 +199,7 @@ fun DesktopShortcutLayer(
         InterceptPlatformTextInput(
             interceptor = textInputInterceptor,
         ) {
-            Box(modifier = boxModifier) { content() }
+            ClearFocusOnOutsidePress(modifier = boxModifier, onClear = { clearFocus() }) { content() }
         }
     }
 }
