@@ -59,6 +59,7 @@ class DiscordAuth(
     private val redirectUri: String = DISCORD_REDIRECT_URI
 
     fun createSession(): DiscordAuthSession {
+        check(DISCORD_APP_ID != 0L) { "Discord application ID is not configured" }
         val pkce = generatePkcePair()
         val state = generateState()
 
@@ -163,7 +164,7 @@ class DiscordAuth(
 
     companion object {
         private const val TAG = "DiscordSvc"
-        private const val DISCORD_APP_ID = 1447278780795064401L
+        private const val DISCORD_APP_ID = 0L // Fork: set your own Discord application ID.
         private const val DISCORD_OAUTH_AUTHORIZE = "https://discord.com/oauth2/authorize"
         private const val DISCORD_OAUTH_TOKEN = "https://discord.com/api/v10/oauth2/token"
         private const val DISCORD_REDIRECT_URI = "metrolist-auth://discord/callback"

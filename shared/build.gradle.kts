@@ -644,13 +644,8 @@ val committedLastFmSecret = lastFmProperties.getProperty("LASTFM_SECRET").orEmpt
 // before this callback, so mixed builds use the reproducible values for every target.
 val buildsFoss = objects.property<Boolean>()
 gradle.taskGraph.whenReady {
-    val foss = hasTask(":androidApp:compileFossReleaseKotlin")
-    if (foss) {
-        require(committedLastFmKey.isNotEmpty() && committedLastFmSecret.isNotEmpty()) {
-            "lastfm.properties must define LASTFM_API_KEY and LASTFM_SECRET for the FOSS build"
-        }
-    }
-    buildsFoss.set(foss)
+    // Fork: lastfm.properties is intentionally empty, so FOSS builds no longer require a key.
+    buildsFoss.set(hasTask(":androidApp:compileFossReleaseKotlin"))
 }
 
 val generateBuildConfig =
