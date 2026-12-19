@@ -81,9 +81,7 @@ Skiko's `SOFTWARE_*` backends rasterise the whole window on the CPU for every re
 
 ## Icons and attribution
 
-Shared glyphs come from Google's [Material Symbols](https://github.com/google/material-design-icons/tree/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/symbols/web) under [Apache 2.0](../assets/material-symbols/LICENSE). `scripts/generate_material_symbols.py` pins the source revision and glyph mapping. Keep weight 400, grade 0, optical size 24, fill and mirroring consistent with that mapping.
-
-Run `python3 scripts/generate_material_symbols.py regen`, then `verify`. For an upstream refresh, pass `--revision <full-sha>`, update `UPSTREAM_REVISION` and record the SHA in the commit body. `taskbar` regenerates Windows ICOs with `rsvg-convert` and Pillow. Run `python3 scripts/test_generate_material_symbols.py` after generator changes.
+Shared glyphs are [Fluent System Icons](https://github.com/microsoft/fluentui-system-icons) under [MIT](../assets/fluent-icons/LICENSE), 24 px, Regular by default and Filled for selected and transport states. `scripts/fluent_icons.py` pins the package version and mapping; see [development.md](development.md). The `Explicit` badge and the Windows taskbar ICOs remain [Material Symbols](../assets/material-symbols/LICENSE) from `scripts/generate_material_symbols.py`.
 
 Gradient artwork lives in `assets/app-icons/gradient/`; the alternate icons are by Kayé and Tenzor. Launcher, brand and tray art are separate from Material Symbols. Preserve their source artwork and notices. Last.fm artist biographies keep their attribution link to Last.fm.
 

@@ -2,6 +2,7 @@
 """Reapply the Symphon name and identifiers. Safe to run again after merging upstream."""
 
 import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -141,6 +142,9 @@ def main():
     }
     for file, pairs in literals.items():
         replace_literals(file, pairs)
+
+    # Upstream merges bring back Material glyphs.
+    runpy.run_path(str(Path(__file__).with_name("fluent_icons.py")), run_name="__main__")
 
 
 if __name__ == "__main__":
