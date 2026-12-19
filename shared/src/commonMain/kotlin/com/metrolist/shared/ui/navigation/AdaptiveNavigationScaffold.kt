@@ -631,6 +631,9 @@ private fun <T> DesktopWideNavigationRail(
                                             label = {
                                                 Text(
                                                     text = item.label,
+                                                    // The item remembers the theme style from its first composition,
+                                                    // which predates the selected font.
+                                                    style = MaterialTheme.typography.labelMedium,
                                                     textAlign = TextAlign.Center,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis,
