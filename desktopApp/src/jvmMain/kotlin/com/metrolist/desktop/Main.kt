@@ -163,11 +163,13 @@ import com.metrolist.desktop.utils.isDesktopPlatformSupported
 import com.metrolist.desktop.utils.isOmarchy
 import com.metrolist.desktop.utils.openStopOmarchy
 import com.metrolist.desktop.utils.prepareDesktopRelaunch
+import com.metrolist.desktop.utils.rememberSymphonWindowIcon
 import com.metrolist.desktop.window.DesktopContentVisibility
 import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.desktop.window.IconResources
 import com.metrolist.desktop.window.LinuxWindowFrame
+import com.metrolist.desktop.window.OnboardingWindowDrag
 import com.metrolist.desktop.window.WindowFrame
 import com.metrolist.desktop.window.WindowFrameStyle
 import com.metrolist.desktop.window.WindowVisibility
@@ -364,20 +366,22 @@ private fun DesktopWindowScope.AppContent(
         )
         var onboardingComplete by remember { mutableStateOf(Settings.shared.desktopOnboardingComplete) }
         if (!onboardingComplete) {
-            DesktopOnboarding { sendCrashReports, openLogin ->
-                if (isCrashReportingAvailable()) {
-                    if (Settings.shared.desktopPendingOnboardingSentryConsent.isNotBlank()) {
-                        Settings.shared.desktopPendingOnboardingSentryConsent = sendCrashReports.toString()
+            OnboardingWindowDrag(onMaximized) {
+                DesktopOnboarding { sendCrashReports, openLogin ->
+                    if (isCrashReportingAvailable()) {
+                        if (Settings.shared.desktopPendingOnboardingSentryConsent.isNotBlank()) {
+                            Settings.shared.desktopPendingOnboardingSentryConsent = sendCrashReports.toString()
+                        }
+                        Settings.shared.sentryEnabled = sendCrashReports
                     }
-                    Settings.shared.sentryEnabled = sendCrashReports
+                    Settings.shared.desktopOnboardingComplete = true
+                    applicationScope.launch(Dispatchers.IO) { SentryManager.initialize() }
+                    if (openLogin) {
+                        UiState.showSignIn = true
+                        UiState.showSwitchChannel = false
+                    }
+                    onboardingComplete = true
                 }
-                Settings.shared.desktopOnboardingComplete = true
-                applicationScope.launch(Dispatchers.IO) { SentryManager.initialize() }
-                if (openLogin) {
-                    UiState.showSignIn = true
-                    UiState.showSwitchChannel = false
-                }
-                onboardingComplete = true
             }
             return@MetrolistTheme
         }
@@ -1664,7 +1668,7 @@ private fun runDesktopApp(args: Array<String>) {
             visible = !ComposeTrayManager.isHiddenAtStart,
             frameStyle = if (isLinux && !useSystemWindowFrame) WindowFrameStyle.Custom else WindowFrameStyle.System,
             transparent = false,
-            icon = dynamicIcon,
+            icon = rememberSymphonWindowIcon() ?: dynamicIcon,
             minimumSize = DpSize(800.dp, 500.dp),
         ) {
             LaunchedEffect(awtFrame, taoWindow) {
