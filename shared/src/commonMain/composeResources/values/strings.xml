@@ -6067,4 +6067,8 @@
     <string name="reset_recommendations_done_new_visitor">The app got a new anonymous visitor ID, so YouTube builds the home page again. Some shelves are shared by everyone in your region and can repeat.</string>
     <string name="reset_recommendations_done_old_visitor">Could not get a new anonymous visitor ID, so YouTube shelves may stay the same. Try again while online.</string>
     <string name="reset_recommendations_searches_not_hidden">Could not load the searches saved in your account, so they may still appear. Try again while online.</string>
+    <!-- Translators: Label of a slider that caps how loud the app's player can play. -->
+    <string name="volume_limit">Volume limiter</string>
+    <!-- Translators: Supporting text of the volume limiter slider. -->
+    <string name="volume_limit_description">Lowers the player volume. 100% leaves it unchanged. Does not apply to casting.</string>
 </resources>

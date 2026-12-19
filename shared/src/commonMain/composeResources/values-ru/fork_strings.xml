@@ -19,4 +19,6 @@
     <string name="reset_recommendations_done_new_visitor">Приложение получило новый анонимный идентификатор, и YouTube собирает главную заново. Часть блоков общая для всего региона и может повторяться.</string>
     <string name="reset_recommendations_done_old_visitor">Не удалось получить новый анонимный идентификатор, поэтому блоки YouTube могут не измениться. Повторите при подключении к интернету.</string>
     <string name="reset_recommendations_searches_not_hidden">Не удалось загрузить запросы, сохранённые в аккаунте, поэтому они могут отображаться. Повторите при подключении к интернету.</string>
+    <string name="volume_limit">Ограничитель громкости</string>
+    <string name="volume_limit_description">Снижает громкость плеера. 100% — без изменений. На трансляцию не действует.</string>
 </resources>

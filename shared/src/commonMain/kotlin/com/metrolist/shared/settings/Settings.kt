@@ -513,6 +513,7 @@ class Settings(
     var audioNormalization by preference(false)
     var loudnessLevel by preference(LoudnessLevelKey, LoudnessLevel.BALANCED)
     var volume by preference(0.7f)
+    var volumeLimit by preference(100)
 
     /** False until a volume is saved, so Android keeps full volume instead of the desktop default. */
     val hasSavedVolume: Boolean get() = settings.hasKey("volume")

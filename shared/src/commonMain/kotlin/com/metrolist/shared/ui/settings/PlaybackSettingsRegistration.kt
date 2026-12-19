@@ -15,6 +15,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.playback.MAX_VOLUME_LIMIT_PERCENT
+import com.metrolist.shared.playback.MIN_VOLUME_LIMIT_PERCENT
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -251,6 +253,18 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             ) {
                 settings.loudnessLevel = LoudnessLevel.valueOf(it)
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+            }
+            if (host.platform != SettingsPlatform.IOS) {
+                inlineSlider(
+                    id = "volumeLimit",
+                    title = stringResource(Res.string.volume_limit),
+                    description = stringResource(Res.string.volume_limit_description),
+                    valueLabel = "${settings.volumeLimit}${stringResource(Res.string.percent_symbol)}",
+                    value = settings.volumeLimit.toFloat(),
+                    defaultValue = settings.defaultValue(settings::volumeLimit).toFloat(),
+                    range = MIN_VOLUME_LIMIT_PERCENT.toFloat()..MAX_VOLUME_LIMIT_PERCENT.toFloat(),
+                    steps = 17,
+                ) { settings.volumeLimit = it.roundToInt() }
             }
             if (SettingsPageId.EQUALIZER in host.availablePages) {
                 navigation(

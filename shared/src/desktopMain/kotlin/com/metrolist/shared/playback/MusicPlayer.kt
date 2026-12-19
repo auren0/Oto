@@ -489,7 +489,7 @@ class MusicPlayer(
         audioPlayer = createAudioPlayer()
         val settings = Settings.shared
         scope.launch {
-            snapshotFlow { settings.audioNormalization to settings.loudnessLevel }
+            snapshotFlow { Triple(settings.audioNormalization, settings.loudnessLevel, settings.volumeLimit) }
                 .collectLatest { synchronized(playerLock) { applyPlaybackGains() } }
         }
 
@@ -1482,7 +1482,7 @@ class MusicPlayer(
             sleepTimerGain,
             transition,
             resource.normalizationGain().coerceAtMost(1f),
-        )
+        ) * volumeLimitGain()
 
     private fun PlaybackResource?.normalizationGain(): Float =
         playbackNormalizationGain(

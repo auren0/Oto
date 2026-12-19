@@ -88,6 +88,7 @@ import com.metrolist.shared.playback.playbackCrossfadeProgress
 import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
 import com.metrolist.shared.playback.playbackNormalizationGain
 import com.metrolist.shared.playback.playbackOutputGain
+import com.metrolist.shared.playback.volumeLimitGain
 import com.metrolist.shared.playback.songsShareAlbum
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
@@ -1138,7 +1139,7 @@ class ExoPlaybackPlayer(
                 Triple(
                     EqualizerProfiles.configuration,
                     Settings.shared.skipSilence to Settings.shared.crossfadeEnabled,
-                    Settings.shared.audioNormalization to Settings.shared.loudnessLevel,
+                    Triple(Settings.shared.audioNormalization, Settings.shared.loudnessLevel, Settings.shared.volumeLimit),
                 )
             }.combine(AudioSpectrumMeter.hasConsumers) { _, _ -> Unit }
                 .collect { applyAudioPreferences() }
@@ -2421,7 +2422,7 @@ class ExoPlaybackPlayer(
                 sleepTimerGain,
                 if (tracker.fade == null) gain else 1f,
                 resource.normalizationGain().coerceAtMost(1f),
-            )
+            ) * volumeLimitGain()
         if (player === exo || (player === nextPlayer && nextStarted)) tracker.waitingForStart = false
     }
 

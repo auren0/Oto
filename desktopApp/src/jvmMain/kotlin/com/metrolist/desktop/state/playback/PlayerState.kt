@@ -1514,7 +1514,7 @@ object PlayerState {
         }
         scope.launch {
             snapshotFlow {
-                Settings.shared.audioNormalization to Settings.shared.loudnessLevel
+                Triple(Settings.shared.audioNormalization, Settings.shared.loudnessLevel, Settings.shared.volumeLimit)
             }.collectLatest { updateVideoAudioRouting() }
         }
         scope.launch {
