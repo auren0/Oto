@@ -371,7 +371,13 @@ internal fun AccountMenuContent(
         ) {
             Text(
                 stringResource(Res.string.account_menu_title, BuildConfig.APP_VERSION),
-                modifier = Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = copyDiagnostics).padding(12.dp),
+                modifier =
+                    Modifier
+                        .heightIn(
+                            min = 48.dp,
+                        ).clip(CircleShape)
+                        .clickable(role = Role.Button, onClick = copyDiagnostics)
+                        .padding(12.dp),
                 style = MaterialTheme.typography.labelLarge,
                 color = colorScheme.primary,
                 textAlign = TextAlign.Center,

@@ -491,8 +491,7 @@ class MusicPlayer(
         scope.launch {
             snapshotFlow {
                 listOf(settings.audioNormalization, settings.loudnessLevel, settings.normalizationAttenuateOnly, settings.volumeLimit)
-            }
-                .collectLatest { synchronized(playerLock) { applyPlaybackGains() } }
+            }.collectLatest { synchronized(playerLock) { applyPlaybackGains() } }
         }
 
         scope.launch {

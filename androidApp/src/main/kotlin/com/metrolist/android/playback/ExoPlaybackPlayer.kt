@@ -88,8 +88,8 @@ import com.metrolist.shared.playback.playbackCrossfadeProgress
 import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
 import com.metrolist.shared.playback.playbackNormalizationGain
 import com.metrolist.shared.playback.playbackOutputGain
-import com.metrolist.shared.playback.volumeLimitGain
 import com.metrolist.shared.playback.songsShareAlbum
+import com.metrolist.shared.playback.volumeLimitGain
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -2437,7 +2437,7 @@ class ExoPlaybackPlayer(
             enabled = Settings.shared.audioNormalization,
             level = Settings.shared.loudnessLevel,
             perceptualLoudnessDb = this?.perceptualLoudnessDb,
-                attenuateOnly = Settings.shared.normalizationAttenuateOnly,
+            attenuateOnly = Settings.shared.normalizationAttenuateOnly,
         )
 
     override fun startNextPlayback(): Boolean {

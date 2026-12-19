@@ -1729,7 +1729,13 @@ class MusicPlayer internal constructor(
         val currentNormalizationGain =
             playbackNormalizationGain(resource?.loudnessDb, normalizationEnabled, level, resource?.perceptualLoudnessDb, attenuateOnly)
         val nextNormalizationGain =
-            playbackNormalizationGain(nextResource?.loudnessDb, normalizationEnabled, level, nextResource?.perceptualLoudnessDb, attenuateOnly)
+            playbackNormalizationGain(
+                nextResource?.loudnessDb,
+                normalizationEnabled,
+                level,
+                nextResource?.perceptualLoudnessDb,
+                attenuateOnly,
+            )
         // Keep AirPlay attenuation before the limiter on both sides of the handoff.
         val mixedGain = bridgeOverlap?.mixedGain
         audioTapGain.value = mixedGain ?: tapNormalizationGain(currentNormalizationGain)
@@ -1757,7 +1763,13 @@ class MusicPlayer internal constructor(
             )
         if (fading != null) {
             val tailNormalizationGain =
-                playbackNormalizationGain(fading.resource?.loudnessDb, normalizationEnabled, level, fading.resource?.perceptualLoudnessDb, attenuateOnly)
+                playbackNormalizationGain(
+                    fading.resource?.loudnessDb,
+                    normalizationEnabled,
+                    level,
+                    fading.resource?.perceptualLoudnessDb,
+                    attenuateOnly,
+                )
             fading.audioTapGain.value = tapNormalizationGain(tailNormalizationGain)
             fading.player.volume =
                 playbackOutputGain(
