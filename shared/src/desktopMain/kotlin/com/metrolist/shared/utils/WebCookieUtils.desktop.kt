@@ -24,7 +24,7 @@ actual suspend fun clearWebCookies() {
             }
 
             osName.contains("mac", ignoreCase = true) -> {
-                val appDirectory = File(userHome, "Library/Application Support/Metrolist")
+                val appDirectory = File(userHome, "Library/Application Support/Symphon")
                 listOf(File(appDirectory, "WebView")) to appDirectory
             }
 

@@ -141,7 +141,7 @@ import java.util.Locale
 
 class CrashActivity : ComponentActivity() {
     companion object {
-        const val ACTION_UPDATES = "com.metrolist.music.crash.UPDATES"
+        const val ACTION_UPDATES = "io.github.auren0.symphon.crash.UPDATES"
     }
 
     private val incomingUpdateActionState = mutableStateOf(false)

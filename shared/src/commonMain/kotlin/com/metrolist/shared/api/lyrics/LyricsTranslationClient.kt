@@ -600,7 +600,7 @@ class LyricsTranslationClient(
             applyHeaders = {
                 if (apiKey.isNotBlank()) header("Authorization", "Bearer ${apiKey.trim()}")
                 header("HTTP-Referer", "https://github.com/MetrolistGroup/Metrolist")
-                header("X-Title", "Metrolist")
+                header("X-Title", "Symphon")
                 applyOpenCodeGoHeaders(provider, url)
             },
         )
