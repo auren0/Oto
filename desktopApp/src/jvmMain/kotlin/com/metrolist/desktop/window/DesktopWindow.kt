@@ -19,8 +19,8 @@ import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberDialogState
 import androidx.compose.ui.window.rememberWindowState
-import com.metrolist.desktop.utils.rememberSymphonWindowIcon
 import com.metrolist.desktop.utils.WaylandScale
+import com.metrolist.desktop.utils.rememberSymphonWindowIcon
 import dev.nucleusframework.window.tao.DecoratedDialog
 import dev.nucleusframework.window.tao.DecoratedWindow
 import dev.nucleusframework.window.tao.TaoWindow

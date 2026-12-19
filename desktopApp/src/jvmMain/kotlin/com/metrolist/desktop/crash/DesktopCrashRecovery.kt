@@ -1,11 +1,11 @@
 package com.metrolist.desktop.crash
 
-import com.metrolist.desktop.utils.setSymphonWindowIcon
 import com.metrolist.desktop.update.DesktopUpdateManager
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.utils.desktopRestartCommand
 import com.metrolist.desktop.utils.prepareDesktopRelaunch
 import com.metrolist.desktop.utils.saveDesktopFile
+import com.metrolist.desktop.utils.setSymphonWindowIcon
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.crash.CrashReport
 import com.metrolist.shared.crash.FatalCrashHandler

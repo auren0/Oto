@@ -18,7 +18,12 @@ internal object WindowsAppIdentity {
     private val isDevelopmentRun: Boolean
         get() {
             if (System.getProperty("jpackage.app-path") != null) return false
-            val command = ProcessHandle.current().info().command().orElse(null) ?: return false
+            val command =
+                ProcessHandle
+                    .current()
+                    .info()
+                    .command()
+                    .orElse(null) ?: return false
             return File(command).name.lowercase() in setOf("java.exe", "javaw.exe")
         }
 
