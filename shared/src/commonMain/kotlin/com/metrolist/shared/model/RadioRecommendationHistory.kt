@@ -1,5 +1,6 @@
 package com.metrolist.shared.model
 
+import com.metrolist.shared.recommendations.RecommendationReset
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -9,7 +10,18 @@ import kotlinx.coroutines.flow.update
 class RadioRecommendationHistory {
     private val recentIds = MutableStateFlow<List<String>>(emptyList())
 
+    private var resetGeneration = RecommendationReset.generation.value
+
+    private fun forgetAfterReset() {
+        val current = RecommendationReset.generation.value
+        if (current != resetGeneration) {
+            resetGeneration = current
+            recentIds.value = emptyList()
+        }
+    }
+
     fun remember(songs: List<SongItem>) {
+        forgetAfterReset()
         val ids = songs.map(SongItem::id).filter(String::isNotBlank).distinct()
         recentIds.update { previous -> (previous.filterNot { it in ids } + ids).takeLast(500) }
     }
@@ -50,6 +62,7 @@ class RadioRecommendationHistory {
             if (!isCurrent()) return null
             return firstPage.copy(songs = emptyList(), continuation = continuation)
         }
+        forgetAfterReset()
         val previous = recentIds.value.withIndex().associate { it.value to it.index }
         val seenContinuations = mutableSetOf<String>()
         var page = firstPage

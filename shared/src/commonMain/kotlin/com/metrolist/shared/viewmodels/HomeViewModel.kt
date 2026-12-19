@@ -45,6 +45,7 @@ import com.metrolist.shared.model.isQuickPicksSection
 import com.metrolist.shared.model.mergeAndDeduplicateHomeSections
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.model.withoutRegionalCharts
+import com.metrolist.shared.recommendations.RecommendationReset
 import com.metrolist.shared.settings.AiSlopBlocklist
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenHomeItems
@@ -77,6 +78,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -362,6 +364,17 @@ class HomeViewModel(
                 snapshotFlow { Settings.shared.hiddenHomeItemsJson },
                 BlockedContent.version,
             ) { _, _, _ -> }.drop(1).collectLatest { reselectSpeedDial() }
+        }
+        val resetAtStart = RecommendationReset.generation.value
+        scope.launch {
+            RecommendationReset.generation.filter { it != resetAtStart }.collect {
+                speedDialRecommendationItems = emptyList()
+                speedDialPool = null
+                latestSpeedDialItemMetadata = emptyMap()
+                chipUpdatedAt = emptyMap()
+                _uiState.value = HomeUiState(isLoading = true)
+                invalidateCacheForLocaleChange()
+            }
         }
         scope.launch {
             val cacheStart = TimeSource.Monotonic.markNow()

@@ -229,6 +229,18 @@ interface HistoryDao {
     @RawQuery
     suspend fun historyIds(query: RoomRawQuery): List<Long>
 
+    @Query("DELETE FROM event")
+    suspend fun deleteAllEvents()
+
+    @Query("DELETE FROM history_snapshot")
+    suspend fun deleteAllHistorySnapshots()
+
+    @Query("DELETE FROM related_song_map")
+    suspend fun deleteAllRelatedSongs()
+
+    @Query("UPDATE song SET totalPlayTime = 0")
+    suspend fun resetAllPlayTimes()
+
     @Query("DELETE FROM event WHERE id IN (:ids)")
     suspend fun deleteHistoryIds(ids: List<Long>)
 

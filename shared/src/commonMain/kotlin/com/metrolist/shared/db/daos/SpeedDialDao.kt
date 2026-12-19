@@ -28,6 +28,9 @@ interface SpeedDialDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(item: SpeedDialItem)
 
+    @Query("DELETE FROM speed_dial")
+    suspend fun deleteAll()
+
     @Query("DELETE FROM speed_dial WHERE id = :id")
     suspend fun delete(id: String)
 

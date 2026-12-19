@@ -10,6 +10,7 @@ import com.metrolist.shared.db.entities.HistorySnapshot
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
@@ -318,6 +319,8 @@ internal suspend fun MusicDatabase.applyYouTubeHistoryEntry(
     accountKey: String? = null,
 ): Boolean {
     if (entry.song.id.isBlank() || date == null || date.startMs <= 0L) return false
+    // Plays dated before a recommendation reset stay erased.
+    if (date.startMs <= Settings.shared.accountHistoryCutoffMs) return false
     val rows = known ?: historySyncIndex(listOf(entry to date), accountKey)
     val token = entry.feedbackToken?.takeIf(String::isNotBlank)
     val existing = rows.match(token, entry.song.id, date.startMs, remoteOrder)
