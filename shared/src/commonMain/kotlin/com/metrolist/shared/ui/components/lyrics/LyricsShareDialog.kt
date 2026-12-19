@@ -49,6 +49,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
@@ -495,6 +496,7 @@ private fun LyricsColorSwatches(
                 Modifier
                     .size(56.dp)
                     .semantics { contentDescription = description }
+                    .clip(RoundedCornerShape(11.dp))
                     .selectable(selected = color == selected, enabled = enabled, role = Role.RadioButton, onClick = { onSelect(color) })
                     .padding(3.dp)
                     .background(color, RoundedCornerShape(8.dp))

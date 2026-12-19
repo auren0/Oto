@@ -385,6 +385,7 @@ fun AuthorInfoSheet(
                     modifier =
                         Modifier
                             .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
                             .clickable { onOpenUrl(url) },
                     shape = MaterialTheme.shapes.medium,
                     color = colorScheme.tertiaryContainer,
@@ -415,6 +416,7 @@ fun AuthorInfoSheet(
                     modifier =
                         Modifier
                             .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
                             .clickable { onOpenUrl(url) },
                     shape = MaterialTheme.shapes.medium,
                     color = colorScheme.primaryContainer,
@@ -445,6 +447,7 @@ fun AuthorInfoSheet(
                     modifier =
                         Modifier
                             .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
                             .clickable { onOpenUrl(url) },
                     shape = MaterialTheme.shapes.medium,
                     color = colorScheme.secondaryContainer,
