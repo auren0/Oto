@@ -22,7 +22,6 @@ Metrolist is a YouTube Music client for Android, desktop and iOS.
 Do not propose or implement these additions:
 
 - Liquid Glass UI.
-- Other streaming services as music-playback backends.
 - Google Play Store publication or distribution support.
 - Comment sections.
 - YouTube Shorts.
@@ -39,7 +38,18 @@ Do not propose or implement these additions:
 - Before starting and before publishing, check the canonical issue and related PRs, including cross-repository references, for assignments and existing efforts. Do not take over assigned work or duplicate an existing implementation; report unclear overlap with links.
 - Preserve attribution, provenance, license notices and unrelated changes. Do not alter another contributor's work or issue assignments without authorization.
 
-Explain this policy and ask for a maintainer decision before coding a rejected feature. Do not delete existing functionality. Playlist imports, artwork and scrobbling are separate from streaming backends.
+Explain this policy and ask for a maintainer decision before coding a rejected feature. Do not delete existing functionality. Playlist imports, artwork and scrobbling are separate from streaming backends. Other streaming services as playback backends are allowed in this fork; the fork owner decides, not an upstream maintainer.
+
+## Fork rules
+
+Symphon is a fork of MetrolistGroup/Metrolist.
+
+- Put new code in separate files and packages, and keep edits to upstream files small.
+- Do not rename Kotlin packages or namespaces.
+- Do not rename upstream string keys.
+- Bring in upstream changes with a merge, not a rebase. After merging, run `python -I scripts/rebrand.py` and fix any warning. To resolve a conflict in a rebranded line, take the upstream side first.
+- Database migrations: do not take version numbers that upstream may use. The scheme is still to be decided, so ask before adding one.
+- The strings rules above still apply to manual edits; only `scripts/rebrand.py` may edit `values-*/strings.xml`.
 
 - When a PR fixes an issue, always reference it in the PR body with `fixes: #<issue>` or `resolves: #<issue>`. When an issue is associated with the PR but is not resolved by it, use `related to: #<issue>`.
 - Only when pushing without a PR, put the issue reference in the commit message instead, using the same keywords. When there is a PR, keep the reference in the PR body.

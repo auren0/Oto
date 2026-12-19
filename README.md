@@ -1,7 +1,9 @@
+> **Fork of Metrolist.** Symphon is a fork of [MetrolistGroup/Metrolist](https://github.com/MetrolistGroup/Metrolist), distributed under the same [GPL-3.0](LICENSE) license. The links, badges and screenshots below belong to the original project.
+
 <div style="display: flex; gap: 1rem;">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Metrolist app icon" width="200" height="200" />
+  <img src="androidApp/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Symphon app icon" width="192" height="192" />
   <div>
-      <h1>Metrolist</h1>
+      <h1>Symphon</h1>
       <h3>A Material Design YouTube Music client for Android, iOS and desktop</h3>
       <div style="display: flex; gap: 1rem;">
         <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/v/release/MetrolistGroup/Metrolist?style=for-the-badge&labelColor=0d1117" alt="Latest release" /></a>
