@@ -10,7 +10,17 @@ import dev.nucleusframework.core.runtime.NucleusApp
 import java.io.File
 
 internal object WindowsAppIdentity {
-    internal val appId: String get() = NucleusApp.aumid
+    // A Gradle run must not share the installed app's ID: Windows would give its taskbar button the icon of the
+    // installed app's Start menu shortcut.
+    internal val appId: String
+        get() = NucleusApp.aumid + if (isDevelopmentRun) ".Dev" else ""
+
+    private val isDevelopmentRun: Boolean
+        get() {
+            if (System.getProperty("jpackage.app-path") != null) return false
+            val command = ProcessHandle.current().info().command().orElse(null) ?: return false
+            return File(command).name.lowercase() in setOf("java.exe", "javaw.exe")
+        }
 
     fun setProcessIdentity() {
         if (!OsUtil.isWindows) return

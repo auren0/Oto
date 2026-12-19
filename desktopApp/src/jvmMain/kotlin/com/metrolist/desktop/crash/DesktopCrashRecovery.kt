@@ -1,5 +1,6 @@
 package com.metrolist.desktop.crash
 
+import com.metrolist.desktop.utils.setSymphonWindowIcon
 import com.metrolist.desktop.update.DesktopUpdateManager
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.utils.desktopRestartCommand
@@ -153,6 +154,7 @@ object DesktopCrashRecovery {
                         exitProcess(1)
                     }
                 frame.defaultCloseOperation = WindowConstants.EXIT_ON_CLOSE
+                setSymphonWindowIcon(frame)
                 installCrashScreenshotHint(frame, onCopy = { copy(report) }, onShare = { share(report) })
                 frame.add(
                     JScrollPane(
