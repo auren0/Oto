@@ -54,6 +54,7 @@ import kotlin.math.roundToInt
 internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSettingsHost) {
     val settings = Settings.shared
     var pendingRestore by remember { mutableStateOf<RestoreRequest?>(null) }
+    var showResetRecommendations by remember { mutableStateOf(false) }
     page(
         id = SettingsPageId.PRIVACY,
         title = stringResource(Res.string.privacy_settings_title),
@@ -113,6 +114,13 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                     confirmationMessage = stringResource(Res.string.settings_clear_search_history_confirm_message),
                     onClick = clearSearchHistory,
                 )
+            }
+            if (host.recommendationDatabase != null) {
+                action(
+                    id = "resetRecommendations",
+                    title = stringResource(Res.string.reset_recommendations),
+                    description = stringResource(Res.string.reset_recommendations_description),
+                ) { showResetRecommendations = true }
             }
             if (host.platform != SettingsPlatform.DESKTOP) {
                 switch(
@@ -389,6 +397,19 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                 }
             }
         }
+    }
+
+    val recommendationDatabase = host.recommendationDatabase
+    if (showResetRecommendations && recommendationDatabase != null) {
+        ResetRecommendationsDialog(
+            database = recommendationDatabase,
+            onBackup =
+                if (SettingsPageId.BACKUP_RESTORE in host.availablePages) {
+                    { SettingsBackupRequest.pending = true }
+                } else {
+                    null
+                },
+        ) { showResetRecommendations = false }
     }
 
     pendingRestore?.let { request ->

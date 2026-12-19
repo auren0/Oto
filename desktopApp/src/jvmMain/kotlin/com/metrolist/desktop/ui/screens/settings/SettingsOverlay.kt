@@ -60,6 +60,7 @@ import com.metrolist.desktop.utils.DesktopFontManager
 import com.metrolist.desktop.utils.SentryManager
 import com.metrolist.desktop.utils.pickDesktopFile
 import com.metrolist.desktop.window.supportsHyprlandMiniplayerPin
+import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_font_active
 import com.metrolist.shared.generated.resources.app_font_checking
@@ -119,6 +120,7 @@ import kotlinx.coroutines.withContext
 import meow.nyx.spotlib.SpotifyClient
 import meow.nyx.spotlib.SpotifyConfig
 import org.jetbrains.compose.resources.stringResource
+import org.koin.core.context.GlobalContext
 import java.awt.Desktop
 import java.util.Locale
 
@@ -549,6 +551,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                             Settings.shared.toggleHomeSectionVisibility(sectionTitle, visible)
                         },
                         onClearSearchHistory = SearchState::clearSearchHistory,
+                        recommendationDatabase = GlobalContext.get().get<MusicDatabase>(),
                         privacyDiagnosticActions = privacyDiagnosticActions,
                         fontPrimaryActions = fontPrimaryActions,
                         fontDownloadActions = fontDownloadActions,

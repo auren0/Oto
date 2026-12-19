@@ -6039,4 +6039,17 @@
     <string name="remote_api_revoke">Revoke</string>
     <!-- Translators: %1$s is the name of a client. -->
     <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+    <string name="reset_recommendations">Reset recommendations</string>
+    <string name="reset_recommendations_description">Erase listening data on this device and start recommendations over</string>
+    <string name="reset_recommendations_erased">Will be erased: listening history and statistics, play time of songs, related songs, Speed Dial and the saved home page.</string>
+    <string name="reset_recommendations_kept">Will be kept: likes, playlists, library, downloads, settings and your account sign-in.</string>
+    <string name="reset_recommendations_irreversible">This cannot be undone.</string>
+    <string name="reset_recommendations_account">The app cannot reset your YouTube profile. Recommendations from your account only change after you delete the activity on Google’s side.</string>
+    <string name="reset_recommendations_sync_warning">YouTube Music sync is on, so history from your account can be restored to this device.</string>
+    <string name="reset_recommendations_skip_account_history">Do not restore account history from today or earlier</string>
+    <string name="reset_recommendations_backup_first">Back up first</string>
+    <string name="reset_recommendations_confirm">Reset</string>
+    <string name="reset_recommendations_done">Recommendation data on this device has been erased.</string>
+    <string name="reset_recommendations_failed">Could not reset recommendations. Nothing was erased.</string>
+    <string name="reset_recommendations_open_activity">Open YouTube activity</string>
 </resources>

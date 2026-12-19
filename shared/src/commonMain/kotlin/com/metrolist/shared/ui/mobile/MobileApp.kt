@@ -1506,6 +1506,7 @@ fun MobileApp(
                                         onOpenArtist = { open(MobileRoute.Artist(it, "")) },
                                         onSeedColorSelected = { appRevision++ },
                                         onClearSearchHistory = searchViewModel::clearSearchHistory,
+                                        recommendationDatabase = database,
                                         availablePages =
                                             buildSet {
                                                 addAll(

@@ -220,6 +220,13 @@ internal fun SharedSettingsRegistryScreen(
         pageStack = pageStack.dropLast(1)
     }
 
+    LaunchedEffect(SettingsBackupRequest.pending) {
+        if (SettingsBackupRequest.pending) {
+            SettingsBackupRequest.pending = false
+            openPage(SettingsPageId.BACKUP_RESTORE, parentPageId = SettingsPageId.PRIVACY)
+        }
+    }
+
     var containerWidth by remember { mutableIntStateOf(0) }
     val hingeSplit = rememberHingeSplitState()
     val expanded =

@@ -3033,4 +3033,17 @@
     <string name="recognition_resolving_youtube">Поиск в YouTube Music…</string>
     <string name="recognition_not_on_youtube">Совпадений в YouTube Music не найдено</string>
     <string name="search_in_app">Искать в Symphon</string>
+    <string name="reset_recommendations">Сбросить рекомендации</string>
+    <string name="reset_recommendations_description">Стереть данные о прослушивании на этом устройстве и начать подбор заново</string>
+    <string name="reset_recommendations_erased">Будет стёрто: история и статистика прослушивания, время прослушивания треков, похожие треки, быстрый доступ и сохранённая главная страница.</string>
+    <string name="reset_recommendations_kept">Останется: лайки, плейлисты, библиотека, загрузки, настройки и вход в аккаунт.</string>
+    <string name="reset_recommendations_irreversible">Это действие необратимо.</string>
+    <string name="reset_recommendations_account">Приложение не может сбросить ваш профиль YouTube. Рекомендации из аккаунта изменятся только после удаления истории действий на стороне Google.</string>
+    <string name="reset_recommendations_sync_warning">Синхронизация с YouTube Music включена, поэтому история из аккаунта может вернуться на это устройство.</string>
+    <string name="reset_recommendations_skip_account_history">Не восстанавливать историю из аккаунта за сегодня и раньше</string>
+    <string name="reset_recommendations_backup_first">Сначала сделать копию</string>
+    <string name="reset_recommendations_confirm">Сбросить</string>
+    <string name="reset_recommendations_done">Данные рекомендаций на этом устройстве стёрты.</string>
+    <string name="reset_recommendations_failed">Не удалось сбросить рекомендации. Ничего не стёрто.</string>
+    <string name="reset_recommendations_open_activity">Открыть действия YouTube</string>
 </resources>
