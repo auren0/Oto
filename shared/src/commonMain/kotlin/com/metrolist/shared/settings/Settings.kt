@@ -1066,6 +1066,7 @@ class Settings(
     var homeSectionVisibility by preference("")
     var lastHomePageJson by blobPreference("lastHomePageJson")
     var accountHistoryCutoffMs by preference(0L)
+    var resetHiddenSearchesJson by preference("")
 
     var enableSystemWindowFrame by preference(false)
     var minimizeToTrayOnClose by preference(defaultMinimizeToTrayOnClose())

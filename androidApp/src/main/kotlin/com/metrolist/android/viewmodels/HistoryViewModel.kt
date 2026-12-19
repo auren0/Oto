@@ -8,6 +8,7 @@ import com.metrolist.shared.model.HistoryEntryUi
 import com.metrolist.shared.model.HistorySortMode
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.defaultDirection
+import com.metrolist.shared.recommendations.RecommendationReset
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -17,6 +18,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -67,6 +69,10 @@ class HistoryViewModel internal constructor(
 
     init {
         loadHistory()
+        val resetAtStart = RecommendationReset.generation.value
+        viewModelScope.launch {
+            RecommendationReset.generation.filter { it != resetAtStart }.collect { reload(syncRemote = false) }
+        }
     }
 
     fun loadHistory() = reload(syncRemote = true)

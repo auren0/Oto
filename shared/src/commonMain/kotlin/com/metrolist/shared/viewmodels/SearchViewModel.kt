@@ -11,6 +11,8 @@ import com.metrolist.shared.model.SearchSummaryPage
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.filterAvailableSearchFilters
+import com.metrolist.shared.recommendations.HiddenAccountSearches
+import com.metrolist.shared.recommendations.RecommendationReset
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -93,6 +96,25 @@ class SearchViewModel(
         if (saved.isNotBlank() && !SearchHistoryCodec.isJson(saved)) persistSearchHistory(history)
         unfilteredRecentSearchItems = loadRecentPlayedSearchSongs().orEmpty()
         _uiState.update { it.copy(recentSearchItems = BlockedContent.filterItems(unfilteredRecentSearchItems)) }
+        val resetAtStart = RecommendationReset.generation.value
+        scope.launch {
+            RecommendationReset.generation.filter { it != resetAtStart }.collect { reloadAfterReset() }
+        }
+    }
+
+    private fun reloadAfterReset() {
+        historySyncJob?.cancel()
+        searchHistoryRevisions.clear()
+        localSearchHistory = SearchHistoryCodec.decode(Settings.shared.searchHistory)
+        unfilteredRecentSearchItems = loadRecentPlayedSearchSongs().orEmpty()
+        _uiState.update {
+            it.copy(
+                searchHistory = localSearchHistory,
+                remoteSearchHistoryFeedbackTokens = emptyMap(),
+                recentSearchItems = BlockedContent.filterItems(unfilteredRecentSearchItems),
+            )
+        }
+        refreshSearchHistory()
     }
 
     private fun persistSearchHistory(history: List<String>) {
@@ -351,6 +373,7 @@ class SearchViewModel(
         if (!shouldAddSearchHistory(query, Settings.shared.pauseSearchHistory)) return
         historySyncJob?.cancel()
         removedRemoteSearchQueries.remove(query.lowercase())
+        HiddenAccountSearches.reveal(query)
         searchHistoryRevisions[query] = ++nextSearchHistoryRevision
         persistSearchHistory((listOf(query) + localSearchHistory.filterNot { it == query }).take(10))
         _uiState.update { state ->
@@ -376,7 +399,8 @@ class SearchViewModel(
                 pendingMutation?.join()
                 val remoteHistory = repository.getSearchHistory() ?: return@launch
                 if (repository.sessionSnapshot() != session) return@launch
-                val visibleRemoteHistory = remoteHistory.filterNot { it.query.lowercase() in removedRemoteSearchQueries }
+                val hidden = removedRemoteSearchQueries + HiddenAccountSearches.all()
+                val visibleRemoteHistory = remoteHistory.filterNot { it.query.lowercase() in hidden }
                 removedRemoteSearchQueries.retainAll(remoteHistory.map { it.query.lowercase() }.toSet())
                 _uiState.update { state ->
                     val syncedHistory = (visibleRemoteHistory.map { it.query } + localSearchHistory).distinctBy(String::lowercase).take(10)
