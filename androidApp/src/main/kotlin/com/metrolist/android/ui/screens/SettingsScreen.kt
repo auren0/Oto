@@ -72,6 +72,8 @@ import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.android.viewmodels.SearchViewModel
+import com.metrolist.shared.auth.AuthManager
+import com.metrolist.shared.connect.YouTubeAccountActions
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_font_active
@@ -131,6 +133,8 @@ fun SettingsScreen(
     onNavigateToDownloads: () -> Unit,
     onNavigateToArtist: (String) -> Unit = {},
     initialPage: SettingsPageId? = null,
+    onNavigateToLogin: () -> Unit = {},
+    onNavigateToSwitchChannel: () -> Unit = {},
 ) {
     val pageViewModels = rememberViewModelStoreProvider()
     var currentPage by remember { mutableStateOf<SettingsPageId?>(null) }
@@ -400,6 +404,12 @@ fun SettingsScreen(
             host =
                 SharedSettingsHost(
                     platform = SettingsPlatform.ANDROID,
+                    youTubeAccount =
+                        YouTubeAccountActions(
+                            isSignedIn = AuthManager().isLoggedIn,
+                            onSignIn = onNavigateToLogin,
+                            onManage = onNavigateToSwitchChannel,
+                        ),
                     lyricsPreview = { modifier ->
                         val viewModel: PlayerViewModel = koinInject()
                         val castState = playerConnection?.castState?.collectAsState()?.value

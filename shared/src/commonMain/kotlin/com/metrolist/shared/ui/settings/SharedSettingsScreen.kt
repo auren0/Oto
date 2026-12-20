@@ -103,6 +103,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
+import com.metrolist.shared.connect.ConnectionsRequest
+import com.metrolist.shared.connect.ConnectionsScreen
+import com.metrolist.shared.demo.DEMO_SERVICES
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.playlistimport.PlaylistImportProgressIndicator
 import com.metrolist.shared.ui.LocalIsTv
@@ -140,9 +143,13 @@ fun SharedSettingsScreen(
 ) {
     val settingsHost =
         host.copy(
-            availablePages = host.availablePages + SettingsPageId.EQUALIZER,
+            availablePages =
+                host.availablePages + SettingsPageId.EQUALIZER +
+                    if (DEMO_SERVICES) setOf(SettingsPageId.CONNECTIONS) else emptySet(),
             pageContent = { page, onBack, onNavigate ->
-                if (page == SettingsPageId.EQUALIZER) {
+                if (page == SettingsPageId.CONNECTIONS) {
+                    ConnectionsScreen(host.youTubeAccount, LocalSettingsPageBottomPadding.current)
+                } else if (page == SettingsPageId.EQUALIZER) {
                     MetroEqScreen(
                         rememberProfilePicker = host.rememberMetroEqProfilePicker,
                         isAudioProcessingAvailable = host.isAudioProcessingAvailable,
@@ -218,6 +225,14 @@ internal fun SharedSettingsRegistryScreen(
     fun closePage() {
         highlightedItemId = null
         pageStack = pageStack.dropLast(1)
+    }
+
+    LaunchedEffect(ConnectionsRequest.pending, registry) {
+        // Other registries, such as Integrations, have no such page and must leave the request alone.
+        if (ConnectionsRequest.pending && registry[SettingsPageId.CONNECTIONS] != null) {
+            ConnectionsRequest.pending = false
+            if (pageStack.lastOrNull() != SettingsPageId.CONNECTIONS.name) openPage(SettingsPageId.CONNECTIONS)
+        }
     }
 
     LaunchedEffect(SettingsBackupRequest.pending) {

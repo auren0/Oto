@@ -183,6 +183,13 @@ fun rememberMetrolistSettingsRegistry(
     }
 
     customPage(
+        SettingsPageId.CONNECTIONS,
+        stringResource(Res.string.connections_title),
+        stringResource(Res.string.connections_subtitle),
+        MetrolistIcons.Outlined.Link,
+        SettingsTone.BLUE,
+    )
+    customPage(
         SettingsPageId.EQUALIZER,
         stringResource(Res.string.metroeq),
         stringResource(Res.string.settings_equalizer_overview),
@@ -263,7 +270,13 @@ fun rememberMetrolistSettingsRegistry(
         SettingsPageId.PLAYER,
         SettingsPageId.LYRICS,
     )
-    builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY)
+    builder.rootGroup(
+        stringResource(Res.string.settings_privacy_security),
+        *listOf(SettingsPageId.CONNECTIONS, SettingsPageId.PRIVACY)
+            .filter {
+                it == SettingsPageId.PRIVACY || it in host.availablePages
+            }.toTypedArray(),
+    )
     builder.rootGroup(
         stringResource(Res.string.settings_storage_data),
         *listOf(SettingsPageId.STORAGE, SettingsPageId.BACKUP_RESTORE)

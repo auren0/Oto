@@ -6116,4 +6116,43 @@
         <item quantity="one">%1$d playlist</item>
         <item quantity="other">%1$d playlists</item>
     </plurals>
+    <!-- Translators: Title of the preview screen listing music services, and of its menu entry. -->
+    <string name="connections_title">Connections</string>
+    <!-- Translators: Subtitle of the connections entry in settings. -->
+    <string name="connections_subtitle">Music services linked to the app</string>
+    <!-- Translators: Explanation at the top of the connections screen. -->
+    <string name="connections_intro">Manage the music services linked to the app. This screen is a design preview: only the YouTube Music account is real.</string>
+    <string name="connections_youtube_music" translatable="false">YouTube Music</string>
+    <!-- Translators: Status of a linked service. -->
+    <string name="connections_status_connected">Connected</string>
+    <!-- Translators: Status of a service that is not linked. -->
+    <string name="connections_status_not_connected">Not connected</string>
+    <!-- Translators: Short description on a service card. -->
+    <string name="connections_card_description">Demo: search, playlists and playlist sync</string>
+    <!-- Translators: Button that opens account management for a linked service. -->
+    <string name="connections_manage">Manage</string>
+    <!-- Translators: Accessibility label of the button that expands a service card. -->
+    <string name="connections_details">Details</string>
+    <!-- Translators: Names of the three features a linked service could offer. -->
+    <string name="connections_feature_search">Search</string>
+    <string name="connections_feature_playlists">Playlists</string>
+    <string name="connections_feature_sync">Sync</string>
+    <!-- Translators: What linking could give for search. -->
+    <string name="connections_feature_search_description">Demo: find tracks from this service in app search</string>
+    <!-- Translators: What linking could give for playlists. -->
+    <string name="connections_feature_playlists_description">Demo: see your playlists from this service in the library</string>
+    <!-- Translators: What linking could give for synchronization. -->
+    <string name="connections_feature_sync_description">Demo: keep playlist changes up to date</string>
+    <!-- Translators: Preview switch on a service card. -->
+    <string name="connections_sync_playlists">Sync playlists (demo)</string>
+    <!-- Translators: Label of the preview synchronization time. -->
+    <string name="connections_last_sync">Last sync (demo)</string>
+    <!-- Translators: The service has never been synchronized. -->
+    <string name="connections_last_sync_never">Never</string>
+    <!-- Translators: Preview button that would unlink a service. -->
+    <string name="connections_disconnect">Disconnect (demo)</string>
+    <!-- Translators: Message shown when pressing Connect on a preview service. -->
+    <string name="connections_connect_unavailable">Demo: connecting is not available yet</string>
+    <!-- Translators: Message shown when pressing Disconnect. -->
+    <string name="connections_disconnect_unavailable">Demo: disconnecting is not available yet</string>
 </resources>

@@ -2882,6 +2882,8 @@ fun getEntryProvider(
                 },
                 onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
+                onNavigateToLogin = { navigator.navigate(Screen.Login) },
+                onNavigateToSwitchChannel = { navigator.navigate(Screen.SwitchChannel) },
             )
         }
 
@@ -2896,6 +2898,8 @@ fun getEntryProvider(
                 },
                 onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
                 onNavigateToArtist = { navigator.navigate(Screen.Artist(it)) },
+                onNavigateToLogin = { navigator.navigate(Screen.Login) },
+                onNavigateToSwitchChannel = { navigator.navigate(Screen.SwitchChannel) },
             )
         }
 

@@ -47,4 +47,24 @@
         <item quantity="many">%1$d плейлистов</item>
         <item quantity="other">%1$d плейлиста</item>
     </plurals>
+    <string name="connections_title">Подключения</string>
+    <string name="connections_subtitle">Музыкальные сервисы, связанные с приложением</string>
+    <string name="connections_intro">Музыкальные сервисы, связанные с приложением. Это макет для просмотра дизайна: настоящий здесь только аккаунт YouTube Music.</string>
+    <string name="connections_status_connected">Подключено</string>
+    <string name="connections_status_not_connected">Не подключено</string>
+    <string name="connections_card_description">Демо: поиск, плейлисты и синхронизация</string>
+    <string name="connections_manage">Управление</string>
+    <string name="connections_details">Подробности</string>
+    <string name="connections_feature_search">Поиск</string>
+    <string name="connections_feature_playlists">Плейлисты</string>
+    <string name="connections_feature_sync">Синхронизация</string>
+    <string name="connections_feature_search_description">Демо: треки этого сервиса в поиске приложения</string>
+    <string name="connections_feature_playlists_description">Демо: ваши плейлисты из сервиса в медиатеке</string>
+    <string name="connections_feature_sync_description">Демо: изменения плейлистов остаются актуальными</string>
+    <string name="connections_sync_playlists">Синхронизировать плейлисты (демо)</string>
+    <string name="connections_last_sync">Последняя синхронизация (демо)</string>
+    <string name="connections_last_sync_never">Ещё не было</string>
+    <string name="connections_disconnect">Отключить (демо)</string>
+    <string name="connections_connect_unavailable">Демо: подключение пока недоступно</string>
+    <string name="connections_disconnect_unavailable">Демо: отключение пока недоступно</string>
 </resources>
