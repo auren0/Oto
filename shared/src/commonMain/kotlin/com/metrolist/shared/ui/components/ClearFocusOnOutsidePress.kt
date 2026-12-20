@@ -102,13 +102,23 @@ private class OutsidePressNode(
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     val focusedBefore = focusedRect()
                     var moved = false
+                    var clearedEarly = false
                     do {
-                        // The final pass runs after the pressed element has handled the event.
                         val change =
-                            awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == down.id }
+                            awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
                                 ?: return@awaitEachGesture
                         if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                        // Release is handled before the pressed element sees it, so nothing it does can keep the
+                        // field focused, and a click that opens a field still focuses it afterwards.
+                        if (!change.pressed && !moved && focusedBefore != null && !focusedBefore.contains(down.position) &&
+                            focusedRect() == focusedBefore
+                        ) {
+                            clear()
+                            clearedEarly = true
+                        }
                     } while (change.pressed)
+                    // The final pass runs after the pressed element has handled the release, which may have focused it.
+                    awaitPointerEvent(PointerEventPass.Final)
                     val focused = focusedRect() ?: return@awaitEachGesture
                     if (moved) return@awaitEachGesture
                     val keep =
@@ -116,7 +126,7 @@ private class OutsidePressNode(
                             textInput.active
                         } else {
                             // The press moved focus elsewhere on purpose, for example to open a search field.
-                            focused != focusedBefore
+                            focused != focusedBefore || clearedEarly
                         }
                     if (!keep) clear()
                 }
