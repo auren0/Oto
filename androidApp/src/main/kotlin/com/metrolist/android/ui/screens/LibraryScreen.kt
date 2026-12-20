@@ -41,6 +41,7 @@ import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedTextField
@@ -872,6 +873,7 @@ fun LibraryScreen(
             ) {
                 DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                     DropdownMenuItem(
+                        leadingIcon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
                         modifier = Modifier.tvFocusHighlight(groupedMenuItemShapes(0, 2).shape).navigationPopupSource(),
                         text = { Text(stringResource(Res.string.create_playlist)) },
                         shape = groupedMenuItemShapes(0, 2).shape,
@@ -883,6 +885,7 @@ fun LibraryScreen(
                         },
                     )
                     DropdownMenuItem(
+                        leadingIcon = { Icon(MetrolistIcons.Outlined.UploadFile, contentDescription = null) },
                         modifier = Modifier.tvFocusHighlight(groupedMenuItemShapes(1, 2).shape),
                         text = { Text(stringResource(Res.string.import_playlist)) },
                         shape = groupedMenuItemShapes(1, 2).shape,

@@ -193,6 +193,7 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.HistoryEntryGroupPosition
+import com.metrolist.shared.ui.components.ListItemHorizontalPadding
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.sliders.rememberWavePhase
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -675,7 +676,7 @@ private fun RecognitionHistoryRow(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = ListItemHorizontalPadding, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AsyncImage(

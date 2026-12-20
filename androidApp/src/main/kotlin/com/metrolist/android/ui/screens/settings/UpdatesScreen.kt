@@ -226,12 +226,14 @@ fun UpdatesScreen(
             items =
                 listOf(
                     switchSettingsItem(
+                        icon = MetrolistIcons.Outlined.Update,
                         title = stringResource(Res.string.updates_auto_check),
                         wrapTitle = true,
                         checked = AppSettings.shared.checkForUpdates,
                         onCheckedChange = { AppSettings.shared.checkForUpdates = it },
                     ),
                     switchSettingsItem(
+                        icon = MetrolistIcons.Outlined.DarkMode,
                         title = stringResource(Res.string.updates_nightly_builds),
                         description = stringResource(Res.string.updates_nightly_builds_desc),
                         wrapTitle = true,
@@ -277,6 +279,7 @@ fun UpdatesScreen(
                         },
                     ),
                     switchSettingsItem(
+                        icon = MetrolistIcons.Outlined.Upgrade,
                         title = stringResource(Res.string.updates_auto_install),
                         description = stringResource(Res.string.updates_auto_install_desc),
                         wrapTitle = true,
@@ -288,6 +291,7 @@ fun UpdatesScreen(
                         },
                     ),
                     switchSettingsItem(
+                        icon = MetrolistIcons.Outlined.NotificationsNone,
                         title = stringResource(Res.string.updates_notifications),
                         wrapTitle = true,
                         checked = AppSettings.shared.updateNotifications && notificationsAllowed,
@@ -303,6 +307,7 @@ fun UpdatesScreen(
                         },
                     ),
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.Settings,
                         title = stringResource(Res.string.updates_notification_settings),
                         onClick = {
                             context.startActivitySafely(appNotificationSettingsIntent(context))
@@ -317,6 +322,7 @@ fun UpdatesScreen(
             items =
                 listOf(
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.Share,
                         title = stringResource(Res.string.updates_share_apk),
                         onClick = {
                             scope.launch {
@@ -349,6 +355,7 @@ fun UpdatesScreen(
                 items =
                     releases.map { release ->
                         SettingsSubScreenItem(
+                            icon = MetrolistIcons.Outlined.History,
                             title = release.version,
                             description =
                                 release.publishedAt?.let { publishedAt ->

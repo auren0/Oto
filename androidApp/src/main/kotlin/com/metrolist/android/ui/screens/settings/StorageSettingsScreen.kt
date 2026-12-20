@@ -684,6 +684,7 @@ fun StorageSettingsScreen(
                     SettingsSubScreenItemRow(
                         item =
                             SettingsSubScreenItem(
+                                icon = MetrolistIcons.Outlined.Download,
                                 title = stringResource(Res.string.downloaded_songs),
                                 description =
                                     settingsPageSubtitle(
@@ -778,6 +779,7 @@ fun StorageSettingsScreen(
                         SettingsSubScreenItemRow(
                             item =
                                 SettingsSubScreenItem(
+                                    icon = MetrolistIcons.Outlined.Edit,
                                     title = stringResource(Res.string.change_folder),
                                     description = stringResource(Res.string.settings_download_folder_summary),
                                     onClick = { customFolderPickerLauncher.launchSafely(context, null) },
@@ -819,6 +821,7 @@ fun StorageSettingsScreen(
                     SettingsSubScreenItemRow(
                         item =
                             SettingsSubScreenItem(
+                                icon = MetrolistIcons.Outlined.Delete,
                                 title = stringResource(Res.string.clear_music_video_cache),
                                 description = stringResource(Res.string.clear_music_video_cache_desc),
                                 onClick = { clearMusicVideoCacheDialog = true },
@@ -909,6 +912,7 @@ fun StorageSettingsScreen(
                     SettingsSubScreenItemRow(
                         item =
                             SettingsSubScreenItem(
+                                icon = MetrolistIcons.Outlined.Storage,
                                 title = stringResource(Res.string.song_cache_directory),
                                 description = audioCacheManager.cacheDirectoryLabel(),
                                 onClick = { showCacheDirectory = true },

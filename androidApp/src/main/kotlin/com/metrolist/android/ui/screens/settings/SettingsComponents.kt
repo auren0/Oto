@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.round
@@ -28,6 +29,7 @@ fun switchSettingsItem(
     enabled: Boolean = true,
     isBeta: Boolean = false,
     wrapTitle: Boolean = false,
+    icon: ImageVector? = null,
 ): SettingsSubScreenItem =
     SettingsSubScreenItem(
         title = title,
@@ -35,6 +37,7 @@ fun switchSettingsItem(
         enabled = enabled,
         isBeta = isBeta,
         wrapTitle = wrapTitle,
+        icon = icon,
         trailingContent = {
             ExpressiveSwitch(
                 checked = checked,

@@ -139,6 +139,8 @@ import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.FittingText
+import com.metrolist.shared.ui.components.ListItemHorizontalPadding
+import com.metrolist.shared.ui.components.ListItemPadding
 import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -1508,7 +1510,7 @@ private fun TopResultCard(
                                             CollectionPreviews.record(mainItem)
                                             onItemClick(mainItem)
                                         }.onSecondaryClick { onItemLongClick(mainItem) }
-                                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                                        .padding(ListItemPadding),
                             ) {
                                 Box(
                                     modifier =
@@ -1590,7 +1592,7 @@ private fun TopResultCard(
                                             .clip(RoundedCornerShape(12.dp))
                                             .clickable { onItemClick(mainItem) }
                                             .onSecondaryClick { onItemLongClick(mainItem) }
-                                            .padding(horizontal = 8.dp, vertical = 16.dp),
+                                            .padding(horizontal = ListItemHorizontalPadding, vertical = 16.dp),
                                 ) {
                                     Box(
                                         modifier =
@@ -1854,7 +1856,7 @@ private fun TopResultItem(
                 .clip(RoundedCornerShape(12.dp))
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(ListItemPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -2050,7 +2052,7 @@ private fun SearchResultGroup(
                             onMenuClick = { onItemLongClick(item) },
                             onArtistClick = onArtistClick,
                             onAlbumClick = onAlbumClick,
-                            modifier = Modifier.padding(horizontal = 8.dp),
+                            modifier = Modifier.padding(horizontal = 4.dp),
                             isWide = isWide,
                             onAlbumPlay = onAlbumPlay?.let { play -> { (item as? AlbumItem)?.let(play) } },
                         )
@@ -2069,7 +2071,7 @@ private fun SearchResultGroup(
                         onMenuClick = { onItemLongClick(item) },
                         onArtistClick = onArtistClick,
                         onAlbumClick = onAlbumClick,
-                        modifier = Modifier.padding(horizontal = 8.dp),
+                        modifier = Modifier.padding(horizontal = 4.dp),
                         isWide = isWide,
                         onAlbumPlay = onAlbumPlay?.let { play -> { (item as? AlbumItem)?.let(play) } },
                     )

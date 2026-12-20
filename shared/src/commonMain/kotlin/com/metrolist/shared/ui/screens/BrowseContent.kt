@@ -76,10 +76,12 @@ import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.GenreCard
+import com.metrolist.shared.ui.components.ListItemPadding
 import com.metrolist.shared.ui.components.SectionTitle
 import com.metrolist.shared.ui.components.YTGridItem
 import com.metrolist.shared.ui.components.YTListItem
 import com.metrolist.shared.ui.components.images.ImageLoadingPlaceholder
+import com.metrolist.shared.ui.components.listRowBleed
 import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -213,7 +215,7 @@ fun BrowseContent(
                     if (isSongList) {
                         items(12, span = { GridItemSpan(maxLineSpan) }) {
                             Row(
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 4.dp),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(ListItemPadding),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 ImageLoadingPlaceholder(Modifier.size(48.dp).clip(RoundedCornerShape(4.dp)))
@@ -387,7 +389,10 @@ fun BrowseContent(
                                                 isPlaying = playback.isPlaying,
                                                 enabled = enabled,
                                                 clickableMetadata = !sectionPage,
-                                                modifier = if (sectionPage) Modifier.tvFocusHighlight() else Modifier,
+                                                modifier =
+                                                    Modifier.listRowBleed().then(
+                                                        if (sectionPage) Modifier.tvFocusHighlight() else Modifier,
+                                                    ),
                                             )
                                         }
                                         if (item is SongItem && enabled) songContainer(item, row) else row()

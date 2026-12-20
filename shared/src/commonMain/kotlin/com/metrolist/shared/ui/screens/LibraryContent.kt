@@ -148,11 +148,13 @@ import com.metrolist.shared.ui.components.ExpandableSearchBar
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.GridCard
 import com.metrolist.shared.ui.components.ListCard
+import com.metrolist.shared.ui.components.ListItemPadding
 import com.metrolist.shared.ui.components.ReorderMenu
 import com.metrolist.shared.ui.components.albumPlayOverlay
 import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.components.libraryArtwork
 import com.metrolist.shared.ui.components.libraryCover
+import com.metrolist.shared.ui.components.listRowBleed
 import com.metrolist.shared.ui.components.menuAnchorSemantics
 import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -663,7 +665,7 @@ fun LibraryContent(
                             span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
                         ) { index ->
                             val playlist = searchedAutoPlaylists[index]
-                            Box(Modifier.animateItem()) {
+                            Box(Modifier.animateItem().then(if (isGridView) Modifier else Modifier.listRowBleed())) {
                                 itemContainer(
                                     HiddenLibraryItem(
                                         HiddenLibraryItemType.AUTO,
@@ -726,7 +728,12 @@ fun LibraryContent(
                                         .getOrNull(targetIndex)
                                         ?.takeIf { targetIndex != index }
                                         ?.let { { moveItem(item, it) } }
-                                ReorderableItem(reorderState, key = item.libraryReorderKey, enabled = reorderEnabled) {
+                                ReorderableItem(
+                                    reorderState,
+                                    key = item.libraryReorderKey,
+                                    modifier = if (isGridView) Modifier else Modifier.listRowBleed(),
+                                    enabled = reorderEnabled,
+                                ) {
                                     val dragHandleModifier =
                                         Modifier.draggableHandle(
                                             enabled = reorderEnabled,
@@ -1135,7 +1142,7 @@ private fun AutoPlaylistItem(
             playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.TopEnd).padding(8.dp)) }
         }
     } else {
-        Box(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().padding(ListItemPadding)) {
             ListCard(
                 cover = libraryCover(playlist.type).takeIf { Settings.shared.collectionCovers[playlist.type] == null },
                 title = playlist.title,
@@ -1260,7 +1267,7 @@ private fun LibraryItem(
             reorderHandle?.invoke(Modifier.align(Alignment.TopStart))
         }
     } else {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(ListItemPadding), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 ListCard(
                     cover = (item as? PlaylistItem)?.let(::libraryCover),

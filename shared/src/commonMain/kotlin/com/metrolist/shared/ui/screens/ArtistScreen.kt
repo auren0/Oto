@@ -162,6 +162,7 @@ import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ExplicitBadge
 import com.metrolist.shared.ui.components.FittingText
 import com.metrolist.shared.ui.components.ItemStatusBadges
+import com.metrolist.shared.ui.components.ListItemPadding
 import com.metrolist.shared.ui.components.ListItemTitle
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.SectionTitle
@@ -802,7 +803,7 @@ private fun ArtistLoadingSections(
                 Column(Modifier.padding(horizontal = horizontalPadding)) {
                     repeat(5) {
                         Row(
-                            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp, vertical = 4.dp),
+                            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(ListItemPadding),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             ArtistPlaceholderBlock(Modifier.size(if (isWide) 40.dp else 48.dp))
@@ -1240,6 +1241,7 @@ private fun ArtistHeader(
                                     },
                                     menuContent = {
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(subscribeIcon, contentDescription = null) },
                                             text = { Text(subscribeLabel) },
                                             onClick = onSubscribeClick,
                                             enabled = actionsEnabled,
@@ -1265,6 +1267,7 @@ private fun ArtistHeader(
                                 },
                                 menuContent = {
                                     DropdownMenuItem(
+                                        leadingIcon = { Icon(MetrolistIcons.Filled.PlayArrow, contentDescription = null) },
                                         text = { Text(playLabel) },
                                         onClick = onPlayAllClick,
                                         enabled = actionsEnabled,
@@ -1289,6 +1292,7 @@ private fun ArtistHeader(
                                 },
                                 menuContent = {
                                     DropdownMenuItem(
+                                        leadingIcon = { Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null) },
                                         text = { Text(shuffleLabel) },
                                         onClick = onShuffleClick,
                                         enabled = actionsEnabled,
@@ -1313,6 +1317,7 @@ private fun ArtistHeader(
                                 },
                                 menuContent = {
                                     DropdownMenuItem(
+                                        leadingIcon = { Icon(MetrolistIcons.Outlined.Radio, contentDescription = null) },
                                         text = { Text(radioLabel) },
                                         onClick = onMixClick,
                                         enabled = actionsEnabled,
@@ -2192,7 +2197,7 @@ private fun ArtistSongListItem(
                 .currentSongSemantics(isCurrent, isPlaying)
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .padding(ListItemPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

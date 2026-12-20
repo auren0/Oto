@@ -816,6 +816,7 @@ fun ListenTogetherBlockedUsersScreen(
                 items =
                     blockedUsers.sorted().map { username ->
                         SettingsSubScreenItem(
+                            leadingContent = { Icon(MetrolistIcons.Outlined.Block, contentDescription = null) },
                             title = username,
                             trailingContent = {
                                 IconButton(onClick = { manager.unblockUser(username) }, shapes = IconButtonDefaults.shapes()) {

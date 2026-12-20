@@ -104,6 +104,7 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.CollectionPreviews
+import com.metrolist.shared.ui.components.ListItemHorizontalPadding
 import com.metrolist.shared.ui.components.ListItemTitle
 import com.metrolist.shared.ui.components.animateCurrentSongColors
 import com.metrolist.shared.ui.components.animatedCurrentSongArtworkShape
@@ -334,7 +335,7 @@ fun YTListItem(
                         interactionSource = hoverIS,
                         indication = LocalIndication.current,
                         onClick = finalOnClick,
-                    ).padding(horizontal = 8.dp),
+                    ).padding(horizontal = ListItemHorizontalPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box {

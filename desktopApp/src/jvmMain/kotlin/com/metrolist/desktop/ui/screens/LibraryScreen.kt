@@ -425,6 +425,7 @@ fun LibraryScreen(
             ) {
                 DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                     DropdownMenuItem(
+                        leadingIcon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
                         modifier = Modifier.navigationPopupSource(),
                         text = { Text(stringResource(Res.string.create_playlist)) },
                         shape = groupedMenuItemShapes(0, 2).shape,
@@ -434,6 +435,7 @@ fun LibraryScreen(
                         },
                     )
                     DropdownMenuItem(
+                        leadingIcon = { Icon(MetrolistIcons.Outlined.UploadFile, contentDescription = null) },
                         text = { Text(stringResource(Res.string.import_playlist)) },
                         shape = groupedMenuItemShapes(1, 2).shape,
                         onClick = {

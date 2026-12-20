@@ -107,6 +107,7 @@ import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.EpisodePlayedIndicator
 import com.metrolist.shared.ui.components.ExpandableSearchBar
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
+import com.metrolist.shared.ui.components.ListItemHorizontalPadding
 import com.metrolist.shared.ui.components.SongThumbnailPlayingIndicator
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.menuAnchorSemantics
@@ -486,7 +487,11 @@ private fun PodcastShowRow(
                 .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.padding(horizontal = ListItemHorizontalPadding, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             AsyncImage(
                 model = podcast.thumbnailUrl,
                 contentDescription = podcast.title,
@@ -528,7 +533,11 @@ private fun PodcastLibraryChannelRow(
                 .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.padding(horizontal = ListItemHorizontalPadding, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             AsyncImage(
                 model = channel.thumbnail,
                 contentDescription = channel.title,
@@ -640,6 +649,7 @@ private fun DownloadSortHeader(
                     DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                         DownloadSort.entries.forEachIndexed { index, candidate ->
                             DropdownMenuItem(
+                                leadingIcon = { Icon(MetrolistIcons.Outlined.History, contentDescription = null) },
                                 shape = groupedMenuItemShapes(index, DownloadSort.entries.size).shape,
                                 text = {
                                     Text(
@@ -721,7 +731,11 @@ private fun PodcastLibraryEpisodeRow(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         shape = RoundedCornerShape(18.dp),
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.padding(horizontal = ListItemHorizontalPadding, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Box(Modifier.size(72.dp).clip(gridCellShape())) {
                 AsyncImage(
                     model = song.song.thumbnailUrl,

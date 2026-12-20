@@ -656,6 +656,7 @@ fun PlaylistContextMenu(
                     items =
                         CollectionExportFormat.entries.map { option ->
                             Material3MenuItemData(
+                                icon = { Icon(MetrolistIcons.Outlined.Description, contentDescription = null) },
                                 title = {
                                     Text(
                                         stringResource(

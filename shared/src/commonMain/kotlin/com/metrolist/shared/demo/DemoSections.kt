@@ -43,6 +43,8 @@ import com.metrolist.shared.generated.resources.demo_sync_in_progress
 import com.metrolist.shared.generated.resources.demo_sync_minutes_ago
 import com.metrolist.shared.generated.resources.demo_sync_not_signed_in
 import com.metrolist.shared.model.SearchFilter
+import com.metrolist.shared.ui.components.ListItemPadding
+import com.metrolist.shared.ui.components.listRowBleed
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import kotlinx.coroutines.delay
@@ -131,11 +133,12 @@ private fun DemoRow(
     Row(
         modifier =
             Modifier
+                .listRowBleed()
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(vertical = 8.dp),
+                .padding(ListItemPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

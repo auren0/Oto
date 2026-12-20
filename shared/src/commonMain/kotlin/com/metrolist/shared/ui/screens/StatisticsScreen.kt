@@ -594,6 +594,7 @@ private fun PeriodButtons(
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 StatisticsPeriodMode.entries.forEach { mode ->
                     DropdownMenuItem(
+                        leadingIcon = { Icon(MetrolistIcons.Outlined.History, contentDescription = null) },
                         modifier = Modifier.tvFocusHighlight(RoundedCornerShape(4.dp)),
                         text = {
                             Text(
@@ -614,7 +615,9 @@ private fun PeriodButtons(
                         },
                     )
                 }
-                DropdownMenuItem(modifier = Modifier.tvFocusHighlight(RoundedCornerShape(4.dp)), text = {
+                DropdownMenuItem(leadingIcon = {
+                    Icon(MetrolistIcons.Outlined.Edit, contentDescription = null)
+                }, modifier = Modifier.tvFocusHighlight(RoundedCornerShape(4.dp)), text = {
                     Text(stringResource(Res.string.statistics_choose_dates))
                 }, onClick = {
                     expanded = false

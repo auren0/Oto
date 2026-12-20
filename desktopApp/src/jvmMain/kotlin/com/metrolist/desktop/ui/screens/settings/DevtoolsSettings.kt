@@ -51,6 +51,7 @@ import com.metrolist.shared.generated.resources.devtools_title
 import com.metrolist.shared.generated.resources.settings_crash_reports_summary
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.crash.CrashLogsScreen
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.CapabilityStatusKey
 import com.metrolist.shared.ui.settings.ClientAccessKey
 import com.metrolist.shared.ui.settings.ClientAccessLabel
@@ -118,6 +119,7 @@ fun DevtoolsSettingsScreen(colorScheme: ColorScheme) {
                 items =
                     listOf(
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.Adb,
                             title = { Text(stringResource(Res.string.devtools_title)) },
                             description = { Text(stringResource(Res.string.devtools_switch_description)) },
                             trailingContent = { SettingsSwitch(checked = devtoolsEnabled) },
@@ -156,6 +158,7 @@ fun DevtoolsSettingsScreen(colorScheme: ColorScheme) {
                 items =
                     listOf(
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.Info,
                             title = {
                                 Text(
                                     stringResource(Res.string.devtools_playback_client_diagnostics_description),
@@ -167,6 +170,7 @@ fun DevtoolsSettingsScreen(colorScheme: ColorScheme) {
                             onClick = null,
                         ),
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.Info,
                             title = { Text(stringResource(Res.string.devtools_playback_client_legend_content)) },
                             description = {
                                 CapabilityStatusKey(Modifier.padding(top = 8.dp))
@@ -175,6 +179,7 @@ fun DevtoolsSettingsScreen(colorScheme: ColorScheme) {
                             onClick = null,
                         ),
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.VpnKey,
                             title = { Text(stringResource(Res.string.devtools_playback_client_legend_access)) },
                             description = {
                                 ClientAccessKey(Modifier.padding(top = 8.dp))
@@ -226,6 +231,7 @@ private fun RenderBackendSettings(colorScheme: ColorScheme) {
         items =
             listOf(
                 Material3SettingsItem(
+                    icon = MetrolistIcons.Outlined.Computer,
                     title = { Text(stringResource(Res.string.devtools_render_backend_description)) },
                     trailingContent = {
                         TextButton(onClick = { UiState.restartRequested = true }, shapes = ButtonDefaults.shapes()) {

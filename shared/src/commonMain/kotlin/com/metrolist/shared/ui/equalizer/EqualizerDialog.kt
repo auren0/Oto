@@ -270,6 +270,7 @@ private fun EqualizerProfileDialog(
                         }
                         DropdownMenu(expanded = importing, onDismissRequest = { importing = false }) {
                             DropdownMenuItem(
+                                leadingIcon = { Icon(MetrolistIcons.Outlined.AutoAwesome, contentDescription = null) },
                                 text = { Text(stringResource(Res.string.eq_wizard)) },
                                 onClick = {
                                     importing = false
@@ -278,6 +279,7 @@ private fun EqualizerProfileDialog(
                             )
                             pickFile?.let { pick ->
                                 DropdownMenuItem(
+                                    leadingIcon = { Icon(MetrolistIcons.Outlined.UploadFile, contentDescription = null) },
                                     text = { Text(stringResource(Res.string.import_from_file)) },
                                     onClick = {
                                         importing = false

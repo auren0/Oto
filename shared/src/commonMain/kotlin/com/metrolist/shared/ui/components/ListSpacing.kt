@@ -1,0 +1,28 @@
+package com.metrolist.shared.ui.components
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+
+/** Space between a list row's edges and its content, the same on every platform. */
+val ListItemHorizontalPadding = 16.dp
+val ListItemVerticalPadding = 8.dp
+val ListItemPadding = PaddingValues(horizontal = ListItemHorizontalPadding, vertical = ListItemVerticalPadding)
+
+/**
+ * Widens a row past the 16dp side padding of its list, so the row's own padding does not add up with it.
+ * The content ends up 20dp from the list edge and the highlight 4dp from it.
+ */
+fun Modifier.listRowBleed(): Modifier =
+    layout { measurable, constraints ->
+        if (!constraints.hasBoundedWidth) {
+            val placeable = measurable.measure(constraints)
+            return@layout layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+        }
+        val bleed = 12.dp.roundToPx()
+        val width = constraints.maxWidth + bleed * 2
+        val placeable = measurable.measure(Constraints(width, width, constraints.minHeight, constraints.maxHeight))
+        layout(constraints.maxWidth, placeable.height) { placeable.place(-bleed, 0) }
+    }

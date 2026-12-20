@@ -67,6 +67,7 @@ internal fun ReorderMenu(
         DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                 DropdownMenuItem(
+                    leadingIcon = { Icon(MetrolistIcons.Outlined.Upgrade, contentDescription = null) },
                     text = { Text(stringResource(Res.string.move_to_top)) },
                     shape = groupedMenuItemShapes(0, 4).shape,
                     modifier = Modifier.tvFocusHighlight(),
@@ -77,6 +78,7 @@ internal fun ReorderMenu(
                     },
                 )
                 DropdownMenuItem(
+                    leadingIcon = { Icon(MetrolistIcons.Outlined.KeyboardArrowUp, contentDescription = null) },
                     text = { Text(stringResource(Res.string.move_up)) },
                     shape = groupedMenuItemShapes(1, 4).shape,
                     modifier = Modifier.tvFocusHighlight(),
@@ -87,6 +89,7 @@ internal fun ReorderMenu(
                     },
                 )
                 DropdownMenuItem(
+                    leadingIcon = { Icon(MetrolistIcons.Outlined.KeyboardArrowDown, contentDescription = null) },
                     text = { Text(stringResource(Res.string.move_down)) },
                     shape = groupedMenuItemShapes(2, 4).shape,
                     modifier = Modifier.tvFocusHighlight(),
@@ -97,6 +100,7 @@ internal fun ReorderMenu(
                     },
                 )
                 DropdownMenuItem(
+                    leadingIcon = { Icon(MetrolistIcons.Outlined.Download, contentDescription = null) },
                     text = { Text(stringResource(Res.string.move_to_bottom)) },
                     shape = groupedMenuItemShapes(3, 4).shape,
                     modifier = Modifier.tvFocusHighlight(),

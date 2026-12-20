@@ -298,7 +298,12 @@ fun LyricsEditorScreen(
                             )
                         }
                         DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
-                            DropdownMenuItem(text = {
+                            DropdownMenuItem(leadingIcon = {
+                                Icon(
+                                    MetrolistIcons.Outlined.KeyboardArrowUp,
+                                    contentDescription = null,
+                                )
+                            }, text = {
                                 Text(
                                     stringResource(Res.string.lyrics_editor_shift_all_earlier),
                                 )
@@ -307,7 +312,12 @@ fun LyricsEditorScreen(
                                     false
                                 ; update { editor.shift(-500, all = true) }
                             })
-                            DropdownMenuItem(text = {
+                            DropdownMenuItem(leadingIcon = {
+                                Icon(
+                                    MetrolistIcons.Outlined.KeyboardArrowDown,
+                                    contentDescription = null,
+                                )
+                            }, text = {
                                 Text(
                                     stringResource(Res.string.lyrics_editor_shift_all_later),
                                 )
@@ -316,16 +326,20 @@ fun LyricsEditorScreen(
                                     false
                                 ; update { editor.shift(500, all = true) }
                             })
-                            DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_sync)) }, onClick = {
+                            DropdownMenuItem(leadingIcon = {
+                                Icon(MetrolistIcons.Default.Sync, contentDescription = null)
+                            }, text = { Text(stringResource(Res.string.lyrics_editor_sync)) }, onClick = {
                                 more = false
                                 update { editor.timestamp(playback.currentPositionMs()) }
                             })
-                            DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_revert)) }, onClick = {
+                            DropdownMenuItem(leadingIcon = {
+                                Icon(MetrolistIcons.Outlined.Replay, contentDescription = null)
+                            }, text = { Text(stringResource(Res.string.lyrics_editor_revert)) }, onClick = {
                                 more = false
                                 reverting =
                                     true
                             })
-                            DropdownMenuItem(text = {
+                            DropdownMenuItem(leadingIcon = { Icon(MetrolistIcons.Outlined.Share, contentDescription = null) }, text = {
                                 Text(
                                     stringResource(Res.string.lyrics_editor_export),
                                 )
@@ -335,7 +349,9 @@ fun LyricsEditorScreen(
                                 ; syncInput()
                                 exporting = true
                             })
-                            DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_import)) }, onClick = {
+                            DropdownMenuItem(leadingIcon = {
+                                Icon(MetrolistIcons.Outlined.UploadFile, contentDescription = null)
+                            }, text = { Text(stringResource(Res.string.lyrics_editor_import)) }, onClick = {
                                 more = false
                                 importing =
                                     true

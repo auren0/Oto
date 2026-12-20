@@ -448,6 +448,7 @@ private fun ProfilesPage(
                     }
                     DropdownMenu(expanded = actionsExpanded, onDismissRequest = { actionsExpanded = false }) {
                         DropdownMenuItem(
+                            leadingIcon = { Icon(MetrolistIcons.Outlined.Bookmark, contentDescription = null) },
                             text = { Text(stringResource(Res.string.metroeq_save_as)) },
                             onClick = {
                                 actionsExpanded = false
@@ -455,6 +456,7 @@ private fun ProfilesPage(
                             },
                         )
                         DropdownMenuItem(
+                            leadingIcon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
                             text = { Text(stringResource(Res.string.equalizer_create_custom)) },
                             onClick = {
                                 actionsExpanded = false
@@ -463,6 +465,7 @@ private fun ProfilesPage(
                         )
                         if (activeProfile != null) {
                             DropdownMenuItem(
+                                leadingIcon = { Icon(MetrolistIcons.Outlined.Replay, contentDescription = null) },
                                 text = { Text(stringResource(Res.string.reset)) },
                                 onClick = {
                                     actionsExpanded = false
@@ -472,6 +475,7 @@ private fun ProfilesPage(
                         }
                         onSearchAutoEq?.let { search ->
                             DropdownMenuItem(
+                                leadingIcon = { Icon(MetrolistIcons.Outlined.AutoAwesome, contentDescription = null) },
                                 text = { Text(stringResource(Res.string.eq_wizard)) },
                                 onClick = {
                                     actionsExpanded = false
@@ -481,6 +485,7 @@ private fun ProfilesPage(
                         }
                         onImportFile?.let { import ->
                             DropdownMenuItem(
+                                leadingIcon = { Icon(MetrolistIcons.Outlined.UploadFile, contentDescription = null) },
                                 text = { Text(stringResource(Res.string.import_from_file)) },
                                 onClick = {
                                     actionsExpanded = false
@@ -490,6 +495,7 @@ private fun ProfilesPage(
                         }
                         if (activeProfile != null && savedProfile) {
                             DropdownMenuItem(
+                                leadingIcon = { Icon(MetrolistIcons.Outlined.Edit, contentDescription = null) },
                                 text = { Text(stringResource(Res.string.rename)) },
                                 onClick = {
                                     actionsExpanded = false

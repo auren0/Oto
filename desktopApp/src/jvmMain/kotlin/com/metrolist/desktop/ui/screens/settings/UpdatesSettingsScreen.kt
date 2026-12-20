@@ -185,6 +185,7 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
             items =
                 listOf(
                     Material3SettingsItem(
+                        icon = MetrolistIcons.Outlined.Update,
                         title = { Text(stringResource(Res.string.updates_auto_check)) },
                         checked = Settings.shared.checkForUpdates,
                         onClick = {
@@ -194,12 +195,14 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
                         trailingContent = { SettingsSwitch(checked = Settings.shared.checkForUpdates) },
                     ),
                     Material3SettingsItem(
+                        icon = MetrolistIcons.Outlined.NotificationsNone,
                         title = { Text(stringResource(Res.string.updates_notifications)) },
                         checked = Settings.shared.updateNotifications,
                         onClick = { Settings.shared.updateNotifications = !Settings.shared.updateNotifications },
                         trailingContent = { SettingsSwitch(checked = Settings.shared.updateNotifications) },
                     ),
                     Material3SettingsItem(
+                        icon = MetrolistIcons.Outlined.DarkMode,
                         title = { Text(stringResource(Res.string.updates_nightly_builds)) },
                         description = { Text(stringResource(Res.string.updates_nightly_builds_desc)) },
                         checked = nightlyBuilds,
@@ -215,6 +218,7 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
                 items =
                     UiState.updateReleases.map { release ->
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.Description,
                             title = { Text(release.version) },
                             description = {
                                 Text(

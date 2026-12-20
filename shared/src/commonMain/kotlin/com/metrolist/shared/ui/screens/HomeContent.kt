@@ -1221,6 +1221,7 @@ private fun HomeListItem(
     YTListItem(
         item = item,
         onClick = { onItemClick(item) },
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
         onLongClick = onItemLongClick?.let { handler -> { handler(item) } },
         onShowMenu = onItemLongClick?.let { handler -> { handler(item) } },
         onArtistClick = onArtistClick.takeIf { enabled },

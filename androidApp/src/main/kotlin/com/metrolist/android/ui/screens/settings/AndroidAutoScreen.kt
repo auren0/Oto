@@ -95,6 +95,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.libraryArtwork
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -222,6 +223,7 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
             items =
                 listOf(
                     switchSettingsItem(
+                        icon = MetrolistIcons.Outlined.DirectionsCar,
                         title = stringResource(Res.string.android_auto_templates),
                         description = stringResource(Res.string.android_auto_templates_desc),
                         checked = carTemplatesEnabled,
@@ -242,6 +244,7 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
                         description = stringResource(Res.string.settings_quick_add_summary),
                     ),
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.LibraryMusic,
                         title = stringResource(Res.string.android_auto_pinned_playlists),
                         description = pinnedDescription,
                         onClick = {

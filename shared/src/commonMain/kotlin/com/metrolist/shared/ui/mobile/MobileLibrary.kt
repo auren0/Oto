@@ -368,6 +368,7 @@ internal fun MobileLibrary(
                                         SpeedDialPinMenuItem(playlist, database, count = menuItemCount) { autoMenuExpanded = false }
                                     }
                                     DropdownMenuItem(
+                                        leadingIcon = { Icon(MetrolistIcons.Default.VisibilityOff, contentDescription = null) },
                                         text = { Text(stringResource(Res.string.hide_from_library_local)) },
                                         shape = groupedMenuItemShapes(menuItemCount - 1, menuItemCount).shape,
                                         onClick = {

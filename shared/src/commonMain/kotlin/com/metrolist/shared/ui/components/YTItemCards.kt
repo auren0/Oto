@@ -351,7 +351,7 @@ fun SongListItem(
                     },
                     onLongClick = if (longClickEnabled) onLongClick ?: onShowMenu else null,
                 ).onSecondaryClick(onShowMenu)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(ListItemPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leadingContent?.let {
@@ -837,7 +837,7 @@ fun YTListItem(
     clickableMetadata: Boolean = true,
     enabled: Boolean = !item.isUnavailable,
     compactSongSubtitle: Boolean = false,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+    contentPadding: PaddingValues = ListItemPadding,
     onAlbumPlay: (() -> Unit)? = null,
 ) {
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }

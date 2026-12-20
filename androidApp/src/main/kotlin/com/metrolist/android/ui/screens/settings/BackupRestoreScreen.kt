@@ -213,6 +213,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CsvColumnMappingDialog
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -1870,6 +1871,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             items =
                 listOf(
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.Backup,
                         title = stringResource(Res.string.automatic_backup),
                         description = stringResource(Res.string.automatic_backup_description),
                         checked = appSettings.autoBackupEnabled,
@@ -1898,6 +1900,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             items =
                 listOfNotNull(
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.Backup,
                         title = stringResource(Res.string.action_backup),
                         description =
                             if (isBusy) {
@@ -1914,6 +1917,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         },
                     ),
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.Sync,
                         title = shareBackupTitle,
                         description =
                             if (isBusy) {
@@ -1928,6 +1932,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         },
                     ),
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.SettingsBackupRestore,
                         title = stringResource(Res.string.action_restore),
                         description =
                             if (isBusy) {
@@ -1960,6 +1965,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     ),
                     legacyRecoveryCopy?.let {
                         SettingsSubScreenItem(
+                            icon = MetrolistIcons.Outlined.Share,
                             title = stringResource(Res.string.legacy_recovery_export_title),
                             description = stringResource(Res.string.legacy_recovery_export_desc),
                             enabled = controlsEnabled,
@@ -1969,6 +1975,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         )
                     },
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.UploadFile,
                         title = stringResource(Res.string.foreign_import_title),
                         description =
                             if (isBusy) {
@@ -1992,6 +1999,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             items =
                 listOf(
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.MusicNote,
                         title = stringResource(Res.string.import_provider_spotify),
                         description = stringResource(Res.string.import_provider_spotify_desc),
                         enabled = controlsEnabled,
@@ -2001,6 +2009,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         },
                     ),
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.MusicNote,
                         title = stringResource(Res.string.import_provider_apple_music),
                         description = stringResource(Res.string.import_provider_apple_music_desc),
                         enabled = controlsEnabled,
@@ -2010,6 +2019,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         },
                     ),
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.SmartDisplay,
                         title = stringResource(Res.string.import_provider_youtube),
                         description = stringResource(Res.string.import_provider_youtube_desc),
                         enabled = controlsEnabled,
@@ -2024,6 +2034,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         },
                     ),
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.MusicNote,
                         title = stringResource(Res.string.import_provider_deezer),
                         description = stringResource(Res.string.import_provider_deezer_desc),
                         enabled = controlsEnabled,
@@ -2033,6 +2044,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         },
                     ),
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.MusicNote,
                         title = stringResource(Res.string.import_provider_tidal),
                         description = stringResource(Res.string.import_provider_tidal_desc),
                         enabled = controlsEnabled,
@@ -2042,6 +2054,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         },
                     ),
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.MusicNote,
                         title = stringResource(Res.string.import_provider_amazon),
                         description = stringResource(Res.string.import_provider_amazon_desc),
                         enabled = controlsEnabled,
@@ -2051,6 +2064,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         },
                     ),
                     SettingsSubScreenItem(
+                        icon = MetrolistIcons.Outlined.UploadFile,
                         title = stringResource(Res.string.import_provider_file),
                         description = stringResource(Res.string.import_provider_file_desc),
                         enabled = controlsEnabled,

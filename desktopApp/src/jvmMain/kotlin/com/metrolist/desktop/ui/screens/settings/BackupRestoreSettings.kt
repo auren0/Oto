@@ -175,6 +175,7 @@ import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CsvColumnMappingDialog
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -563,6 +564,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 items =
                     listOf(
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.Backup,
                             title = { Text(stringResource(Res.string.automatic_backup)) },
                             description = {
                                 Text(
@@ -578,6 +580,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             },
                         ),
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.Update,
                             title = { Text(stringResource(Res.string.automatic_backup_frequency)) },
                             description = {
                                 Text(
@@ -602,11 +605,13 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             },
                         ),
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.Backup,
                             title = { Text(stringResource(Res.string.create_backup)) },
                             description = { Text(stringResource(Res.string.create_backup_desc)) },
                             onClick = { showBackupWarning = true },
                         ),
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.SettingsBackupRestore,
                             title = { Text(stringResource(Res.string.restore_backup)) },
                             description = { Text(stringResource(Res.string.restore_backup_desc)) },
                             onClick = {
@@ -619,6 +624,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             },
                         ),
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.SettingsBackupRestore,
                             title = { Text(stringResource(Res.string.automatic_backup_restore)) },
                             description = { Text(stringResource(Res.string.automatic_backup_restore_desc)) },
                             onClick = {
@@ -629,6 +635,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             },
                         ),
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.UploadFile,
                             title = { Text(stringResource(Res.string.foreign_import_title)) },
                             description = {
                                 Text(stringResource(if (isBusy) Res.string.backup_restore_busy else Res.string.foreign_import_desc))
@@ -674,6 +681,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 items =
                     listOf(
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.MusicNote,
                             title = { Text(stringResource(Res.string.import_provider_spotify)) },
                             description = { Text(stringResource(Res.string.import_provider_spotify_desc)) },
                             onClick = {
@@ -682,6 +690,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             },
                         ),
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.MusicNote,
                             title = { Text(stringResource(Res.string.import_provider_apple_music)) },
                             description = { Text(stringResource(Res.string.import_provider_apple_music_desc)) },
                             onClick = {
@@ -690,6 +699,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             },
                         ),
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.SmartDisplay,
                             title = { Text(stringResource(Res.string.import_provider_youtube)) },
                             description = { Text(stringResource(Res.string.import_provider_youtube_desc)) },
                             onClick = {
@@ -701,6 +711,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             },
                         ),
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.MusicNote,
                             title = { Text(stringResource(Res.string.import_provider_deezer)) },
                             description = { Text(stringResource(Res.string.import_provider_deezer_desc)) },
                             onClick = {
@@ -709,6 +720,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             },
                         ),
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.MusicNote,
                             title = { Text(stringResource(Res.string.import_provider_tidal)) },
                             description = { Text(stringResource(Res.string.import_provider_tidal_desc)) },
                             onClick = {
@@ -717,6 +729,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             },
                         ),
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.MusicNote,
                             title = { Text(stringResource(Res.string.import_provider_amazon)) },
                             description = { Text(stringResource(Res.string.import_provider_amazon_desc)) },
                             onClick = {
@@ -725,6 +738,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             },
                         ),
                         Material3SettingsItem(
+                            icon = MetrolistIcons.Outlined.UploadFile,
                             title = { Text(stringResource(Res.string.import_provider_file)) },
                             description = { Text(stringResource(Res.string.import_provider_file_desc)) },
                             onClick = {

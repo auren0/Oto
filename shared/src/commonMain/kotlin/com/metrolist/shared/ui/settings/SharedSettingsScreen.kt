@@ -1238,6 +1238,12 @@ private fun SettingsItemRow(
                     ).padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Icon(
+                settingsItemIcon(item.id),
+                contentDescription = null,
+                modifier = Modifier.padding(end = 16.dp).size(24.dp),
+                tint = descriptionColor.copy(alpha = if (item.enabled) 1f else 0.38f),
+            )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
