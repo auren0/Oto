@@ -88,7 +88,7 @@ internal fun ServiceSectionHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ServiceBadge(service)
+        ServiceLogo(service)
         Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         if (demo) {
             Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.tertiaryContainer) {

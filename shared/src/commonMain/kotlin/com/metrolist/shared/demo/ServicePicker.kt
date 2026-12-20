@@ -44,7 +44,7 @@ fun SearchServiceButton(modifier: Modifier = Modifier) {
     val desktop = LocalUseDesktopUi.current
     Box(modifier) {
         FilledTonalIconButton(onClick = { open = true }, modifier = Modifier.size(if (desktop) 40.dp else 48.dp)) {
-            ServiceBadge(selected.first(), contentDescription = stringResource(Res.string.search_services))
+            ServiceLogo(selected.first(), contentDescription = stringResource(Res.string.search_services))
         }
         if (desktop) {
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -83,7 +83,7 @@ private fun ServiceOptions(selected: List<MusicService>) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ServiceBadge(service, size = 32.dp)
+            ServiceLogo(service, size = 32.dp)
             Column(Modifier.weight(1f)) {
                 Text(stringResource(service.title), style = MaterialTheme.typography.bodyLarge)
                 if (service != MusicService.YOUTUBE) {
