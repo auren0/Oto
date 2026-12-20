@@ -57,7 +57,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -77,11 +76,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.constants.CarouselItemSize
 import com.metrolist.shared.constants.CarouselItemSpacing
 import com.metrolist.shared.constants.GridCaptionSafeSpace
-import com.metrolist.shared.constants.GridScreenPadding
 import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.currentGridThumbnailHeight
 import com.metrolist.shared.constants.gridCaptionHeight
@@ -114,6 +111,7 @@ import com.metrolist.shared.ui.components.YTGridItem
 import com.metrolist.shared.ui.components.YTListItem
 import com.metrolist.shared.ui.components.carouselArtworkShape
 import com.metrolist.shared.ui.components.rememberItemPlayback
+import com.metrolist.shared.ui.components.screenContentPadding
 import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
@@ -453,7 +451,7 @@ fun LazyListScope.renderHomeShelves(
                         Modifier
                             .widthIn(max = ContentMaxWidth)
                             .fillMaxWidth()
-                            .padding(horizontal = if (isWide) 24.dp else 16.dp)
+                            .padding(horizontal = screenContentPadding(isWide))
                             .padding(top = 16.dp, bottom = 8.dp),
                     ) {
                         HorizontalDivider()
@@ -507,7 +505,12 @@ fun LazyListScope.renderHomeShelves(
                         ).padding(bottom = if (index == shelf.items.lastIndex) 16.dp else 0.dp),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 16.dp)) {
+                    Box(
+                        Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(
+                            horizontal =
+                                screenContentPadding(isWide) - HomeRowInset,
+                        ),
+                    ) {
                         HomeListItem(
                             item,
                             onItemClick,
@@ -735,7 +738,11 @@ private fun HomeShelfHeader(
         thumbnailUrl = shelf.thumbnail,
         isArtistEndpoint = shelf.headerArtistId != null,
         artworkSeed = shelf.headerArtistId.orEmpty(),
-        modifier = Modifier.padding(horizontal = if (isWide) 24.dp else 16.dp),
+        modifier =
+            Modifier.padding(
+                start = screenContentPadding(isWide),
+                end = screenContentPadding(isWide) - if (isWide) 8.dp else 4.dp,
+            ),
         onClick =
             if (shelf.items.isNotEmpty() || shelf.headerAction == HomeShelfHeaderAction.BROWSE || isLibraryAlbums) {
                 when (shelf.headerNavigationAction(onLocalShelfClick != null)) {
@@ -798,12 +805,11 @@ private fun HomeCarouselShelf(
             flingBehavior = carouselFling,
             preferredItemWidth = imageSize,
             itemSpacing = CarouselItemSpacing,
-            contentPadding = PaddingValues(0.dp),
+            // The margin is content padding, so cards leave under the screen edge while scrolling instead of being cut at the margin.
+            contentPadding = PaddingValues(horizontal = screenContentPadding(isWide)),
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = if (isWide) 24.dp else 16.dp)
-                    .clip(RoundedCornerShape(CarouselItemCornerRadius))
                     .carouselScroll(state, carouselFling),
         ) { index ->
             val item = shelf.items[index]
@@ -1021,7 +1027,7 @@ private fun HomeSpeedDialShelf(
     isWide: Boolean = false,
     contentWidth: Dp? = null,
 ) {
-    val horizontalPadding = if (isWide) 24.dp else 16.dp
+    val horizontalPadding = screenContentPadding(isWide)
     val gridState = rememberLazyGridState()
     DesktopHorizontalScrollControls(gridState) {
         SpeedDialGrid(
@@ -1090,7 +1096,7 @@ private fun HomeGallery(
         }
     val galleryModifier =
         Modifier.fillMaxWidth().height(effectiveRowHeight * rows + rowSpacing * (rows - 1)).clipToBounds()
-    val contentPadding = PaddingValues(horizontal = if (isWide) 24.dp else GridScreenPadding)
+    val contentPadding = PaddingValues(horizontal = screenContentPadding(isWide))
     val pageContent: @Composable (Int) -> Unit = { page ->
         Column(Modifier.width(itemWidth), verticalArrangement = Arrangement.spacedBy(rowSpacing)) {
             repeat(rows) { row ->
@@ -1184,7 +1190,7 @@ private fun HomeListShelf(
     isWide: Boolean = false,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = screenContentPadding(isWide) - HomeRowInset),
         verticalArrangement = Arrangement.spacedBy(if (isWide) 8.dp else 4.dp),
     ) {
         shelf.items.forEach { item ->
@@ -1222,7 +1228,7 @@ private fun HomeListItem(
     YTListItem(
         item = item,
         onClick = { onItemClick(item) },
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+        contentPadding = PaddingValues(horizontal = HomeRowInset, vertical = 4.dp),
         onLongClick = onItemLongClick?.let { handler -> { handler(item) } },
         onShowMenu = onItemLongClick?.let { handler -> { handler(item) } },
         onArtistClick = onArtistClick.takeIf { enabled },
@@ -1257,3 +1263,6 @@ internal fun homeCardSubtitle(item: YTItem): String? =
             null
         }
     }?.takeIf(String::isNotBlank)
+
+/** Side padding a home list row adds around its own content, taken off the screen margin so text lines up with headers. */
+private val HomeRowInset = 8.dp
