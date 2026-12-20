@@ -3,7 +3,6 @@ package com.metrolist.shared.ui.motion
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.MotionDurationScale
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -20,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -122,6 +122,7 @@ fun Modifier.contentSwitch(switch: ContentSwitch): Modifier =
             translationX = (1f - progress) * switch.direction * UiMotionDefaults.ContentShift.toPx()
         }
     }
+
 /** Shrinks the element a little while it is pressed. Watches the pointer without consuming it. */
 @Composable
 fun Modifier.pressScale(motion: UiMotion = rememberUiMotion()): Modifier {

@@ -29,7 +29,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.metrolist.shared.ui.components.AppSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -75,6 +74,7 @@ import com.metrolist.shared.generated.resources.connections_sync_playlists
 import com.metrolist.shared.generated.resources.connections_youtube_music
 import com.metrolist.shared.generated.resources.demo_badge
 import com.metrolist.shared.generated.resources.demo_sync_minutes_ago
+import com.metrolist.shared.ui.components.AppSnackbarHost
 import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.launch

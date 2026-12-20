@@ -1,9 +1,12 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package com.metrolist.shared.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -77,7 +80,11 @@ fun AppSnackbar(
         action =
             actionLabel?.let {
                 {
-                    TextButton(\n                        onClick = data::performAction,\n                        colors = ButtonDefaults.textButtonColors(contentColor = actionColor),\n                    ) { Text(it) }
+                    TextButton(
+                        onClick = data::performAction,
+                        shapes = ButtonDefaults.shapes(),
+                        colors = ButtonDefaults.textButtonColors(contentColor = actionColor),
+                    ) { Text(it) }
                 }
             },
         dismissAction =
