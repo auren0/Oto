@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.demo.TrackSourceBadge
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.add_to_favorites
 import com.metrolist.shared.generated.resources.add_to_playlist
@@ -304,15 +305,18 @@ fun ExpressiveMiniPlayer(
                         overflow = TextOverflow.Ellipsis,
                         modifier = marquee,
                     )
-                    Text(
-                        text = song.artists.displayNames(),
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, letterSpacing = 0.sp),
-                        color = onContainer.copy(alpha = 0.7f),
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = marquee,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TrackSourceBadge(song.id, size = 13.dp)
+                        Text(
+                            text = song.artists.displayNames(),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, letterSpacing = 0.sp),
+                            color = onContainer.copy(alpha = 0.7f),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false).then(marquee),
+                        )
+                    }
                 }
                 if (buttons.isNotEmpty()) {
                     Spacer(Modifier.width(8.dp))

@@ -30,4 +30,7 @@
     <string name="search_services">Сервисы поиска</string>
     <string name="music_service_yandex">Яндекс Музыка</string>
     <string name="music_service_vk">VK Музыка</string>
+    <string name="track_source_description">Источник: %1$s</string>
+    <string name="show_track_service">Показывать сервис у треков</string>
+    <string name="show_track_service_description">Показывать маленький логотип сервиса рядом с каждым треком</string>
 </resources>

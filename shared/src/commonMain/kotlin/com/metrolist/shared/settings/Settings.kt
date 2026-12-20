@@ -1065,6 +1065,7 @@ class Settings(
     var hiddenLibraryPlaylistsJson by preference("[]")
     var hiddenHomeItemsJson by preference(HiddenHomeItemsJsonKey, "[]")
     var searchServices by preference("YOUTUBE")
+    var showTrackService by preference(true)
 
     var homeSectionVisibility by preference("")
     var lastHomePageJson by blobPreference("lastHomePageJson")
