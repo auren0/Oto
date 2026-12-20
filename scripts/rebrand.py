@@ -66,8 +66,40 @@ def replace_literals(file, pairs):
     write(path, before, text)
 
 
+def apply_icons():
+    """Copy the icons built by branding/make_icons.py over the upstream ones."""
+    overlay = ROOT / "branding" / "overlay"
+    for source in sorted(overlay.rglob("*")):
+        if not source.is_file():
+            continue
+        target = ROOT / source.relative_to(overlay)
+        data = source.read_bytes()
+        current = target.read_bytes() if target.exists() else None
+        # Git may check text icons out with CRLF line endings.
+        if current is not None and source.suffix in {".xml", ".svg"}:
+            current = current.replace(b"\r\n", b"\n")
+        if current != data:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            print(target.relative_to(ROOT).as_posix())
+
+    # Upstream adds alternate launcher icons from time to time.
+    for pattern in (
+        "iosApp/Assets.xcassets/*.appiconset/AppIcon.png",
+        "androidApp/src/main/res/drawable*/app_icon_*_foreground.*",
+    ):
+        for path in ROOT.glob(pattern):
+            relative = path.relative_to(ROOT)
+            # Adaptive foregrounds that only inset another drawable carry no artwork.
+            if path.suffix == ".xml" and b"<inset" in path.read_bytes():
+                continue
+            if not (overlay / relative).exists():
+                print(f"WARNING: {relative.as_posix()}: add it to branding/make_icons.py")
+
+
 def main():
     rename_strings()
+    apply_icons()
 
     # Separate data folders, so that the fork never shares files with an installed Metrolist.
     rename_patterns(
@@ -95,6 +127,9 @@ def main():
         return [(value, value.replace("Metrolist", NAME).replace("metrolist", NAME.lower())) for value in values]
 
     literals = {
+        "androidApp/src/main/res/values/colors.xml": [
+            ('name="ic_launcher_background">#111111<', 'name="ic_launcher_background">#1C1B22<'),
+        ],
         "androidApp/build.gradle.kts": [('applicationId = "com.metrolist.music"', f'applicationId = "{APP_ID}"')],
         f"{android}/utils/ArtistPhotoSaver.kt": quoted('RELATIVE_DIR = "Metrolist"'),
         f"{android}/playback/AndroidPlayerPlatformServices.kt": quoted('newPlainText("Metrolist"'),

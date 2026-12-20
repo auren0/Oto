@@ -83,7 +83,7 @@ Skiko's `SOFTWARE_*` backends rasterise the whole window on the CPU for every re
 
 Shared glyphs are [Fluent System Icons](https://github.com/microsoft/fluentui-system-icons) under [MIT](../assets/fluent-icons/LICENSE), 24 px, Regular by default and Filled for selected and transport states. `scripts/fluent_icons.py` pins the package version and mapping; see [development.md](development.md). The `Explicit` badge and the Windows taskbar ICOs remain [Material Symbols](../assets/material-symbols/LICENSE) from `scripts/generate_material_symbols.py`.
 
-Gradient artwork lives in `assets/app-icons/gradient/`; the alternate icons are by Kayé and Tenzor. Launcher, brand and tray art are separate from Material Symbols. Preserve their source artwork and notices. Last.fm artist biographies keep their attribution link to Last.fm.
+Icons are built from `branding/`; the alternate icon backgrounds are by Kayé and Tenzor. Launcher, brand and tray art are separate from Material Symbols. Preserve their source artwork and notices. Last.fm artist biographies keep their attribution link to Last.fm.
 
 ## Motion and visibility
 
