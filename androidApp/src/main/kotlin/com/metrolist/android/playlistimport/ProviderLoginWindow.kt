@@ -1,6 +1,8 @@
 package com.metrolist.android.playlistimport
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,6 +23,9 @@ internal fun ProviderLoginWindow(
                 decorFitsSystemWindows = false,
             ),
     ) {
-        Surface(modifier = Modifier.fillMaxSize(), content = content)
+        Surface(modifier = Modifier.fillMaxSize()) {
+            // The window draws edge to edge, so the keyboard would cover the bottom of the login page.
+            Box(Modifier.imePadding()) { content() }
+        }
     }
 }

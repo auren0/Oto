@@ -22,12 +22,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
+import com.metrolist.shared.utils.isDesktop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+
+// On phones a sheet that nearly fits opens in full instead of stopping at half height.
+private val halfStateThreshold = if (isDesktop) 0.5f else 0.75f
 
 @Suppress("DEPRECATION")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -93,7 +97,7 @@ class ModalSheetState internal constructor(
             DraggableAnchors {
                 SheetValue.Hidden at fullHeight
                 SheetValue.Expanded at (fullHeight - sheetHeight).coerceAtLeast(0f)
-                if (SheetValue.PartiallyExpanded in enabledValues && sheetHeight > fullHeight / 2f) {
+                if (SheetValue.PartiallyExpanded in enabledValues && sheetHeight > fullHeight * halfStateThreshold) {
                     SheetValue.PartiallyExpanded at fullHeight / 2f
                 }
             }
