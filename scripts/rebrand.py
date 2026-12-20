@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Reapply the Symphon name and identifiers. Safe to run again after merging upstream."""
+"""Reapply the Oto name and identifiers. Safe to run again after merging upstream."""
 
 import re
 import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NAME = "Symphon"
-APP_ID = "io.github.auren0.symphon"
+NAME = "Oto"
+APP_ID = "io.github.auren0.oto"
+# The GitHub repository and the desktop data folders keep the names they had before the app became Oto. Renaming the
+# folders would hide existing databases, settings and downloads; the repository is renamed on GitHub, not here.
 REPO = "auren0/Symphon"
+DATA_DIR = "symphon"
+DATA_DIR_TITLE = "Symphon"
+PREVIOUS_NAME = "Symphon"
 
 # Strings that talk about upstream Metrolist itself and keep its name.
 KEPT_STRINGS = {
@@ -18,7 +23,7 @@ KEPT_STRINGS = {
     "classic_recommendations_desc_desktop",
 }
 ELEMENT = re.compile(r"(<(string|item)\b([^>]*)>)(.*?)(</\2>)", re.DOTALL)
-BRAND = re.compile(r"Metrolist(?!Group)")
+BRAND = re.compile(rf"Metrolist(?!Group)|{PREVIOUS_NAME}")
 
 
 def read(path):
@@ -105,9 +110,9 @@ def main():
     rename_patterns(
         ["desktopApp/src/jvmMain", "shared/src/desktopMain"],
         [
-            (r'"metrolist/', f'"{NAME.lower()}/'),
-            (r'(?<!MetrolistGroup)(["/])Metrolist/', rf"\g<1>{NAME}/"),
-            (r'Application Support/Metrolist"', f'Application Support/{NAME}"'),
+            (r'"metrolist/', f'"{DATA_DIR}/'),
+            (r'(?<!MetrolistGroup)(["/])Metrolist/', rf"\g<1>{DATA_DIR_TITLE}/"),
+            (r'Application Support/Metrolist"', f'Application Support/{DATA_DIR_TITLE}"'),
         ],
     )
     rename_patterns(
@@ -126,6 +131,9 @@ def main():
     def quoted(*values):
         return [(value, value.replace("Metrolist", NAME).replace("metrolist", NAME.lower())) for value in values]
 
+    def data_dir(*values):
+        return [(value, value.replace("Metrolist", DATA_DIR_TITLE).replace("metrolist", DATA_DIR)) for value in values]
+
     literals = {
         "androidApp/src/main/res/values/colors.xml": [
             ('name="ic_launcher_background">#111111<', 'name="ic_launcher_background">#1C1B22<'),
@@ -141,15 +149,16 @@ def main():
             '"Metrolist Debug" else "Metrolist"',
         ),
         f"{desktop}/utils/ComposeTrayManager.kt": quoted('?: "Metrolist"'),
-        f"{desktop}/utils/DesktopSingleInstance.kt": quoted('resolve("metrolist")', 'identifier = "metrolist"'),
-        f"{desktop}/storage/SongCacheManager.kt": quoted('"metrolist",'),
-        f"{desktop}/history/HistoryRepository.kt": quoted('".metrolist/history.db"'),
-        f"{jvm}/settings/PlatformSettings.desktop.kt": quoted(
+        f"{desktop}/utils/DesktopSingleInstance.kt": data_dir('resolve("metrolist")', 'identifier = "metrolist"'),
+        f"{desktop}/storage/SongCacheManager.kt": data_dir('"metrolist",'),
+        f"{desktop}/history/HistoryRepository.kt": data_dir('".metrolist/history.db"'),
+        # The keychain entries hold the key that decrypts saved settings; a new name would lose them.
+        f"{jvm}/settings/PlatformSettings.desktop.kt": data_dir(
             'APP_DIR_NAME = "metrolist"',
             '"com.metrolist.desktop.encryption-key-v1"',
             'MAC_LEGACY_KEYCHAIN_SERVICE = "com.metrolist.desktop"',
         ),
-        f"{jvm}/storage/DesktopAnimatedArtworkCache.kt": quoted('"Metrolist",', 'Application Support/Metrolist")'),
+        f"{jvm}/storage/DesktopAnimatedArtworkCache.kt": data_dir('"Metrolist",', 'Application Support/Metrolist")'),
         f"{jvm}/playback/ffmpeg/PipeWireAudioSink.kt": quoted('"application.name" to "Metrolist"', '"Metrolist", properties'),
         f"{jvm}/discord/DiscordPlatform.desktop.kt": quoted('"Metrolist Desktop"'),
         f"{common}/cast/FcastSession.kt": quoted('"displayName", "Metrolist"', '"appName", "Metrolist"'),
@@ -174,6 +183,16 @@ def main():
             ("github.com/MetrolistGroup/Metrolist/releases", f"github.com/{REPO}/releases"),
         ],
         f"{common}/update/LatestRelease.kt": [("repos/MetrolistGroup/Metrolist", f"repos/{REPO}")],
+        "desktopApp/build.gradle.kts": [
+            ('packageName = "Metrolist"', f'packageName = "{NAME}"'),
+            ('description = "Metrolist"', f'description = "{NAME}"'),
+            ('dockName = "Metrolist"', f'dockName = "{NAME}"'),
+            ('bundleID = "com.metrolist.desktop"', f'bundleID = "{APP_ID}"'),
+        ],
+        "desktopApp/src/desktopMain/resources/nucleus/nucleus-app.properties": [
+            ("app.aumid=Metrolist.Desktop", f"app.aumid={NAME}.Desktop"),
+            ("linux.desktop.entry.id=Metrolist", f"linux.desktop.entry.id={NAME}"),
+        ],
     }
     for file, pairs in literals.items():
         replace_literals(file, pairs)

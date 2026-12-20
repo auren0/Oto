@@ -57,11 +57,11 @@ class MusicWidgetReceiver :
     }
 
     companion object {
-        const val ACTION_PLAY_PAUSE = "io.github.auren0.symphon.widget.PLAY_PAUSE"
-        const val ACTION_LIKE = "io.github.auren0.symphon.widget.LIKE"
-        const val ACTION_NEXT = "io.github.auren0.symphon.widget.NEXT"
-        const val ACTION_PREVIOUS = "io.github.auren0.symphon.widget.PREVIOUS"
-        const val ACTION_UPDATE_WIDGET = "io.github.auren0.symphon.widget.UPDATE_WIDGET"
+        const val ACTION_PLAY_PAUSE = "io.github.auren0.oto.widget.PLAY_PAUSE"
+        const val ACTION_LIKE = "io.github.auren0.oto.widget.LIKE"
+        const val ACTION_NEXT = "io.github.auren0.oto.widget.NEXT"
+        const val ACTION_PREVIOUS = "io.github.auren0.oto.widget.PREVIOUS"
+        const val ACTION_UPDATE_WIDGET = "io.github.auren0.oto.widget.UPDATE_WIDGET"
     }
 }
 

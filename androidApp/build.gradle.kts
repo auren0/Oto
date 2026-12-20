@@ -272,7 +272,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.auren0.symphon"
+        applicationId = "io.github.auren0.oto"
         minSdk = 24
         targetSdk = 37
         versionCode = 157

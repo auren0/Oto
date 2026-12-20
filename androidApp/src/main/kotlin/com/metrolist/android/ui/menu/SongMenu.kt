@@ -170,7 +170,7 @@ fun SongMenu(
             onAltShare =
                 onAltShare ?: {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    clipboard?.setPrimaryClip(ClipData.newPlainText("Symphon", ShareUrls.song(song.id)))
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("Oto", ShareUrls.song(song.id)))
                     Unit
                 },
             onSuggestToHost = {

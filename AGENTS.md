@@ -42,7 +42,7 @@ Explain this policy and ask for a maintainer decision before coding a rejected f
 
 ## Fork rules
 
-Symphon is a fork of MetrolistGroup/Metrolist.
+Oto is a fork of MetrolistGroup/Metrolist.
 
 - Put new code in separate files and packages, and keep edits to upstream files small.
 - Do not rename Kotlin packages or namespaces.

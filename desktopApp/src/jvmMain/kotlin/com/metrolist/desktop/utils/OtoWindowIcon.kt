@@ -9,7 +9,7 @@ import java.awt.Frame
 import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 
-private fun loadSymphonLogo(): BufferedImage? =
+private fun loadOtoLogo(): BufferedImage? =
     Thread
         .currentThread()
         .contextClassLoader
@@ -17,17 +17,17 @@ private fun loadSymphonLogo(): BufferedImage? =
         ?.use(ImageIO::read)
 
 /**
- * The Symphon logo for title bars and taskbars, used instead of the theme-tinted icon so every window matches the
+ * The Oto logo for title bars and taskbars, used instead of the theme-tinted icon so every window matches the
  * installed app. macOS takes its Dock icon from elsewhere.
  */
 @Composable
-internal fun rememberSymphonWindowIcon(): Painter? =
+internal fun rememberOtoWindowIcon(): Painter? =
     remember {
-        loadSymphonLogo()?.let { BitmapPainter(it.toComposeImageBitmap()) }
+        loadOtoLogo()?.let { BitmapPainter(it.toComposeImageBitmap()) }
     }
 
 /** For AWT windows created outside Compose. */
-internal fun setSymphonWindowIcon(frame: Frame) {
+internal fun setOtoWindowIcon(frame: Frame) {
     // Also runs while reporting a crash, where a broken resource must not hide the report.
-    val _ = runCatching { loadSymphonLogo()?.let { frame.iconImage = it } }
+    val _ = runCatching { loadOtoLogo()?.let { frame.iconImage = it } }
 }

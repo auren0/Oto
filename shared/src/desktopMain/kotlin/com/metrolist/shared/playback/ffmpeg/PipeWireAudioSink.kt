@@ -224,7 +224,7 @@ internal class PipeWireAudioSink(
                     "media.type" to "Audio",
                     "media.category" to "Playback",
                     "media.role" to "Music",
-                    "application.name" to "Symphon",
+                    "application.name" to "Oto",
                     "node.name" to "metrolist-audio",
                 )) {
                     checkResult(api.pw_properties_set(properties, key, value))
@@ -234,7 +234,7 @@ internal class PipeWireAudioSink(
                 }
                 // pw_stream_new_simple takes ownership of properties, including on failure.
                 transferred = true
-                stream = api.pw_stream_new_simple(api.pw_thread_loop_get_loop(threadLoop), "Symphon", properties, events, null)
+                stream = api.pw_stream_new_simple(api.pw_thread_loop_get_loop(threadLoop), "Oto", properties, events, null)
                     ?: unavailable("Cannot create PipeWire stream")
             } finally {
                 if (!transferred) api.pw_properties_free(properties)

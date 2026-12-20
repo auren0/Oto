@@ -20,7 +20,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberDialogState
 import androidx.compose.ui.window.rememberWindowState
 import com.metrolist.desktop.utils.WaylandScale
-import com.metrolist.desktop.utils.rememberSymphonWindowIcon
+import com.metrolist.desktop.utils.rememberOtoWindowIcon
 import dev.nucleusframework.window.tao.DecoratedDialog
 import dev.nucleusframework.window.tao.DecoratedWindow
 import dev.nucleusframework.window.tao.TaoWindow
@@ -137,7 +137,7 @@ internal fun DesktopWindow(
     title: String,
     state: WindowState = rememberWindowState(),
     visible: Boolean = true,
-    icon: Painter? = rememberSymphonWindowIcon(),
+    icon: Painter? = rememberOtoWindowIcon(),
     frameStyle: WindowFrameStyle = WindowFrameStyle.System,
     transparent: Boolean = false,
     resizable: Boolean = true,
@@ -250,7 +250,7 @@ internal fun DesktopDialogWindow(
         state = state,
         visible = visible,
         title = title,
-        icon = rememberSymphonWindowIcon(),
+        icon = rememberOtoWindowIcon(),
         onPreviewKeyEvent = onPreviewKeyEvent,
     ) {
         val dialog = window

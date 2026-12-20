@@ -18,17 +18,17 @@ class AppRunTest(unittest.TestCase):
         self.app = self.root / 'mounted app'
         (self.app / 'bin').mkdir(parents=True)
         shutil.copyfile(Path(__file__).with_name('linux-appimage-apprun.sh'), self.app / 'AppRun')
-        self.image = self.root / 'Metrolist space % " $ ` \\.AppImage'
+        self.image = self.root / 'Oto space % " $ ` \\.AppImage'
         self.image.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$TEST_LAUNCH_LOG"\n')
         self.image.chmod(0o755)
-        shutil.copyfile(self.image, self.app / 'bin/Metrolist')
-        (self.app / 'bin/Metrolist').chmod(0o755)
-        (self.app / 'Metrolist.desktop').write_text(
-            '[Desktop Entry]\nType=Application\nName=Metrolist\nExec=Metrolist %u\n'
-            'Icon=Metrolist\nStartupWMClass=Metrolist\nTerminal=false\n'
+        shutil.copyfile(self.image, self.app / 'bin/Oto')
+        (self.app / 'bin/Oto').chmod(0o755)
+        (self.app / 'Oto.desktop').write_text(
+            '[Desktop Entry]\nType=Application\nName=Oto\nExec=Oto %u\n'
+            'Icon=Oto\nStartupWMClass=Oto\nTerminal=false\n'
             'MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;\n'
         )
-        (self.app / 'Metrolist.png').write_bytes(b'icon')
+        (self.app / 'Oto.png').write_bytes(b'icon')
         self.data = self.root / 'user data'
         self.log = self.root / 'launched'
         self.env = {
@@ -48,11 +48,11 @@ class AppRunTest(unittest.TestCase):
 
     def test_pin_relaunches_after_mount_is_removed_and_keeps_uri_arguments(self):
         self.launch()
-        entry = self.data / 'applications/Metrolist.desktop'
+        entry = self.data / 'applications/Oto.desktop'
         self.assertTrue(entry.is_file())
-        self.assertEqual(b'icon', (self.data / 'icons/hicolor/512x512/apps/Metrolist.png').read_bytes())
+        self.assertEqual(b'icon', (self.data / 'icons/hicolor/512x512/apps/Oto.png').read_bytes())
         self.assertNotIn(str(self.app), entry.read_text())
-        self.assertIn('StartupWMClass=Metrolist\n', entry.read_text())
+        self.assertIn('StartupWMClass=Oto\n', entry.read_text())
         shutil.rmtree(self.app)
         self.log.unlink()
         if not shutil.which('gio'):
@@ -68,7 +68,7 @@ class AppRunTest(unittest.TestCase):
     def test_respects_system_package_desktop_entry(self):
         directory = Path(self.env['XDG_DATA_DIRS']) / 'applications'
         directory.mkdir(parents=True)
-        (directory / 'Metrolist.desktop').write_text('system entry')
+        (directory / 'Oto.desktop').write_text('system entry')
         self.launch()
         self.assertFalse(self.data.exists())
 
@@ -80,7 +80,7 @@ class AppRunTest(unittest.TestCase):
     def test_relative_data_home_uses_home_and_relaunch_updates_moved_image(self):
         self.env['XDG_DATA_HOME'] = 'relative'
         self.launch()
-        entry = Path(self.env['HOME']) / '.local/share/applications/Metrolist.desktop'
+        entry = Path(self.env['HOME']) / '.local/share/applications/Oto.desktop'
         self.assertTrue(entry.is_file())
         moved = self.root / 'moved.AppImage'
         self.image.rename(moved)
@@ -99,10 +99,10 @@ class AppRunTest(unittest.TestCase):
         managed_image.chmod(0o755)
         self.env.update(APPIMAGE=str(managed_image), TEST_APPRUN=str(self.app / 'AppRun'))
         existing = applications / 'metrolist.desktop'
-        source = ('[Desktop Entry]\nType=Application\nName=Metrolist\n'
+        source = ('[Desktop Entry]\nType=Application\nName=Oto\n'
                   f'TryExec={managed_image}\n'
                   f'Exec=env DESKTOPINTEGRATION=1 {shlex.quote(str(managed_image))} %u\n'
-                  'X-AppImage-Name=Metrolist\n')
+                  'X-AppImage-Name=Oto\n')
         existing.write_text(source)
 
         result = subprocess.run(['gio', 'launch', str(existing), 'metrolist://test/'],
@@ -132,8 +132,8 @@ class AppRunTest(unittest.TestCase):
     def test_opt_out_does_not_remove_existing_metrolist_entry(self):
         applications = self.data / 'applications'
         applications.mkdir(parents=True)
-        existing = applications / 'Metrolist.desktop'
-        content = b'X-Metrolist-AppImage=true\n'
+        existing = applications / 'Oto.desktop'
+        content = b'X-Oto-AppImage=true\n'
         existing.write_bytes(content)
 
         self.env['DESKTOPINTEGRATION'] = 'appimaged'

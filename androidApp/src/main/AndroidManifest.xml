@@ -134,12 +134,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <intent-filter>
-                <action android:name="io.github.auren0.symphon.action.SEARCH" />
+                <action android:name="io.github.auren0.oto.action.SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 
             <intent-filter>
-                <action android:name="io.github.auren0.symphon.action.LIBRARY" />
+                <action android:name="io.github.auren0.oto.action.LIBRARY" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 
@@ -978,7 +978,7 @@
             android:theme="@android:style/Theme.NoDisplay"
             android:process=":crash">
             <intent-filter>
-                <action android:name="io.github.auren0.symphon.action.CRASH_LOGS" />
+                <action android:name="io.github.auren0.oto.action.CRASH_LOGS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>

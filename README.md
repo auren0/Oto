@@ -1,9 +1,9 @@
-> **Fork of Metrolist.** Symphon is a fork of [MetrolistGroup/Metrolist](https://github.com/MetrolistGroup/Metrolist), distributed under the same [GPL-3.0](LICENSE) license. The links, badges and screenshots below belong to the original project.
+> **Fork of Metrolist.** Oto is a fork of [MetrolistGroup/Metrolist](https://github.com/MetrolistGroup/Metrolist), distributed under the same [GPL-3.0](LICENSE) license. The links, badges and screenshots below belong to the original project.
 
 <div style="display: flex; gap: 1rem;">
-  <img src="androidApp/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Symphon app icon" width="192" height="192" />
+  <img src="androidApp/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Oto app icon" width="192" height="192" />
   <div>
-      <h1>Symphon</h1>
+      <h1>Oto</h1>
       <h3>A Material Design YouTube Music client for Android, iOS and desktop</h3>
       <div style="display: flex; gap: 1rem;">
         <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/v/release/MetrolistGroup/Metrolist?style=for-the-badge&labelColor=0d1117" alt="Latest release" /></a>

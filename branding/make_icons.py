@@ -229,7 +229,7 @@ def svg(scale, fill=None, background=None, radius=0, size=1024):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 1024 1024">{body}</svg>\n'
 
 
-# Alternate launcher icons keep their upstream backgrounds and ids and take the Symphon logo.
+# Alternate launcher icons keep their upstream backgrounds and ids and take the Oto logo.
 WHITE = "#FFFFFF"
 BLACK = "#000000"
 VARIANTS = {
@@ -346,7 +346,7 @@ def ios():
 def desktop_and_store():
     for path in (f"{DESKTOP}/logo.png", f"{DESKTOP}/logo_dark.png", f"{SHARED}/logo.png", "flatpak/com.metrolist.desktop.png"):
         tile(512).save(out(path))
-    shutil.copyfile(BRANDING / "symphon.ico", out(f"{DESKTOP}/logo.ico"))
+    shutil.copyfile(BRANDING / "oto.ico", out(f"{DESKTOP}/logo.ico"))
     # macOS icons keep a transparent margin around the rounded square.
     tile(1024, margin=100 / 1024).save(out(f"{DESKTOP}/logo.icns"))
     for path in (f"{DESKTOP}/logo.svg", "flatpak/com.metrolist.desktop.svg"):

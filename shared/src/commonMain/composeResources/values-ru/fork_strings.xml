@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Symphon fork only. Kept apart from strings.xml, which Crowdin overwrites. -->
+<!-- Oto fork only. Kept apart from strings.xml, which Crowdin overwrites. -->
 <resources>
     <string name="reset_recommendations_option_history">История и статистика прослушивания</string>
     <string name="reset_recommendations_option_search">История поиска и недавние запросы</string>
