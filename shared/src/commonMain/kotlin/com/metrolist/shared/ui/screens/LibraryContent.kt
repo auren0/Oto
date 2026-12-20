@@ -4,6 +4,8 @@ package com.metrolist.shared.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.BoundsTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.animateFloatAsState
@@ -170,6 +172,9 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
+import com.metrolist.shared.ui.motion.contentSwitch
+import com.metrolist.shared.ui.motion.rememberContentSwitch
+import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.LocalUseDesktopUi
@@ -328,6 +333,9 @@ fun LibraryContent(
     val selectedService = MusicService.entries.firstOrNull { DEMO_SERVICES && it.name == serviceName }
     var collapsedNames by rememberSaveable { mutableStateOf("") }
     val collapsedServices = collapsedNames.split(',').toSet()
+    val uiMotion = rememberUiMotion()
+    val contentSwitch =
+        rememberContentSwitch(key = effectiveFilter to selectedService, order = effectiveFilter?.ordinal ?: -1, motion = uiMotion)
 
     fun toggleCollapsed(service: MusicService) {
         val updated = if (service.name in collapsedServices) collapsedServices - service.name else collapsedServices + service.name
@@ -586,7 +594,13 @@ fun LibraryContent(
         SharedTransitionLayout(Modifier.fillMaxSize().libraryGridPinch(isGridView && !useDesktopUi, useGridItemSize)) {
             AnimatedContent(
                 targetState = currentLayout,
-                transitionSpec = { fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec()) },
+                transitionSpec = {
+                    if (uiMotion.enabled) {
+                        fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec())
+                    } else {
+                        EnterTransition.None togetherWith ExitTransition.None
+                    }
+                },
                 label = "libraryLayout",
             ) { layout ->
                 val isGridView = layout.isGrid
@@ -767,8 +781,10 @@ fun LibraryContent(
                                 ReorderableItem(
                                     reorderState,
                                     key = item.libraryReorderKey,
-                                    modifier = if (isGridView) Modifier else Modifier.listRowBleed(),
+                                    modifier = (if (isGridView) Modifier else Modifier.listRowBleed()).contentSwitch(contentSwitch),
                                     enabled = reorderEnabled,
+                                    animateItemModifier =
+                                        Modifier.animateItem(uiMotion.itemFadeIn, uiMotion.itemPlacement, uiMotion.itemFadeOut),
                                 ) {
                                     val dragHandleModifier =
                                         Modifier.draggableHandle(

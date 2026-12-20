@@ -114,6 +114,7 @@ import com.metrolist.shared.ui.components.YTGridItem
 import com.metrolist.shared.ui.components.YTListItem
 import com.metrolist.shared.ui.components.carouselArtworkShape
 import com.metrolist.shared.ui.components.rememberItemPlayback
+import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.prefersHorizontalShelves
@@ -231,10 +232,10 @@ fun HomeContent(
         }
     val localShelfCache = remember { HomeShelfCache() }
     val scrollConnection = rememberHomePagination(uiState, listState, onLoadMore)
-    val motionScheme = MaterialTheme.motionScheme
-    val itemFadeInSpec = remember(motionScheme) { motionScheme.defaultEffectsSpec<Float>() }
-    val itemPlacementSpec = remember(motionScheme) { motionScheme.defaultSpatialSpec<IntOffset>() }
-    val itemFadeOutSpec = remember(motionScheme) { motionScheme.fastEffectsSpec<Float>() }
+    val uiMotion = rememberUiMotion()
+    val itemFadeInSpec = uiMotion.itemFadeIn
+    val itemPlacementSpec = uiMotion.itemPlacement
+    val itemFadeOutSpec = uiMotion.itemFadeOut
     val mobileCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 1f) }
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED

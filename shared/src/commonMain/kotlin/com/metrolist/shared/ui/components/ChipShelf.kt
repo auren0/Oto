@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
@@ -18,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -31,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.chip_content_description
+import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.carouselScroll
 import org.jetbrains.compose.resources.stringResource
@@ -140,6 +143,19 @@ fun ExpressiveFilterChip(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    // The shape already morphs with the selection; the colors follow on the same timing instead of jumping.
+    val motion = rememberUiMotion()
+    val scheme = MaterialTheme.colorScheme
+    val containerColor by animateColorAsState(
+        if (selected) scheme.primaryContainer else scheme.surfaceContainer,
+        motion.color,
+        label = "chipContainer",
+    )
+    val contentColor by animateColorAsState(
+        if (selected) scheme.onPrimaryContainer else scheme.onSurface,
+        motion.color,
+        label = "chipContent",
+    )
     ToggleButton(
         checked = selected,
         onCheckedChange = { onClick() },
@@ -147,10 +163,10 @@ fun ExpressiveFilterChip(
         shapes = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight),
         colors =
             ToggleButtonDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = containerColor,
+                contentColor = contentColor,
+                checkedContainerColor = containerColor,
+                checkedContentColor = contentColor,
             ),
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
         modifier =
