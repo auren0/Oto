@@ -20,6 +20,7 @@ private val settingsIcons: Map<String, ImageVector> by lazy {
             use(Palette, "matugen materialYou themeColor dynamicTheme paletteStyle lyricsColor playerBackground miniPlayerBackground")
             use(AutoAwesome, "uiEnhancements metroEasterEgg expressiveMiniPlayerShapeMotion lyricsAnimation aiSetup")
             use(Edit, "fonts")
+            use(Link, "showTrackService")
             use(FormatAlignCenter, "lyricsPosition activeLyricsPosition multilineSongTitles respectAgentPositioning")
             use(GridView, "libraryGridColumns appLayout")
             use(Refresh, "androidRefreshRate refreshPresence")

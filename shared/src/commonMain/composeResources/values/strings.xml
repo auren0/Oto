@@ -6093,4 +6093,7 @@
     <string name="music_service_yandex">Yandex Music</string>
     <!-- Translators: Name of the VK Music streaming service. -->
     <string name="music_service_vk">VK Music</string>
+    <string name="track_source_description">Source: %1$s</string>
+    <string name="show_track_service">Show service on tracks</string>
+    <string name="show_track_service_description">Show a small logo of the streaming service next to each track</string>
 </resources>

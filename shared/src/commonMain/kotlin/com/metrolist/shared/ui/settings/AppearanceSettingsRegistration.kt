@@ -194,6 +194,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.multiline_song_titles_description),
                 checked = settings.multilineSongTitles,
             ) { settings.multilineSongTitles = it }
+            switch(
+                id = "showTrackService",
+                title = stringResource(Res.string.show_track_service),
+                description = stringResource(Res.string.show_track_service_description),
+                checked = settings.showTrackService,
+            ) { settings.showTrackService = it }
         }
         if (host.platform == SettingsPlatform.DESKTOP) {
             group("libraryGrid", stringResource(Res.string.library)) {

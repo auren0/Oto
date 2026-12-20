@@ -33,8 +33,19 @@ fun ServiceLogo(
 ) {
     // Some brand colors are too pale for a light background, so those have a darker shade there.
     val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-    val logo = remember(service, light) { logo(service, light) }
+    val logo = remember(service, light) { cachedLogo(service, light) }
     Icon(logo, contentDescription, modifier.size(size), tint = Color.Unspecified)
+}
+
+// Built once per service and shade, so list rows do not parse the path data again.
+private val logoCache = arrayOfNulls<ImageVector>(MusicService.entries.size * 2)
+
+private fun cachedLogo(
+    service: MusicService,
+    light: Boolean,
+): ImageVector {
+    val index = service.ordinal * 2 + if (light) 1 else 0
+    return logoCache[index] ?: logo(service, light).also { logoCache[index] = it }
 }
 
 private fun logo(

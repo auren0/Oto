@@ -257,6 +257,7 @@ fun PlayerTrackHeader(
             Spacer(Modifier.height(2.dp))
             PlayerArtistLine(
                 artists = currentTrack?.artists,
+                trackId = currentTrack?.id,
                 isExplicit = currentTrack?.isExplicit == true,
                 onNavigateToArtist = { id -> ArtistState.fetchArtistData(id) },
                 fallbackText = "",

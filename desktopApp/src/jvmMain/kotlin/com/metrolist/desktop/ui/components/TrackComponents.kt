@@ -70,6 +70,7 @@ import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.storage.DownloadState
 import com.metrolist.shared.constants.ListItemHeight
 import com.metrolist.shared.constants.ListThumbnailSize
+import com.metrolist.shared.demo.TrackSourceBadge
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.artist
 import com.metrolist.shared.generated.resources.browse
@@ -155,6 +156,7 @@ fun SongMetadataRow(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        TrackSourceBadge(song.id)
         if (SongLikeState.isLikedAsState(song.id)) {
             Icon(
                 imageVector = SongStatusIcons.Liked,

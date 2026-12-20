@@ -82,6 +82,7 @@ import androidx.lifecycle.compose.currentStateAsState
 import com.metrolist.shared.constants.MiniPlayerHeight
 import com.metrolist.shared.constants.ModernMiniPlayerHorizontalPadding
 import com.metrolist.shared.constants.modernMiniPlayerHeight
+import com.metrolist.shared.demo.TrackSourceBadge
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.next
@@ -406,15 +407,18 @@ fun MiniPlayer(
                             modifier = marqueeModifier,
                         )
 
-                        Text(
-                            text = song.artists.displayNames(),
-                            color = secondaryContentColor,
-                            fontSize = 11.sp,
-                            lineHeight = 14.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = marqueeModifier,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TrackSourceBadge(song.id, size = 12.dp)
+                            Text(
+                                text = song.artists.displayNames(),
+                                color = secondaryContentColor,
+                                fontSize = 11.sp,
+                                lineHeight = 14.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false).then(marqueeModifier),
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.width(10.dp))
@@ -459,14 +463,17 @@ fun MiniPlayer(
                             overflow = TextOverflow.Ellipsis,
                             modifier = marqueeModifier,
                         )
-                        Text(
-                            text = song.artists.displayNames(),
-                            color = secondaryContentColor,
-                            fontSize = 11.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = marqueeModifier,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TrackSourceBadge(song.id, size = 12.dp)
+                            Text(
+                                text = song.artists.displayNames(),
+                                color = secondaryContentColor,
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false).then(marqueeModifier),
+                            )
+                        }
                     }
 
                     Row(

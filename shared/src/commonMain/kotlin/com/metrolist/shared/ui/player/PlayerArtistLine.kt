@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.metrolist.shared.demo.TrackSourceBadge
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.generated.resources.view_artist
@@ -119,12 +120,16 @@ fun PlayerArtistLine(
     initialDelayMillis: Int = 3000,
     fallbackText: String = stringResource(Res.string.unknown_artist),
     isExplicit: Boolean = false,
+    trackId: String? = null,
 ) {
     Row(
         modifier = modifier,
         horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (trackId != null) {
+            TrackSourceBadge(trackId, showLabel = true, size = 16.dp, labelStyle = style, labelColor = color)
+        }
         if (isExplicit) {
             val badgeModifier =
                 if (style.fontSize.isSp) {

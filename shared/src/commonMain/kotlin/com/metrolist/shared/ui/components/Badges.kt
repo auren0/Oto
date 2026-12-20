@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.demo.TrackSourceBadge
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.ai_badge
 import com.metrolist.shared.generated.resources.ai_badge_description
@@ -69,6 +70,7 @@ fun ItemStatusBadges(
     val downloaded = isDownloaded || (songId != null && songId in LocalDownloadedSongIds.current)
     when (item) {
         is SongItem -> {
+            TrackSourceBadge(item.id)
             SongStatusBadges(item, downloaded, showExplicit)
         }
 

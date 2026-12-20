@@ -114,6 +114,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
+import com.metrolist.shared.demo.TrackSourceBadge
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.action_like
@@ -1544,6 +1545,7 @@ private fun TrackItem(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val aiLabeled = track.checkAiLabel && isAiLabeled(track.id)
+                    TrackSourceBadge(track.id)
                     MetadataIcons(track = track, aiLabeled = aiLabeled)
                     if (
                         aiLabeled ||

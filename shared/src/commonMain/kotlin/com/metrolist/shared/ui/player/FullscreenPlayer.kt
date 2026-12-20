@@ -488,6 +488,7 @@ private fun FullscreenControlsOverlay(
                         )
                         PlayerArtistLine(
                             artists = currentSong?.artists,
+                            trackId = currentSong?.id,
                             onNavigateToArtist = onNavigateToArtist,
                             style = MaterialTheme.typography.titleMedium,
                             color = Color.White.copy(alpha = 0.7f),
