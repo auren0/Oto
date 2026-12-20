@@ -58,7 +58,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
+import com.metrolist.shared.ui.components.AppSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
@@ -533,7 +533,7 @@ fun QueueScreen(
         Scaffold(
             containerColor = Color.Transparent,
             snackbarHost = {
-                SnackbarHost(
+                AppSnackbarHost(
                     hostState = snackbarHostState,
                     modifier = Modifier.padding(bottom = navigationBarBottomPadding + 84.dp),
                 )

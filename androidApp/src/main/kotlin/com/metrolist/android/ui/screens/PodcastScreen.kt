@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.SnackbarHost
+import com.metrolist.shared.ui.components.AppSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -199,7 +199,7 @@ fun PodcastScreen(
             },
             contentPadding = PaddingValues(bottom = LocalMiniPlayerBottomInset.current),
         )
-        SnackbarHost(
+        AppSnackbarHost(
             hostState = snackbarHostState,
             modifier =
                 Modifier

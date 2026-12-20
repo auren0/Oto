@@ -53,7 +53,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
+import com.metrolist.shared.ui.components.AppSnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -1828,7 +1828,7 @@ private fun TopResultCard(
                     }
                 }
             }
-            podcastActions?.let { SnackbarHost(it.snackbar, Modifier.align(Alignment.BottomCenter)) }
+            podcastActions?.let { AppSnackbarHost(it.snackbar, Modifier.align(Alignment.BottomCenter)) }
         }
     }
 }

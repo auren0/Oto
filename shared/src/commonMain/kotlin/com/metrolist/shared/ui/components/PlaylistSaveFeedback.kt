@@ -7,7 +7,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarVisuals
 import androidx.compose.material3.Text
@@ -128,7 +127,7 @@ fun PlaylistSnackbarHost(
 
     val failure = notices.lastOrNull { it.error != null }
     if (failure == null || hostState.currentSnackbarData != null || notices.any { it.error == null }) {
-        SnackbarHost(hostState, modifier, snackbar)
+        AppSnackbarHost(hostState, modifier, snackbar)
         return
     }
 
