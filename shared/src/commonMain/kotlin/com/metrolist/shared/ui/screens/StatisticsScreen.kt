@@ -80,7 +80,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -1063,7 +1062,7 @@ private fun StatisticsCarousel(
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .clipToBounds()
+                        .clip(RoundedCornerShape(CarouselItemCornerRadius))
                         .artworkMenuActions(onItemMenu?.let { { it(item) } })
                         .combinedClickable(enabled = item.isClickable, role = Role.Button, onClick = {
                             onItemClick(item)
@@ -1072,7 +1071,11 @@ private fun StatisticsCarousel(
                     Box(Modifier.fillMaxWidth().aspectRatio(1f).maskClip(shape)) {
                         AsyncImage(item.thumbnailUrl, Modifier.fillMaxSize())
                     }
-                    Column(Modifier.carouselCaption(carouselItemDrawInfo)) {
+                    Column(
+                        Modifier
+                            .carouselCaption(carouselItemDrawInfo)
+                            .padding(start = 4.dp, end = 4.dp, bottom = 4.dp),
+                    ) {
                         Spacer(Modifier.height(6.dp))
                         Text(
                             item.rankedTitle,
