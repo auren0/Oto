@@ -1,19 +1,73 @@
 package com.metrolist.shared.demo
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /*
  * Service logos. YouTube, SoundCloud, Spotify, VK and Deezer paths come from Simple Icons (CC0 1.0;
  * Deezer from 9.0.0). Simple Icons has no Yandex Music mark, so that one is a plain stand-in shape.
  *
+ * The Spotify and VK marks are reduced to their inner glyph, because the badge supplies the container.
+ * Badge colors are the Simple Icons 9.0.0 brand hex values (Yandex yellow for the stand-in).
+ *
  * CC0 covers the drawings only, not the trademarks: check each service's brand guidelines before a
  * public release.
  */
-val MusicService.icon: ImageVector
+
+/** Brand look of one service; fixed, so it never follows the app theme or dynamic color. */
+private class ServiceBrand(
+    val background: Color,
+    val glyph: Color,
+    /** Glyph canvas size relative to the badge, evening out the different paddings of the paths. */
+    val glyphScale: Float,
+)
+
+private val MusicService.brand: ServiceBrand
+    get() =
+        when (this) {
+            MusicService.YOUTUBE -> ServiceBrand(Color(0xFFFF0000), Color.White, 0.68f)
+            MusicService.SOUNDCLOUD -> ServiceBrand(Color(0xFFFF3300), Color.White, 0.76f)
+            MusicService.SPOTIFY -> ServiceBrand(Color(0xFF1DB954), Color.Black, 0.92f)
+            MusicService.DEEZER -> ServiceBrand(Color(0xFFFEAA2D), Color.Black, 0.68f)
+            MusicService.YANDEX -> ServiceBrand(Color(0xFFFFCC00), Color.Black, 0.7f)
+            MusicService.VK -> ServiceBrand(Color(0xFF0077FF), Color.White, 0.92f)
+        }
+
+/** The service logo on a rounded badge in its brand color. */
+@Composable
+fun ServiceBadge(
+    service: MusicService,
+    modifier: Modifier = Modifier,
+    size: Dp = 28.dp,
+    contentDescription: String? = null,
+) {
+    val brand = service.brand
+    Box(
+        modifier.size(size).background(brand.background, RoundedCornerShape(percent = 26)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            service.icon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(size * brand.glyphScale),
+            tint = brand.glyph,
+        )
+    }
+}
+
+private val MusicService.icon: ImageVector
     get() = serviceIcons.getValue(this)
 
 private val serviceIcons: Map<MusicService, ImageVector> by lazy {
@@ -54,7 +108,7 @@ private fun pathData(service: MusicService): String =
         }
 
         MusicService.SPOTIFY -> {
-            "M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74" +
+            "M17.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74" +
                 "-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32." +
                 "42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12" +
                 "-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 " +
@@ -74,15 +128,7 @@ private fun pathData(service: MusicService): String =
         }
 
         MusicService.VK -> {
-            "m9.489.004.729-.003h3.564l.73.003.914.01.433.007.418.011.403.014.388.016.374.021.36.025.345.03.333.033c1.74." +
-                "196 2.933.616 3.833 1.516.9.9 1.32 2.092 1.516 3.833l.034.333.029.346.025.36.02.373.025.588.012.41.013.644." +
-                "009.915.004.98-.001 3.313-.003.73-.01.914-.007.433-.011.418-.014.403-.016.388-.021.374-.025.36-.03.345-.033" +
-                ".333c-.196 1.74-.616 2.933-1.516 3.833-.9.9-2.092 1.32-3.833 1.516l-.333.034-.346.029-.36.025-.373.02-.588." +
-                "025-.41.012-.644.013-.915.009-.98.004-3.313-.001-.73-.003-.914-.01-.433-.007-.418-.011-.403-.014-.388-.016" +
-                "-.374-.021-.36-.025-.345-.03-.333-.033c-1.74-.196-2.933-.616-3.833-1.516-.9-.9-1.32-2.092-1.516-3.833l-.034" +
-                "-.333-.029-.346-.025-.36-.02-.373-.025-.588-.012-.41-.013-.644-.009-.915-.004-.98.001-3.313.003-.73.01-.914" +
-                ".007-.433.011-.418.014-.403.016-.388.021-.374.025-.36.03-.345.033-.333c.196-1.74.616-2.933 1.516-3.833.9-.9" +
-                " 2.092-1.32 3.833-1.516l.333-.034.346-.029.36-.025.373-.02.588-.025.41-.012.644-.013.915-.009ZM6.79 7.3H4.05" +
+            "M6.79 7.3H4.05" +
                 "c.13 6.24 3.25 9.99 8.72 9.99h.31v-3.57c2.01.2 3.53 1.67 4.14 3.57h2.84c-.78-2.84-2.83-4.41-4.11-5.01 1.28" +
                 "-.74 3.08-2.54 3.51-4.98h-2.58c-.56 1.98-2.22 3.78-3.8 3.95V7.3H10.5v6.92c-1.6-.4-3.62-2.34-3.71-6.92Z"
         }

@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,11 +44,7 @@ fun SearchServiceButton(modifier: Modifier = Modifier) {
     val desktop = LocalUseDesktopUi.current
     Box(modifier) {
         FilledTonalIconButton(onClick = { open = true }, modifier = Modifier.size(if (desktop) 40.dp else 48.dp)) {
-            Icon(
-                selected.first().icon,
-                contentDescription = stringResource(Res.string.search_services),
-                modifier = Modifier.size(20.dp),
-            )
+            ServiceBadge(selected.first(), contentDescription = stringResource(Res.string.search_services))
         }
         if (desktop) {
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -88,7 +83,7 @@ private fun ServiceOptions(selected: List<MusicService>) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Icon(service.icon, contentDescription = null, modifier = Modifier.size(24.dp))
+            ServiceBadge(service, size = 32.dp)
             Column(Modifier.weight(1f)) {
                 Text(stringResource(service.title), style = MaterialTheme.typography.bodyLarge)
                 if (service != MusicService.YOUTUBE) {
