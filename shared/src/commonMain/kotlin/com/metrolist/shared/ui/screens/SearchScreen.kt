@@ -74,6 +74,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.demo.DEMO_SERVICES
+import com.metrolist.shared.demo.SearchServiceButton
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.playlist_unavailable
 import com.metrolist.shared.generated.resources.remove_recent_search_action
@@ -191,8 +193,12 @@ fun SearchScreen(
                         modifier = Modifier.fillMaxWidth().padding(end = searchBarEndPadding),
                         contentAlignment = Alignment.TopCenter,
                     ) {
-                        Box(modifier = if (isWide) Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth() else Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = if (isWide) Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth() else Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             SearchBar(
+                                modifier = Modifier.weight(1f),
                                 query = query,
                                 onQueryChange = onQueryChange,
                                 onSearch = onSearch,
@@ -206,6 +212,7 @@ fun SearchScreen(
                                 backLabel = text.back,
                                 clearLabel = text.clear,
                             )
+                            if (DEMO_SERVICES) SearchServiceButton(Modifier.padding(end = 16.dp))
                         }
                     }
                 }

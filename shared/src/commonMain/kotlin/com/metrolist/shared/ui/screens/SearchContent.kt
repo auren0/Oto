@@ -94,6 +94,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import com.metrolist.shared.demo.MusicService
+import com.metrolist.shared.demo.demoSearchSections
+import com.metrolist.shared.demo.selectedSearchServices
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.clearing_search_history
 import com.metrolist.shared.generated.resources.clearing_search_history_progress
@@ -1045,16 +1048,20 @@ private fun SearchResultsList(
     val summaries = searchSummary?.summaries.orEmpty()
     val filteredItems = filteredResults?.items.orEmpty()
     val showingFilteredResults = selectedFilter != null && filteredResults != null
+    val services = selectedSearchServices()
+    val showYouTube = MusicService.YOUTUBE in services
     val allResultsEmpty = summaries.all { it.items.isEmpty() }
     val showNoResults =
         hasSearched && !isSearching && !uiState.searchFailed &&
             if (showingFilteredResults) filteredItems.isEmpty() && filteredResults.continuation == null else allResultsEmpty
 
-    LaunchedEffect(selectedFilter, filteredResults?.continuation, filteredItems.size, isLoadingMore, uiState.loadMoreFailed) {
+    LaunchedEffect(selectedFilter, filteredResults?.continuation, filteredItems.size, isLoadingMore, uiState.loadMoreFailed, showYouTube) {
         snapshotFlow {
             listState.layoutInfo.totalItemsCount > 0 && !listState.canScrollForward
         }.distinctUntilChanged().collect { atEnd ->
-            if (atEnd && showingFilteredResults && filteredResults.continuation != null && !isLoadingMore && !uiState.loadMoreFailed) {
+            if (atEnd && showYouTube && showingFilteredResults && filteredResults.continuation != null && !isLoadingMore &&
+                !uiState.loadMoreFailed
+            ) {
                 onLoadMore()
             }
         }
@@ -1105,6 +1112,13 @@ private fun SearchResultsList(
             }
         }
 
+        if (!showYouTube) {
+            demoSearchSections(services, selectedFilter)
+            return@DragScrollableColumn
+        }
+        // Filtered results page forever, so their demo sections go first.
+        if (selectedFilter != null) demoSearchSections(services, selectedFilter)
+
         if (isSearching) {
             item(key = "search_shimmer") {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -1140,6 +1154,7 @@ private fun SearchResultsList(
                     NoResultsFound(text = text, modifier = Modifier.fillParentMaxSize())
                 }
             }
+            if (selectedFilter == null) demoSearchSections(services, null)
             return@DragScrollableColumn
         }
 
@@ -1238,6 +1253,7 @@ private fun SearchResultsList(
                 }
             }
         }
+        if (selectedFilter == null) demoSearchSections(services, null)
     }
 }
 

@@ -143,6 +143,8 @@ import com.metrolist.desktop.utils.WindowDragHandle
 import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.desktop.window.asComposeWindowScope
 import com.metrolist.desktop.window.jna.structure.isWindows10OrLater
+import com.metrolist.shared.demo.DEMO_SERVICES
+import com.metrolist.shared.demo.SearchServiceButton
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cd_account_menu
 import com.metrolist.shared.generated.resources.cd_devtools
@@ -253,23 +255,27 @@ fun DesktopWindowScope.CustomTitleBar(
                 DevtoolsButton(colorScheme)
             },
             center = {
-                if (hideSearch) {
-                    IconButton(onClick = { UiState.showFloatingSearch = true }, shapes = IconButtonDefaults.shapes()) {
-                        Icon(
-                            MetrolistIcons.Default.Search,
-                            contentDescription = stringResource(Res.string.search),
-                            tint = colorScheme.onSurfaceVariant,
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (hideSearch) {
+                        IconButton(onClick = { UiState.showFloatingSearch = true }, shapes = IconButtonDefaults.shapes()) {
+                            Icon(
+                                MetrolistIcons.Default.Search,
+                                contentDescription = stringResource(Res.string.search),
+                                tint = colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else {
+                        M3ExpressiveSearchBar(
+                            searchText = searchText,
+                            onSearchChange = onSearchChange,
+                            onSearchFocusChange = onSearchFocusChange,
+                            requestBackgroundFocus = requestBackgroundFocus,
+                            colorScheme = colorScheme,
+                            searchWidth = searchWidth,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                     }
-                } else {
-                    M3ExpressiveSearchBar(
-                        searchText = searchText,
-                        onSearchChange = onSearchChange,
-                        onSearchFocusChange = onSearchFocusChange,
-                        requestBackgroundFocus = requestBackgroundFocus,
-                        colorScheme = colorScheme,
-                        searchWidth = searchWidth,
-                    )
+                    if (DEMO_SERVICES) SearchServiceButton()
                 }
             },
             end = {

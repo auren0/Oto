@@ -87,6 +87,11 @@ import com.metrolist.shared.constants.GridScreenPadding
 import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.currentGridCells
 import com.metrolist.shared.constants.gridTileColumns
+import com.metrolist.shared.demo.DEMO_SERVICES
+import com.metrolist.shared.demo.DemoPlaylistSection
+import com.metrolist.shared.demo.MusicService
+import com.metrolist.shared.demo.ServiceSectionHeader
+import com.metrolist.shared.demo.demoPlaylists
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.display_density
 import com.metrolist.shared.generated.resources.filter_downloaded
@@ -99,6 +104,7 @@ import com.metrolist.shared.generated.resources.playlist_direction_descending
 import com.metrolist.shared.generated.resources.song_count
 import com.metrolist.shared.generated.resources.try_again
 import com.metrolist.shared.generated.resources.you
+import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.BuiltinPlaylist
@@ -644,6 +650,12 @@ fun LibraryContent(
                                 }
                             }
                         }
+                        val serviceSections = DEMO_SERVICES && effectiveFilter == LibraryFilter.PLAYLISTS && searchQuery.isBlank()
+                        if (serviceSections) {
+                            item(key = "service_youtube", contentType = "service_header", span = { GridItemSpan(maxLineSpan) }) {
+                                ServiceSectionHeader(MusicService.YOUTUBE, demo = false, title = stringResource(Res.string.youtube_music))
+                            }
+                        }
                         items(
                             count = searchedAutoPlaylists.size,
                             key = { "auto_${searchedAutoPlaylists[it].type}" },
@@ -759,6 +771,13 @@ fun LibraryContent(
                                                 },
                                         )
                                     }
+                                }
+                            }
+                        }
+                        if (serviceSections) {
+                            demoPlaylists.keys.forEach { service ->
+                                item(key = "service_${service.name}", contentType = "service_demo", span = { GridItemSpan(maxLineSpan) }) {
+                                    DemoPlaylistSection(service)
                                 }
                             }
                         }

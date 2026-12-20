@@ -6075,4 +6075,22 @@
     <string name="normalization_attenuate_only">Only lower volume</string>
     <!-- Translators: Supporting text of the "Only lower volume" switch. -->
     <string name="normalization_attenuate_only_description">Normalization turns loud songs down and never boosts quiet ones</string>
+    <!-- Translators: Badge marking made-up preview content of a streaming service that is not supported yet. -->
+    <string name="demo_badge">Demo</string>
+    <!-- Translators: Sync status of a preview playlist. %1$d is a number of minutes. -->
+    <string name="demo_sync_minutes_ago">Synced %1$d min ago</string>
+    <!-- Translators: Sync status of a preview playlist. -->
+    <string name="demo_sync_in_progress">Syncing…</string>
+    <!-- Translators: Sync status of a preview playlist whose service has no account signed in. -->
+    <string name="demo_sync_not_signed_in">Not signed in</string>
+    <!-- Translators: Title of the list where the user picks which music services to search. -->
+    <string name="search_services">Search services</string>
+    <string name="music_service_youtube" translatable="false">YouTube</string>
+    <string name="music_service_soundcloud" translatable="false">SoundCloud</string>
+    <string name="music_service_spotify" translatable="false">Spotify</string>
+    <string name="music_service_deezer" translatable="false">Deezer</string>
+    <!-- Translators: Name of the Yandex Music streaming service. -->
+    <string name="music_service_yandex">Yandex Music</string>
+    <!-- Translators: Name of the VK Music streaming service. -->
+    <string name="music_service_vk">VK Music</string>
 </resources>

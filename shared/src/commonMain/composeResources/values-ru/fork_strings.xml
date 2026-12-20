@@ -23,4 +23,11 @@
     <string name="volume_limit_description">Снижает громкость плеера. 100% — без изменений. На трансляцию не действует.</string>
     <string name="normalization_attenuate_only">Только ослаблять</string>
     <string name="normalization_attenuate_only_description">Нормализация делает громкие треки тише и не усиливает тихие</string>
+    <string name="demo_badge">Демо</string>
+    <string name="demo_sync_minutes_ago">Синхронизировано %1$d мин назад</string>
+    <string name="demo_sync_in_progress">Синхронизация…</string>
+    <string name="demo_sync_not_signed_in">Нет входа</string>
+    <string name="search_services">Сервисы поиска</string>
+    <string name="music_service_yandex">Яндекс Музыка</string>
+    <string name="music_service_vk">VK Музыка</string>
 </resources>
