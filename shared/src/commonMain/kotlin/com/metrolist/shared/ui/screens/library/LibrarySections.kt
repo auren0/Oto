@@ -2,7 +2,7 @@
 
 package com.metrolist.shared.ui.screens.library
 
-import androidx.compose.foundation.Image
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -26,11 +26,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -66,11 +67,11 @@ import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItemType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.PlaylistCoverImage
-import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.motion.pressScale
+import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
 import com.metrolist.shared.ui.utils.carouselScroll
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -102,6 +103,7 @@ internal fun LibraryQuickAccess(
     itemContainer: @Composable (HiddenLibraryItem, LibraryAutoPlaylist, () -> Unit, @Composable () -> Unit) -> Unit,
 ) {
     if (playlists.isEmpty() && !showHistory) return
+    val motion = rememberUiMotion()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         LibrarySectionLabel(stringResource(Res.string.library_quick_access))
         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -116,7 +118,7 @@ internal fun LibraryQuickAccess(
                 tiles.chunked(columns).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         row.forEach { playlist ->
-                            Box(Modifier.weight(1f)) {
+                            Box(Modifier.weight(1f).pressScale(motion)) {
                                 if (playlist == null) {
                                     QuickAccessTile(
                                         title = stringResource(Res.string.menu_history),
@@ -167,7 +169,13 @@ private fun QuickAccessTile(
     ) {
         artwork()
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Text(
                 subtitle,
                 style = MaterialTheme.typography.bodySmall,
@@ -181,13 +189,12 @@ private fun QuickAccessTile(
 
 @Composable
 private fun AutoPlaylistArtwork(playlist: LibraryAutoPlaylist) {
-    val modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp))
+    // Only a cover the user picked is shown; the colorful built-in covers gave way to one themed icon style.
     val customCover = Settings.shared.collectionCovers[playlist.type]
-    val cover = libraryCover(playlist.type)
-    when {
-        customCover != null -> PlaylistCoverImage(url = customCover, modifier = modifier)
-        cover != null -> Image(painterResource(cover), null, modifier, contentScale = ContentScale.Crop)
-        else -> TileIcon(playlist.icon)
+    if (customCover != null) {
+        PlaylistCoverImage(url = customCover, modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)))
+    } else {
+        TileIcon(playlist.icon)
     }
 }
 
@@ -322,9 +329,15 @@ internal fun LibraryServiceHeader(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        val chevronRotation by animateFloatAsState(
+            targetValue = if (expanded) 180f else 0f,
+            animationSpec = rememberUiMotion().spec(),
+            label = "serviceChevron",
+        )
         Icon(
-            if (expanded) MetrolistIcons.Outlined.KeyboardArrowUp else MetrolistIcons.Outlined.KeyboardArrowDown,
+            MetrolistIcons.Outlined.KeyboardArrowDown,
             contentDescription = null,
+            modifier = Modifier.graphicsLayer { rotationZ = chevronRotation },
         )
     }
 }
