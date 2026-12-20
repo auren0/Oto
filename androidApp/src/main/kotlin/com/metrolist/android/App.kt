@@ -68,6 +68,7 @@ import com.metrolist.shared.api.lastfm.LastFmGalleryBrowser
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.checkAndroidDatabaseVersion
+import com.metrolist.shared.demo.DemoMode
 import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.discord.DiscordTokenStore
 import com.metrolist.shared.discord.observeDiscordInitialization
@@ -174,6 +175,7 @@ class App :
         super.onCreate()
         Timber.plant(AppFailureTree())
         instance = this
+        DemoMode.enabled = BuildConfig.DEBUG
         AndroidContextProvider.applicationContext = applicationContext
         val processName = currentProcessName()
         if (processName == packageName) {

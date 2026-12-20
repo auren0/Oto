@@ -447,6 +447,11 @@ val desktopJavaLauncher =
         jdkVendor?.let(vendor::set)
     }
 
+// The service preview is shown only for development runs, never in a packaged distribution.
+tasks.withType<JavaExec>().matching { it.name == "run" }.configureEach {
+    systemProperty("oto.demo", "true")
+}
+
 tasks.withType<JavaExec>().configureEach {
     javaLauncher.set(desktopJavaLauncher)
     val rootProjectDir = layout.projectDirectory.asFile.parentFile ?: rootDir

@@ -187,6 +187,7 @@ import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.auth.YouTubeSessionState
 import com.metrolist.shared.db.DatabaseDowngradeException
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.demo.DemoMode
 import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.discord.observeDiscordInitialization
 import com.metrolist.shared.generated.resources.Res
@@ -969,6 +970,8 @@ private fun retryWithXWayland(error: Throwable) {
 }
 
 fun main(args: Array<String>) {
+    // Only the Gradle run task sets this property; packaged builds never do.
+    DemoMode.enabled = System.getProperty("oto.demo") == "true"
     try {
         val recoveryIndex = args.indexOf(DesktopCrashRecovery.ARGUMENT)
         val pendingReport = if (recoveryIndex < 0) runCatching { DesktopCrashRecovery.store.pendingReportId() }.getOrNull() else null

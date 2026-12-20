@@ -75,7 +75,7 @@ fun TrackSourceBadge(
     labelStyle: TextStyle = MaterialTheme.typography.labelMedium,
     labelColor: Color = LocalContentColor.current,
 ) {
-    if (!Settings.shared.showTrackService) return
+    if (!DEMO_SERVICES || !Settings.shared.showTrackService) return
     val service = remember(trackId) { sourceOfTrack(trackId) }
     ServiceBadge(
         service = service,

@@ -55,6 +55,7 @@ internal fun LazyListScope.demoSearchSections(
     services: List<MusicService>,
     filter: SearchFilter?,
 ) {
+    if (!DEMO_SERVICES) return
     val results =
         when (filter) {
             null -> demoResults

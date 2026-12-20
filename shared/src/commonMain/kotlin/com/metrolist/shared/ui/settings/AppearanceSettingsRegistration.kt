@@ -17,6 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.metrolist.shared.demo.DEMO_SERVICES
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.AndroidRefreshRateMode
 import com.metrolist.shared.settings.AnimatedCoverResolution
@@ -194,12 +195,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.multiline_song_titles_description),
                 checked = settings.multilineSongTitles,
             ) { settings.multilineSongTitles = it }
-            switch(
-                id = "showTrackService",
-                title = stringResource(Res.string.show_track_service),
-                description = stringResource(Res.string.show_track_service_description),
-                checked = settings.showTrackService,
-            ) { settings.showTrackService = it }
+            if (DEMO_SERVICES) {
+                switch(
+                    id = "showTrackService",
+                    title = stringResource(Res.string.show_track_service),
+                    description = stringResource(Res.string.show_track_service_description),
+                    checked = settings.showTrackService,
+                ) { settings.showTrackService = it }
+            }
         }
         if (host.platform == SettingsPlatform.DESKTOP) {
             group("libraryGrid", stringResource(Res.string.library)) {

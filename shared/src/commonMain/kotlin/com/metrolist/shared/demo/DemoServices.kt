@@ -10,9 +10,6 @@ import com.metrolist.shared.generated.resources.music_service_youtube
 import com.metrolist.shared.settings.Settings
 import org.jetbrains.compose.resources.StringResource
 
-/** Design preview of other streaming services. Set to false to hide every stub at once. */
-const val DEMO_SERVICES = true
-
 enum class MusicService(
     val title: StringResource,
 ) {
