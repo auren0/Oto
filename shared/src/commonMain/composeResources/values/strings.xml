@@ -6093,4 +6093,24 @@
     <string name="music_service_yandex">Yandex Music</string>
     <!-- Translators: Name of the VK Music streaming service. -->
     <string name="music_service_vk">VK Music</string>
+    <!-- Translators: Heading above the library shortcuts such as liked and downloaded songs. -->
+    <string name="library_quick_access">Quick access</string>
+    <!-- Translators: Heading above the buttons choosing playlists, tracks, albums or artists. -->
+    <string name="library_content_type">Content type</string>
+    <!-- Translators: Heading above the chips that filter the library by streaming service. -->
+    <string name="library_service_filter">Music service</string>
+    <!-- Translators: Sync status of the YouTube Music playlists. -->
+    <string name="library_synced">Synced</string>
+    <!-- Translators: Sync status of the YouTube Music playlists. -->
+    <string name="library_sync_failed">Sync failed</string>
+    <!-- Translators: Sync status of the YouTube Music playlists. -->
+    <string name="library_sync_off">Sync is off</string>
+    <!-- Translators: Empty library view. %1$s is the name of a streaming service. -->
+    <string name="library_service_empty">Nothing from %1$s here yet</string>
+    <!-- Translators: Button that removes the streaming service filter. -->
+    <string name="library_show_all_services">Show all services</string>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
 </resources>

@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
+import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.HomeState
@@ -126,6 +127,7 @@ import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.menu.toggleAlbumInLibrary
+import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
 import com.metrolist.shared.ui.screens.LibraryContent
@@ -244,6 +246,7 @@ fun LibraryScreen(
                 currentSongId = PlayerState.currentTrack?.id,
                 isPlaying = PlayerState.isPlaying,
                 onAutoPlaylistClick = LibraryState::navigateToAutoPlaylist,
+                onHistoryClick = { DesktopNavigation.navigate(Screen.History) },
                 onPlayAlbum = { album -> PlaylistAlbumState.playAlbum(album.id) },
                 searchQuery = searchQuery,
                 isSearchOpen = isSearchOpen,

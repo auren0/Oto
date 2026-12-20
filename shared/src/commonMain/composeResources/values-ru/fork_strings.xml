@@ -30,4 +30,18 @@
     <string name="search_services">Сервисы поиска</string>
     <string name="music_service_yandex">Яндекс Музыка</string>
     <string name="music_service_vk">VK Музыка</string>
+    <string name="library_quick_access">Быстрый доступ</string>
+    <string name="library_content_type">Что показывать</string>
+    <string name="library_service_filter">Музыкальный сервис</string>
+    <string name="library_synced">Синхронизировано</string>
+    <string name="library_sync_failed">Ошибка синхронизации</string>
+    <string name="library_sync_off">Синхронизация выключена</string>
+    <string name="library_service_empty">Здесь пока ничего из %1$s</string>
+    <string name="library_show_all_services">Показать все сервисы</string>
+    <plurals name="library_playlist_count">
+        <item quantity="one">%1$d плейлист</item>
+        <item quantity="few">%1$d плейлиста</item>
+        <item quantity="many">%1$d плейлистов</item>
+        <item quantity="other">%1$d плейлиста</item>
+    </plurals>
 </resources>

@@ -193,6 +193,7 @@ fun LibraryScreen(
     onNavigateToPodcast: (String) -> Unit = {},
     onNavigateToAutoPlaylist: ((String) -> Unit)? = null,
     onNavigateToPlaylistImport: () -> Unit = {},
+    onNavigateToHistory: () -> Unit = {},
     floatingActionsBottomInset: State<Dp>,
     scrollToTopEvents: Flow<Long> = emptyFlow(),
     viewModel: LibraryViewModel = koinViewModel(),
@@ -568,6 +569,7 @@ fun LibraryScreen(
                         if (it == "uploaded") UploadNotificationState.markSeen()
                         onNavigateToAutoPlaylist?.invoke(it)
                     },
+                    onHistoryClick = onNavigateToHistory,
                     onPlayAlbum = { album ->
                         withSongs(album) { songs ->
                             playerConnection?.playQueue(songs, queueTitle = album.title, finite = true)
