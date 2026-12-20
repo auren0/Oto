@@ -116,6 +116,7 @@ import coil3.compose.LocalPlatformContext
 import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.api.artwork.AnimatedArtworkService
 import com.metrolist.shared.auth.YouTubeSessionState
+import com.metrolist.shared.connect.YouTubeAccountActions
 import com.metrolist.shared.constants.MiniPlayerHeight
 import com.metrolist.shared.constants.ModernMiniPlayerBottomSpacing
 import com.metrolist.shared.constants.modernMiniPlayerHeight
@@ -1501,6 +1502,12 @@ fun MobileApp(
                                         bottomContentPadding = playerContentPadding,
                                         lyricsPreview = { modifier -> PlayerLyricsSettingsPreview(playerViewModel, modifier) },
                                         initialPage = route.initialPage,
+                                        youTubeAccount =
+                                            YouTubeAccountActions(
+                                                isSignedIn = authManager.isLoggedIn,
+                                                onSignIn = { open(MobileRoute.Login(isSwitchingChannel = false)) },
+                                                onManage = { open(MobileRoute.Login(isSwitchingChannel = true)) },
+                                            ),
                                         isAudioProcessingAvailable = playerState.isAudioProcessingAvailable,
                                         onClose = ::back,
                                         onOpenArtist = { open(MobileRoute.Artist(it, "")) },

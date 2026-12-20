@@ -60,6 +60,7 @@ import com.metrolist.desktop.utils.DesktopFontManager
 import com.metrolist.desktop.utils.SentryManager
 import com.metrolist.desktop.utils.pickDesktopFile
 import com.metrolist.desktop.window.supportsHyprlandMiniplayerPin
+import com.metrolist.shared.connect.YouTubeAccountActions
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_font_active
@@ -402,6 +403,17 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                         platform = SettingsPlatform.DESKTOP,
                         supportsHyprlandMiniplayerPin = canPinMiniplayer,
                         onSwitchYouTubeChannel = if (AuthState.isSignedIn) ({ UiState.showSwitchChannel = true }) else null,
+                        youTubeAccount =
+                            YouTubeAccountActions(
+                                isSignedIn = AuthState.isSignedIn,
+                                onSignIn = {
+                                    UiState.showSignIn = true
+                                    UiState.showSwitchChannel = false
+                                    UiState.showSettings = false
+                                    PlayerState.exitExpanded()
+                                },
+                                onManage = { UiState.showSwitchChannel = true },
+                            ),
                         lyricsPreview = { modifier ->
                             val song = PlayerState.currentTrack
                             val castState by PlayerState.castManager.state.collectAsState()

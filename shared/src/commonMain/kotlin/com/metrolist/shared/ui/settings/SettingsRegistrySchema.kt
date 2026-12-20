@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.connect.YouTubeAccountActions
 import com.metrolist.shared.db.MusicDatabase
 
 enum class SettingsPlatform {
@@ -66,6 +67,7 @@ enum class SettingsPageId {
     REMOTE_API,
     LISTEN_TOGETHER,
     EQUALIZER,
+    CONNECTIONS,
 }
 
 enum class SettingsChangeEffect {
@@ -137,6 +139,7 @@ data class SharedSettingsHost(
     val onClearSearchHistory: (() -> Unit)? = null,
     val recommendationDatabase: MusicDatabase? = null,
     val onSwitchYouTubeChannel: (() -> Unit)? = null,
+    val youTubeAccount: YouTubeAccountActions? = null,
     val customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit> = emptyMap(),
     val pageContent: @Composable (SettingsPageId, onBack: () -> Unit, onNavigate: (SettingsPageId) -> Unit) -> Unit = { _, _, _ -> },
     // Pages that support a pull-to-refresh gesture; the callback runs that page's refresh action.

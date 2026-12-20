@@ -66,6 +66,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.metrolist.shared.BuildConfig
+import com.metrolist.shared.connect.ConnectionsRequest
+import com.metrolist.shared.demo.DEMO_SERVICES
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.account_login_with_token
 import com.metrolist.shared.generated.resources.account_login_with_token_hint
@@ -77,6 +79,7 @@ import com.metrolist.shared.generated.resources.account_sign_in
 import com.metrolist.shared.generated.resources.account_user_icon
 import com.metrolist.shared.generated.resources.action_logout
 import com.metrolist.shared.generated.resources.cancel
+import com.metrolist.shared.generated.resources.connections_title
 import com.metrolist.shared.generated.resources.integrations
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
@@ -332,6 +335,22 @@ internal fun AccountMenuContent(
         }
 
         AccountMenuGroup(Modifier.expressiveEntrance(3)) {
+            if (DEMO_SERVICES) {
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.connections_title),
+                    icon = MetrolistIcons.Outlined.Link,
+                    iconSize = 28.dp,
+                    iconTint = colorScheme.primary,
+                    trailingContent = null,
+                    first = true,
+                    last = false,
+                    onClick = {
+                        ConnectionsRequest.pending = true
+                        onDismiss(onNavigateToSettings)
+                    },
+                    focusModifier = focusModifier,
+                )
+            }
             if (showIntegrations) {
                 SettingsNavigationRow(
                     title = stringResource(Res.string.integrations),
@@ -339,7 +358,7 @@ internal fun AccountMenuContent(
                     iconSize = 28.dp,
                     iconTint = colorScheme.primary,
                     trailingContent = null,
-                    first = true,
+                    first = !DEMO_SERVICES,
                     last = false,
                     onClick = {
                         onDismiss(onNavigateToIntegrations)
@@ -353,7 +372,7 @@ internal fun AccountMenuContent(
                 iconSize = 28.dp,
                 iconTint = colorScheme.primary,
                 trailingContent = null,
-                first = !showIntegrations,
+                first = !showIntegrations && !DEMO_SERVICES,
                 last = true,
                 onClick = {
                     onDismiss(onNavigateToSettings)
