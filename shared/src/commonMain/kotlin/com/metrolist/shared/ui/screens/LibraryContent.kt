@@ -57,6 +57,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -88,23 +89,29 @@ import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.currentGridCells
 import com.metrolist.shared.constants.gridTileColumns
 import com.metrolist.shared.demo.DEMO_SERVICES
-import com.metrolist.shared.demo.DemoPlaylistSection
+import com.metrolist.shared.demo.DemoKind
+import com.metrolist.shared.demo.DemoPlaylistRows
+import com.metrolist.shared.demo.DemoResultRows
 import com.metrolist.shared.demo.MusicService
-import com.metrolist.shared.demo.ServiceSectionHeader
 import com.metrolist.shared.demo.demoPlaylists
+import com.metrolist.shared.demo.demoResults
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.clear_search
 import com.metrolist.shared.generated.resources.display_density
 import com.metrolist.shared.generated.resources.filter_downloaded
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.library_albums_liked_empty
 import com.metrolist.shared.generated.resources.library_load_failed
+import com.metrolist.shared.generated.resources.library_service_empty
+import com.metrolist.shared.generated.resources.library_show_all_services
 import com.metrolist.shared.generated.resources.liked
+import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.playlist_direction_ascending
 import com.metrolist.shared.generated.resources.playlist_direction_descending
+import com.metrolist.shared.generated.resources.refresh
 import com.metrolist.shared.generated.resources.song_count
 import com.metrolist.shared.generated.resources.try_again
 import com.metrolist.shared.generated.resources.you
-import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.BuiltinPlaylist
@@ -170,6 +177,14 @@ import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.player.staticConnectedLeadingButtonShapes
 import com.metrolist.shared.ui.player.staticConnectedTrailingButtonShapes
+import com.metrolist.shared.ui.screens.library.LibraryContentTypeLabel
+import com.metrolist.shared.ui.screens.library.LibraryEmptyState
+import com.metrolist.shared.ui.screens.library.LibraryQuickAccess
+import com.metrolist.shared.ui.screens.library.LibraryServiceFilter
+import com.metrolist.shared.ui.screens.library.LibraryServiceHeader
+import com.metrolist.shared.ui.screens.library.demoSyncStatus
+import com.metrolist.shared.ui.screens.library.serviceName
+import com.metrolist.shared.ui.screens.library.youTubeSyncStatus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -300,12 +315,26 @@ fun LibraryContent(
     downloadedItems: List<SongItem> = emptyList(),
     downloadedAlbums: List<AlbumItem> = emptyList(),
     downloadedCollectionSongIds: Map<String, List<String>> = emptyMap(),
+    onHistoryClick: (() -> Unit)? = null,
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
     val rootActive = LocalRootContentActive.current
 
-    val sortingFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
+    // The home view shows playlists; an open search on it looks through the whole library.
+    val chosenFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
+    val effectiveFilter = chosenFilter ?: LibraryFilter.PLAYLISTS.takeUnless { isSearchOpen }
+    var serviceName by rememberSaveable { mutableStateOf("") }
+    val selectedService = MusicService.entries.firstOrNull { DEMO_SERVICES && it.name == serviceName }
+    var collapsedNames by rememberSaveable { mutableStateOf("") }
+    val collapsedServices = collapsedNames.split(',').toSet()
+
+    fun toggleCollapsed(service: MusicService) {
+        val updated = if (service.name in collapsedServices) collapsedServices - service.name else collapsedServices + service.name
+        collapsedNames = updated.joinToString(",")
+    }
+
+    val sortingFilter = effectiveFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val sorting = Settings.shared.librarySorting(sortingFilter)
     val sortType = LibrarySortType.valueOf(sorting.sort.name)
     val sortDirection = sorting.direction
@@ -313,7 +342,6 @@ fun LibraryContent(
     val useDesktopUi = LocalUseDesktopUi.current
     val pinchColumns = if (useGridItemSize && !useDesktopUi) Settings.shared.libraryPinchColumns else 0
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
-    val effectiveFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
     val effectiveSortType = sortType.takeIf { it.isAvailableFor(effectiveFilter) } ?: LibrarySortType.RECENTLY_ADDED
     val likedSongs by SongLikeState.likedSongsFlow.collectAsStateWithLifecycle()
     val storedContentItems =
@@ -470,14 +498,10 @@ fun LibraryContent(
         }
     }
     val visibleAutoPlaylists =
-        remember(autoPlaylists, hiddenItemKeys, effectiveFilter, contentFilterVersion) {
-            if (effectiveFilter != null && effectiveFilter != LibraryFilter.PLAYLISTS) {
-                emptyList()
-            } else {
-                autoPlaylists.filterNot {
-                    (Settings.shared.hidePodcasts && it.type in setOf("podcasts", "SE")) ||
-                        HiddenLibraryItemKey(HiddenLibraryItemType.AUTO, it.type) in hiddenItemKeys
-                }
+        remember(autoPlaylists, hiddenItemKeys, contentFilterVersion) {
+            autoPlaylists.filterNot {
+                (Settings.shared.hidePodcasts && it.type in setOf("podcasts", "SE")) ||
+                    HiddenLibraryItemKey(HiddenLibraryItemType.AUTO, it.type) in hiddenItemKeys
             }
         }
     val searchedAutoPlaylists =
@@ -494,6 +518,18 @@ fun LibraryContent(
         if (isSearchOpen) onSearchQueryChange?.invoke("")
         onSearchToggle()
     }
+    val searchTerm = searchQuery.trim().normalizeForSearch()
+    val historyTitle = stringResource(Res.string.menu_history)
+    val showsHistory = onHistoryClick != null && (searchTerm.isEmpty() || historyTitle.containsNormalized(searchTerm))
+    val showsReal = selectedService == null || selectedService == MusicService.YOUTUBE
+    val grouped = DEMO_SERVICES && effectiveFilter == LibraryFilter.PLAYLISTS && searchQuery.isBlank()
+    val demoServices =
+        when {
+            !DEMO_SERVICES -> emptyList()
+            selectedService == null -> if (grouped) demoPlaylists.keys.toList() else emptyList()
+            selectedService == MusicService.YOUTUBE -> emptyList()
+            else -> listOf(selectedService)
+        }
     Box(modifier.fillMaxSize()) {
         val prepared = preparedItems
         if (prepared == null) {
@@ -501,8 +537,12 @@ fun LibraryContent(
             return@Box
         }
         val searchedItems =
-            remember(prepared, reorderEnabled, reorderOrder) {
-                if (reorderEnabled) orderLibraryItems(prepared, reorderOrder) else prepared
+            remember(prepared, reorderEnabled, reorderOrder, showsReal) {
+                when {
+                    !showsReal -> emptyList()
+                    reorderEnabled -> orderLibraryItems(prepared, reorderOrder)
+                    else -> prepared
+                }
             }
 
         val haptics = rememberMetrolistHaptics()
@@ -609,9 +649,20 @@ fun LibraryContent(
                                 sortType = effectiveSortType,
                                 isSearchOpen = isSearchOpen,
                                 onSearchToggle = toggleSearch,
-                                onFilterChange = onFilterChange,
                                 onGridViewChange = onGridViewChange,
-                            )
+                            ) {
+                                LibraryQuickAccess(
+                                    playlists = searchedAutoPlaylists,
+                                    showHistory = showsHistory,
+                                    onHistoryClick = { onHistoryClick?.invoke() },
+                                    onPlaylistClick = onAutoPlaylistClick,
+                                    itemContainer = { hiddenItem, _, onClick, content ->
+                                        itemContainer(hiddenItem, null, true, onClick, content)
+                                    },
+                                )
+                                LibraryContentTypeChips(text, effectiveFilter, onFilterChange)
+                                LibraryServiceFilter(selectedService) { serviceName = it?.name.orEmpty() }
+                            }
                         }
                         if (onSearchQueryChange != null) {
                             item(key = "library_search", contentType = "search", span = { GridItemSpan(maxLineSpan) }) {
@@ -652,65 +703,50 @@ fun LibraryContent(
                                 }
                             }
                         }
-                        val serviceSections = DEMO_SERVICES && effectiveFilter == LibraryFilter.PLAYLISTS && searchQuery.isBlank()
-                        if (serviceSections) {
+                        if (grouped && showsReal) {
                             item(key = "service_youtube", contentType = "service_header", span = { GridItemSpan(maxLineSpan) }) {
-                                ServiceSectionHeader(MusicService.YOUTUBE, demo = false, title = stringResource(Res.string.youtube_music))
+                                LibraryServiceHeader(
+                                    service = MusicService.YOUTUBE,
+                                    count = searchedItems.size,
+                                    status = youTubeSyncStatus(isLoading, error),
+                                    demo = false,
+                                    expanded = MusicService.YOUTUBE.name !in collapsedServices,
+                                    onToggle = { toggleCollapsed(MusicService.YOUTUBE) },
+                                )
                             }
                         }
-                        items(
-                            count = searchedAutoPlaylists.size,
-                            key = { "auto_${searchedAutoPlaylists[it].type}" },
-                            contentType = { "auto_playlist" },
-                            span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
-                        ) { index ->
-                            val playlist = searchedAutoPlaylists[index]
-                            Box(Modifier.animateItem().then(if (isGridView) Modifier else Modifier.listRowBleed())) {
-                                itemContainer(
-                                    HiddenLibraryItem(
-                                        HiddenLibraryItemType.AUTO,
-                                        playlist.type,
-                                        playlist.title,
-                                        subtitle = playlist.subtitle,
-                                    ),
-                                    null,
-                                    isGridView,
-                                    { onAutoPlaylistClick(playlist.type) },
-                                ) {
-                                    AutoPlaylistItem(playlist, isGridView, sharedArtwork("auto_${playlist.type}"))
-                                }
-                            }
-                        }
-                        if (searchedItems.isEmpty() && searchedAutoPlaylists.isEmpty() && !error) {
+                        if (!showsReal || (grouped && MusicService.YOUTUBE.name in collapsedServices)) {
+                            // Another service is chosen or the YouTube section is folded.
+                        } else if (searchedItems.isEmpty() && (searchQuery.isBlank() || searchedAutoPlaylists.isEmpty()) && !error) {
                             item(key = "library_empty", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
-                                Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
-                                    if (isLoading) {
-                                        Column(
-                                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                                        ) {
-                                            ContainedLoadingIndicator(label = text.loading)
-                                        }
-                                    } else {
-                                        Text(
-                                            when {
-                                                searchQuery.isNotBlank() -> {
-                                                    text.searchNoResults
-                                                }
-
-                                                showsLikedAlbums -> {
-                                                    stringResource(Res.string.library_albums_liked_empty)
-                                                }
-
-                                                else -> {
-                                                    text.empty
-                                                }
-                                            },
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                                        )
+                                if (isLoading) {
+                                    Box(
+                                        Modifier.fillMaxWidth().padding(48.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        ContainedLoadingIndicator(label = text.loading)
                                     }
+                                } else if (searchQuery.isNotBlank()) {
+                                    LibraryEmptyState(
+                                        icon = MetrolistIcons.Default.Search,
+                                        message = text.searchNoResults,
+                                        actionLabel = stringResource(Res.string.clear_search),
+                                        onAction = onSearchQueryChange?.let { change -> { change("") } },
+                                    )
+                                } else if (showsLikedAlbums) {
+                                    LibraryEmptyState(
+                                        icon = MetrolistIcons.Outlined.Album,
+                                        message = stringResource(Res.string.library_albums_liked_empty),
+                                        actionLabel = stringResource(Res.string.filter_library),
+                                        onAction = { Settings.shared.albumFilter = AlbumFilter.LIBRARY },
+                                    )
+                                } else {
+                                    LibraryEmptyState(
+                                        icon = MetrolistIcons.Outlined.LibraryMusic,
+                                        message = text.empty,
+                                        actionLabel = stringResource(Res.string.refresh),
+                                        onAction = onRetry,
+                                    )
                                 }
                             }
                         } else {
@@ -781,10 +817,59 @@ fun LibraryContent(
                                 }
                             }
                         }
-                        if (serviceSections) {
-                            demoPlaylists.keys.forEach { service ->
+                        demoServices.forEach { service ->
+                            val titles =
+                                demoPlaylists[service]
+                                    .orEmpty()
+                                    .filter { it.title.containsNormalized(searchTerm) }
+                            val results =
+                                demoResults.filter {
+                                    it.kind == demoKind(effectiveFilter) && it.title.containsNormalized(searchTerm)
+                                }
+                            if (effectiveFilter == LibraryFilter.PLAYLISTS && titles.isNotEmpty()) {
+                                if (grouped) {
+                                    item(
+                                        key = "header_${service.name}",
+                                        contentType = "service_header",
+                                        span = { GridItemSpan(maxLineSpan) },
+                                    ) {
+                                        LibraryServiceHeader(
+                                            service = service,
+                                            count = titles.size,
+                                            status = demoSyncStatus(service),
+                                            demo = true,
+                                            expanded = service.name !in collapsedServices,
+                                            onToggle = { toggleCollapsed(service) },
+                                        )
+                                    }
+                                }
+                                if (!grouped || service.name !in collapsedServices) {
+                                    item(
+                                        key = "service_${service.name}",
+                                        contentType = "service_demo",
+                                        span = { GridItemSpan(maxLineSpan) },
+                                    ) {
+                                        DemoPlaylistRows(titles)
+                                    }
+                                }
+                            } else if (results.isNotEmpty()) {
                                 item(key = "service_${service.name}", contentType = "service_demo", span = { GridItemSpan(maxLineSpan) }) {
-                                    DemoPlaylistSection(service)
+                                    DemoResultRows(service, results)
+                                }
+                            } else if (selectedService == service) {
+                                item(key = "empty_${service.name}", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
+                                    val searching = searchQuery.isNotBlank()
+                                    LibraryEmptyState(
+                                        icon = if (searching) MetrolistIcons.Default.Search else MetrolistIcons.Outlined.LibraryMusic,
+                                        message =
+                                            if (searching) {
+                                                text.searchNoResults
+                                            } else {
+                                                stringResource(Res.string.library_service_empty, serviceName(service))
+                                            },
+                                        actionLabel = stringResource(Res.string.library_show_all_services),
+                                        onAction = { serviceName = "" },
+                                    )
                                 }
                             }
                         }
@@ -794,6 +879,14 @@ fun LibraryContent(
         }
     }
 }
+
+private fun demoKind(filter: LibraryFilter?): DemoKind? =
+    when (filter) {
+        LibraryFilter.TRACKS -> DemoKind.TRACK
+        LibraryFilter.ALBUMS -> DemoKind.ALBUM
+        LibraryFilter.ARTISTS -> DemoKind.ARTIST
+        else -> null
+    }
 
 private fun Modifier.libraryGridPinch(
     enabled: Boolean,
@@ -838,8 +931,8 @@ private fun LibraryHeader(
     sortType: LibrarySortType,
     isSearchOpen: Boolean,
     onSearchToggle: () -> Unit,
-    onFilterChange: (LibraryFilter?) -> Unit,
     onGridViewChange: (Boolean) -> Unit,
+    sections: @Composable () -> Unit,
 ) {
     var sortExpanded by remember { mutableStateOf(false) }
     var sortMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
@@ -848,55 +941,8 @@ private fun LibraryHeader(
     val sortingFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val sorting = Settings.shared.librarySorting(sortingFilter)
     val ascending = sorting.direction == SortDirection.ASCENDING
-    val filterOptions =
-        when {
-            selectedFilter == LibraryFilter.ALBUMS -> {
-                listOf(LibraryFilter.ALBUMS)
-            }
-
-            selectedFilter == LibraryFilter.PODCASTS && !Settings.shared.hidePodcasts -> {
-                listOf(LibraryFilter.PODCASTS)
-            }
-
-            else -> {
-                LibraryFilter.entries
-                    .filterNot { it == LibraryFilter.TRACKS || (it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts) } +
-                    LibraryFilter.TRACKS
-            }
-        }
-    val visibleFilter = selectedFilter.takeIf { it in filterOptions }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ChipShelf(
-            options = filterOptions,
-            selectedOption = visibleFilter,
-            onSelectionChange = onFilterChange,
-            label = { text.filterLabels.getValue(it) },
-            modifier = Modifier.padding(top = 1.dp),
-            contentPadding = PaddingValues(horizontal = 2.dp),
-            trailingContent = {
-                if (selectedFilter == LibraryFilter.ALBUMS) {
-                    AlbumFilter.entries.forEach { filter ->
-                        ExpressiveFilterChip(
-                            selected = Settings.shared.albumFilter == filter,
-                            onClick = { Settings.shared.albumFilter = filter },
-                            label = {
-                                Text(
-                                    text =
-                                        stringResource(
-                                            when (filter) {
-                                                AlbumFilter.LIKED -> Res.string.liked
-                                                AlbumFilter.LIBRARY -> Res.string.filter_library
-                                            },
-                                        ),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    maxLines = 1,
-                                )
-                            },
-                        )
-                    }
-                }
-            },
-        )
+        sections()
         Row(
             // LazyVerticalGrid supplies unbounded height, which can inflate expressive buttons under release optimizations.
             Modifier.fillMaxWidth().height(SplitButtonDefaults.MediumContainerHeight),
@@ -1083,6 +1129,58 @@ private fun LibraryHeader(
     }
 }
 
+@Composable
+private fun LibraryContentTypeChips(
+    text: LibraryContentText,
+    selectedFilter: LibraryFilter?,
+    onFilterChange: (LibraryFilter?) -> Unit,
+) {
+    val options =
+        listOf(
+            LibraryFilter.PLAYLISTS,
+            LibraryFilter.TRACKS,
+            LibraryFilter.ALBUMS,
+            LibraryFilter.ARTISTS,
+            LibraryFilter.PODCASTS,
+            LibraryFilter.DOWNLOADED,
+            LibraryFilter.LIKED,
+        ).filterNot { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
+    Column(Modifier.fillMaxWidth()) {
+        LibraryContentTypeLabel()
+        ChipShelf(
+            options = options,
+            selectedOption = selectedFilter,
+            onSelectionChange = { filter -> filter?.let(onFilterChange) },
+            label = { text.filterLabels.getValue(it) },
+            selectionRequired = true,
+            contentPadding = PaddingValues(horizontal = 2.dp),
+        )
+        if (selectedFilter == LibraryFilter.ALBUMS) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AlbumFilter.entries.forEach { filter ->
+                    ExpressiveFilterChip(
+                        selected = Settings.shared.albumFilter == filter,
+                        onClick = { Settings.shared.albumFilter = filter },
+                        label = {
+                            Text(
+                                text =
+                                    stringResource(
+                                        when (filter) {
+                                            AlbumFilter.LIKED -> Res.string.liked
+                                            AlbumFilter.LIBRARY -> Res.string.filter_library
+                                        },
+                                    ),
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                            )
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
 private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
     when (this) {
         LibrarySortType.DOWNLOADED -> {
@@ -1122,61 +1220,6 @@ private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
             true
         }
     }
-
-@Composable
-private fun AutoPlaylistItem(
-    playlist: LibraryAutoPlaylist,
-    isGridView: Boolean,
-    artworkModifier: Modifier,
-) {
-    if (isGridView) {
-        Box(Modifier.fillMaxWidth()) {
-            GridCard(
-                cover = libraryCover(playlist.type).takeIf { Settings.shared.collectionCovers[playlist.type] == null },
-                title = playlist.title,
-                subtitle = playlist.subtitle,
-                thumbnail = Settings.shared.collectionCovers[playlist.type],
-                icon = playlist.icon,
-                artworkModifier = artworkModifier,
-            )
-            playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.TopEnd).padding(8.dp)) }
-        }
-    } else {
-        Box(Modifier.fillMaxWidth().padding(ListItemPadding)) {
-            ListCard(
-                cover = libraryCover(playlist.type).takeIf { Settings.shared.collectionCovers[playlist.type] == null },
-                title = playlist.title,
-                subtitle = playlist.subtitle,
-                thumbnail = Settings.shared.collectionCovers[playlist.type],
-                icon = playlist.icon,
-                artworkModifier = artworkModifier,
-            )
-            playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)) }
-        }
-    }
-}
-
-@Composable
-private fun AutoPlaylistBadge(
-    label: String,
-    modifier: Modifier,
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-        )
-    }
-}
 
 @Composable
 private fun LibraryItem(

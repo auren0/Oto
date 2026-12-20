@@ -187,6 +187,7 @@ internal fun MobileLibrary(
     onCreatePlaylist: (() -> Unit)? = null,
     onPlayAlbum: ((AlbumItem) -> Unit)? = null,
     bottomContentPadding: Dp = 0.dp,
+    onHistoryClick: (() -> Unit)? = null,
 ) {
     val playbackState by remember(playbackController) {
         playbackController.listState
@@ -310,6 +311,8 @@ internal fun MobileLibrary(
                 autoPlaylists = autoPlaylists,
                 hiddenItemKeys = hiddenItemKeys,
                 isLoading = uiState.isLoading,
+                onRetry = { viewModel.refresh() },
+                onHistoryClick = onHistoryClick,
                 isGridView = isGridView,
                 selectedFilter = selectedFilter,
                 manualOrder = manualOrder,

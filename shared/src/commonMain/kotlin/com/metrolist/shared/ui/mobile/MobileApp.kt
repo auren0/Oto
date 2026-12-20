@@ -1370,6 +1370,7 @@ fun MobileApp(
                                     onAutoPlaylistClick = { type, title -> open(MobileRoute.SongCollection(type, title)) },
                                     onCreatePlaylist = playlistWorkflow::showCreate,
                                     onPlayAlbum = ::playAlbum,
+                                    onHistoryClick = { open(MobileRoute.History) },
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 )
                             }

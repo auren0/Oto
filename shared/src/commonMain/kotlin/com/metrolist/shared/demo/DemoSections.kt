@@ -104,13 +104,12 @@ internal fun ServiceSectionHeader(
     }
 }
 
-/** The demo playlists of one service; tapping one only says that it is a demo. */
+/** Demo playlists of one service; tapping one only says that it is a demo. */
 @Composable
-internal fun DemoPlaylistSection(service: MusicService) {
+internal fun DemoPlaylistRows(playlists: List<DemoPlaylist>) {
     var clicks by remember { mutableIntStateOf(0) }
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        ServiceSectionHeader(service, demo = true)
-        demoPlaylists[service].orEmpty().forEach { playlist ->
+    Column(Modifier.fillMaxWidth()) {
+        playlists.forEach { playlist ->
             val status =
                 when (playlist.sync) {
                     DemoSync.RECENT -> stringResource(Res.string.demo_sync_minutes_ago, playlist.minutesAgo)
@@ -121,6 +120,20 @@ internal fun DemoPlaylistSection(service: MusicService) {
         }
     }
     DemoMessage(clicks)
+}
+
+/** Demo tracks, albums or artists of one service in the library. */
+@Composable
+internal fun DemoResultRows(
+    service: MusicService,
+    results: List<DemoResult>,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        ServiceSectionHeader(service, demo = true)
+        results.forEach { result ->
+            DemoRow(MetrolistIcons.Outlined.MusicNote, result.title, result.subtitle)
+        }
+    }
 }
 
 @Composable
