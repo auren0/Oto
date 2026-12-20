@@ -402,6 +402,9 @@ fun FrameWindowScope.WindowsWindowFrame(
                     captionHitTest.hitTest(x, y, PlayerState.isExpanded, layoutHitTestOwner::overlayHitTest, layoutHitTestOwner::hitTest)
                 },
                 onWindowInsetUpdate = { paddingInset.insets = it },
+                onFramePress = {
+                    window.findSkiaLayer()?.let { relayFramePress(it.canvas, layoutHitTestOwner::hitTest) }
+                },
             )
         }
 

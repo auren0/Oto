@@ -72,11 +72,16 @@ internal class ComposeWindowProcedure(
     private val window: Window,
     private val hitTest: (x: Float, y: Float) -> Int,
     private val onWindowInsetUpdate: (WindowInsets) -> Unit,
+    private val onFramePress: () -> Unit = {},
 ) : WindowProcedure {
     private companion object {
         const val WM_NCDESTROY = 0x0082
         const val WM_COMMAND = 0x0111
         const val THBN_CLICKED = 0x1800L
+
+        // Left, right and middle button down, outside and inside the client area. The content window covers this
+        // window, so these only arrive for points it passed through: the title bar and the resize border.
+        val FRAME_PRESS_MESSAGES = setOf(0x00A1, 0x00A4, 0x00A7, 0x0201, 0x0204, 0x0207)
     }
 
     private val windowPointer =
@@ -174,6 +179,8 @@ internal class ComposeWindowProcedure(
         lParam: LPARAM,
     ): LRESULT {
         if (uMsg == WM_NCDESTROY) isDestroyed = true
+        // Queued so that the default procedure can start dragging or resizing first.
+        if (uMsg in FRAME_PRESS_MESSAGES) EventQueue.invokeLater { if (!isDestroyed) onFramePress() }
         if (taskbarButtonCreatedMessage != 0 && uMsg == taskbarButtonCreatedMessage) {
             EventQueue.invokeLater { if (!isDestroyed) taskbarGeneration++ }
         }
