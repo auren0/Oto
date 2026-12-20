@@ -364,20 +364,28 @@ internal fun AccountMenuContent(
 
         afterMenuContent?.invoke(this, onDismiss)
 
+        val versionInteraction = remember { MutableInteractionSource() }
+        val versionPressed by versionInteraction.collectIsPressedAsState()
+        val versionShape = segmentedGroupShape(isFirst = true, isLast = true, pressed = versionPressed)
         Column(
-            modifier = Modifier.fillMaxWidth().expressiveEntrance(4).padding(top = 4.dp, bottom = 6.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .expressiveEntrance(4)
+                    .then(focusModifier(versionShape))
+                    .clip(versionShape)
+                    .background(colorScheme.surfaceContainer)
+                    .clickable(
+                        interactionSource = versionInteraction,
+                        indication = ripple(),
+                        role = Role.Button,
+                        onClick = copyDiagnostics,
+                    ).padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
                 stringResource(Res.string.account_menu_title, BuildConfig.APP_VERSION),
-                modifier =
-                    Modifier
-                        .heightIn(
-                            min = 48.dp,
-                        ).clip(CircleShape)
-                        .clickable(role = Role.Button, onClick = copyDiagnostics)
-                        .padding(12.dp),
                 style = MaterialTheme.typography.labelLarge,
                 color = colorScheme.primary,
                 textAlign = TextAlign.Center,
