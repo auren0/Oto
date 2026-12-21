@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -467,7 +468,9 @@ fun DesktopPlayerConnectedButtonGroup(
                                     Modifier
                                         .fillMaxWidth()
                                         .padding(horizontal = 8.dp, vertical = 2.dp)
-                                        .background(MenuDefaults.groupStandardContainerColor, shape),
+                                        // The same shape clips the background and the hover and press highlight of the item.
+                                        .clip(shape)
+                                        .background(MenuDefaults.groupStandardContainerColor),
                                 text = { Text(action.contentDescription) },
                                 leadingIcon = { Icon(action.icon, null) },
                                 trailingContent = {

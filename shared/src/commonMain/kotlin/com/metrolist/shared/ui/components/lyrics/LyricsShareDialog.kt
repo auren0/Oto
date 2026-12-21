@@ -496,10 +496,10 @@ private fun LyricsColorSwatches(
                 Modifier
                     .size(56.dp)
                     .semantics { contentDescription = description }
-                    .clip(RoundedCornerShape(11.dp))
-                    .selectable(selected = color == selected, enabled = enabled, role = Role.RadioButton, onClick = { onSelect(color) })
                     .padding(3.dp)
-                    .background(color, RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(color)
+                    .selectable(selected = color == selected, enabled = enabled, role = Role.RadioButton, onClick = { onSelect(color) })
                     .border(
                         2.dp,
                         if (color ==

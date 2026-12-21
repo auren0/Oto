@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import com.metrolist.shared.generated.resources.Res
@@ -39,17 +40,15 @@ fun ErrorBox(error: String) {
 
         SelectionContainer(
             Modifier
-                .background(
-                    MaterialTheme.colorScheme.surfaceContainer,
-                    MaterialTheme.shapes.extraSmall,
-                ).padding(MdSpacing.sm)
-                .horizontalScroll(rememberScrollState())
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
                 .clickable(
                     onClick = {
                         cm.setPrimaryClip(ClipData.newPlainText("text", error))
                         Toast.makeText(context, copiedText, Toast.LENGTH_SHORT).show()
                     },
-                ),
+                ).padding(MdSpacing.sm)
+                .horizontalScroll(rememberScrollState()),
         ) {
             Text(
                 text = error,
