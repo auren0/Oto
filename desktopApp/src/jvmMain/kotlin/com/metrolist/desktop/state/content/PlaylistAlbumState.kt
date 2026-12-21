@@ -38,7 +38,7 @@ import com.metrolist.shared.model.preservePlaylistOccurrenceMappings
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.playlist.addSongToStoredPlaylist
-import com.metrolist.shared.playlist.deleteStoredPlaylist
+import com.metrolist.shared.playlist.deleteStoredPlaylistAndCover
 import com.metrolist.shared.playlist.moveSongInLocalPlaylist
 import com.metrolist.shared.playlist.removeSongsFromStoredPlaylist
 import com.metrolist.shared.playlist.removeStoredPlaylistCover
@@ -563,7 +563,7 @@ object PlaylistAlbumState {
         AppState.scope.launch {
             val result =
                 withContext(Dispatchers.IO) {
-                    deleteStoredPlaylist(database, GlobalYouTubeRepository.instance, id)
+                    deleteStoredPlaylistAndCover(database, GlobalYouTubeRepository.instance, id)
                 }
             if (result.isSuccess) {
                 if (selectedPlaylistId == id) {

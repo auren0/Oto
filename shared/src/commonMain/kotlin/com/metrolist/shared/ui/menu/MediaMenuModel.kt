@@ -46,6 +46,8 @@ import com.metrolist.shared.generated.resources.pin_to_speed_dial
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.play_next
 import com.metrolist.shared.generated.resources.play_oldest_first
+import com.metrolist.shared.generated.resources.playlist_menu_change_cover
+import com.metrolist.shared.generated.resources.playlist_menu_remove_cover
 import com.metrolist.shared.generated.resources.remove
 import com.metrolist.shared.generated.resources.remove_all_downloads
 import com.metrolist.shared.generated.resources.remove_download
@@ -572,9 +574,14 @@ fun playlistMediaMenuModel(
     onExport: (() -> Unit)? = null,
     onSelect: (() -> Unit)? = null,
     onRename: (() -> Unit)? = null,
+    /** Choosing and removing the own picture of a local playlist; each runs its own flow and closes the menu itself. */
+    onChangeCover: (() -> Unit)? = null,
+    onRemoveCover: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
 ): MediaMenuModel {
+    val changeCoverLabel = stringResource(Res.string.playlist_menu_change_cover)
+    val removeCoverLabel = stringResource(Res.string.playlist_menu_remove_cover)
     val exportPlaylistLabel = stringResource(Res.string.export_playlist)
     val syncPlaylistAction = rememberPlaylistSyncAction(playlist, onDismiss)
     val selectSongsLabel = stringResource(Res.string.select_songs)
@@ -626,6 +633,8 @@ fun playlistMediaMenuModel(
                             renameDesc,
                         )
                     },
+                    onChangeCover?.let { action(MetrolistIcons.Outlined.Image, changeCoverLabel, {}, it) },
+                    onRemoveCover?.let { action(MetrolistIcons.Outlined.Delete, removeCoverLabel, {}, it) },
                     onDelete?.takeIf { onFavorite == null || playlist.isLocal || playlist.isEditable }?.let {
                         action(
                             MetrolistIcons.Outlined.Delete,

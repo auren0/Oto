@@ -53,7 +53,7 @@ import com.metrolist.shared.model.selectionReorderMoves
 import com.metrolist.shared.model.withNavigationThumbnail
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
-import com.metrolist.shared.playlist.deleteStoredPlaylist
+import com.metrolist.shared.playlist.deleteStoredPlaylistAndCover
 import com.metrolist.shared.playlist.removeSongsFromStoredPlaylist
 import com.metrolist.shared.playlist.removeStoredPlaylistCover
 import com.metrolist.shared.playlist.renameStoredPlaylist
@@ -1042,7 +1042,7 @@ class PlaylistViewModel(
             if (id == null) {
                 return@launchMutation Result.failure(IllegalStateException(getString(Res.string.playlist_unavailable)))
             }
-            val result = deleteStoredPlaylist(database, repositoryProvider(), id)
+            val result = deleteStoredPlaylistAndCover(database, repositoryProvider(), id)
             result.onSuccess {
                 _playlistInfo.value = null
                 _songs.value = emptyList()

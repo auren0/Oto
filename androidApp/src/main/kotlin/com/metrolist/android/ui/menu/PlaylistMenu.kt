@@ -52,6 +52,7 @@ fun PlaylistMenu(
             null
         }
     val pin = rememberSpeedDialToggle(playlist)
+    val cover = rememberLocalPlaylistCoverActions(playlist, onDismiss)
     val model =
         playlistMediaMenuModel(
             playlist = playlist,
@@ -73,6 +74,8 @@ fun PlaylistMenu(
             hideFromLibraryLabel = hideFromLibraryLabel,
             onExport = onExport,
             onRename = onRename,
+            onChangeCover = cover.change,
+            onRemoveCover = cover.remove,
             additionalActions = listOfNotNull(stopDownload) + additionalActions,
             onDelete = onDelete,
         )

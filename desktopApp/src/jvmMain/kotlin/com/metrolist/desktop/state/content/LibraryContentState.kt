@@ -13,7 +13,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.playlist.createStoredLocalPlaylist
-import com.metrolist.shared.playlist.deleteStoredPlaylist
+import com.metrolist.shared.playlist.deleteStoredPlaylistAndCover
 import com.metrolist.shared.playlist.renameStoredPlaylist
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.viewmodels.LibraryViewModel
@@ -152,7 +152,7 @@ object LibraryContentState {
     ) = AppState.scope.launch {
         val result =
             withContext(Dispatchers.IO) {
-                deleteStoredPlaylist(database, GlobalYouTubeRepository.instance, playlist.id)
+                deleteStoredPlaylistAndCover(database, GlobalYouTubeRepository.instance, playlist.id)
             }
         if (result.isSuccess) {
             libraryViewModel.onPlaylistDeleted(playlist.id)

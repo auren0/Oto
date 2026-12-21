@@ -67,4 +67,6 @@
     <string name="connections_disconnect">Отключить (демо)</string>
     <string name="connections_connect_unavailable">Демо: подключение пока недоступно</string>
     <string name="connections_disconnect_unavailable">Демо: отключение пока недоступно</string>
+    <string name="playlist_menu_change_cover">Изменить обложку</string>
+    <string name="playlist_menu_remove_cover">Убрать свою обложку</string>
 </resources>

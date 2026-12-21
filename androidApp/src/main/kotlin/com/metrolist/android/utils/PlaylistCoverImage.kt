@@ -18,9 +18,13 @@ internal const val MAX_PLAYLIST_COVER_BYTES = 16 * 1024 * 1024
 private const val MAX_PLAYLIST_COVER_PIXELS = 16_777_216L
 private const val PLAYLIST_COVER_SIZE = 1024
 
-internal fun readPlaylistCover(input: InputStream): ByteArray {
+/** Reads an image as a JPEG of at most 1024 px; with [square] it is first cropped to the centered square. */
+internal fun readPlaylistCover(
+    input: InputStream,
+    square: Boolean = false,
+): ByteArray {
     val bytes = requireNotNull(input.readBoundedBytes(MAX_PLAYLIST_COVER_BYTES))
-    val bitmap =
+    val decoded =
         if (Build.VERSION.SDK_INT >=
             Build.VERSION_CODES.P
         ) {
@@ -28,11 +32,22 @@ internal fun readPlaylistCover(input: InputStream): ByteArray {
         } else {
             orientLegacyCover(decodeScaledLegacy(bytes), bytes)
         }
+    val bitmap = if (square) centerSquare(decoded) else decoded
     return try {
         ByteArrayOutputStream().use { output ->
             check(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, output))
             output.toByteArray()
         }
+    } finally {
+        bitmap.recycle()
+    }
+}
+
+private fun centerSquare(bitmap: Bitmap): Bitmap {
+    val side = minOf(bitmap.width, bitmap.height)
+    if (bitmap.width == bitmap.height) return bitmap
+    return try {
+        Bitmap.createBitmap(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side)
     } finally {
         bitmap.recycle()
     }
