@@ -163,13 +163,15 @@ fun PlaylistItem.withNavigationThumbnail(thumbnail: String?): PlaylistItem =
 fun PlaylistItem.withLocalArtwork(songs: List<SongItem>): PlaylistItem =
     if (isLocal && customThumbnail.isNullOrBlank()) {
         copy(
+            // Covers the library already read in playlist order win over the songs as sorted on screen.
             artworkThumbnails =
-                songs
-                    .asSequence()
-                    .mapNotNull { it.thumbnail?.takeIf(String::isNotBlank) }
-                    .distinct()
-                    .take(4)
-                    .toList(),
+                artworkThumbnails.ifEmpty {
+                    songs
+                        .asSequence()
+                        .mapNotNull { it.thumbnail?.takeIf(String::isNotBlank) }
+                        .take(1)
+                        .toList()
+                },
         )
     } else {
         this

@@ -39,6 +39,8 @@ import com.metrolist.desktop.state.auth.AuthState
 import com.metrolist.desktop.state.content.LibraryContentState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.screens.PlaylistNameDialog
+import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.firstTrackCovers
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.could_not_add_to_playlist
 import com.metrolist.shared.generated.resources.create_playlist_dialog_title
@@ -64,13 +66,14 @@ import com.metrolist.shared.ui.components.PlaylistChoice
 import com.metrolist.shared.ui.components.PlaylistChooserContent
 import com.metrolist.shared.ui.components.PlaylistDuplicatePrompt
 import com.metrolist.shared.ui.components.PopupVisibility
-import com.metrolist.shared.ui.components.libraryArtwork
+import com.metrolist.shared.ui.components.localPlaylistArtwork
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.MdSpacing
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 @Composable
 fun AddToPlaylistDialog() {
@@ -83,6 +86,11 @@ fun AddToPlaylistDialog() {
             PlayerState.userPlaylists.filterNot { HiddenLibraryItem.from(it).key in hiddenKeys }
         }
     val songCounts = remember(playlists) { playlists.associate { it.id to it.exactSongCount } }
+    val database = koinInject<MusicDatabase>()
+    var firstCovers by remember(playlists) { mutableStateOf(emptyMap<String, String>()) }
+    LaunchedEffect(database, playlists) {
+        firstCovers = database.firstTrackCovers(playlists.filter { it.isLocal && it.customThumbnail.isNullOrBlank() }.map { it.id })
+    }
     val sort = Settings.shared.playlistPickerSort
     val direction = Settings.shared.playlistPickerSortDirection
     val librarySorting = Settings.shared.librarySorting(LibraryFilterType.PLAYLISTS)
@@ -189,7 +197,14 @@ fun AddToPlaylistDialog() {
                         PlaylistChoice(
                             id = playlist.id,
                             title = playlist.title,
-                            artwork = libraryArtwork(playlist.id, playlist.thumbnail, playlist.customThumbnail),
+                            artwork =
+                                localPlaylistArtwork(
+                                    playlist.id,
+                                    playlist.isLocal,
+                                    playlist.thumbnail,
+                                    playlist.customThumbnail,
+                                    firstCovers[playlist.id],
+                                ),
                             songCount = songCounts[playlist.id],
                             author = playlist.author,
                         )

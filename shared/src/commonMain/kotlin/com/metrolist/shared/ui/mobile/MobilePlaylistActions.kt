@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.firstTrackCovers
 import com.metrolist.shared.db.preserveKnownPlaylistEditability
 import com.metrolist.shared.db.readOnlyPlaylistDetails
 import com.metrolist.shared.db.selectablePlaylistDetails
@@ -80,6 +81,13 @@ internal fun MobilePlaylistActions(
     var playtimes by remember(editablePlaylists) { mutableStateOf(emptyMap<String, Long?>()) }
     LaunchedEffect(database, editablePlaylists) {
         playtimes = database.dao().playlistLibraryStats(editablePlaylists.map { it.id }).associate { it.playlistId to it.playtime }
+    }
+    var firstCovers by remember(editablePlaylists) { mutableStateOf(emptyMap<String, String>()) }
+    LaunchedEffect(database, editablePlaylists) {
+        firstCovers =
+            database.firstTrackCovers(
+                editablePlaylists.filter { it.playlist.customThumbnailUrl.isNullOrBlank() }.map { it.id },
+            )
     }
     var membership by remember(songIds, editablePlaylists) { mutableStateOf(emptySet<String>()) }
     LaunchedEffect(database, songIds, editablePlaylists) {
@@ -162,6 +170,7 @@ internal fun MobilePlaylistActions(
                 modifier = Modifier.fillMaxHeight(),
                 readOnlyPlaylists = readOnlyPlaylists,
                 removableIds = workflow.removableIds,
+                firstCovers = firstCovers,
             )
         }
     }
