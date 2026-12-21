@@ -506,6 +506,7 @@ fun PlaylistContextMenu(
     onPlaybackAction: () -> Unit = {},
 ) {
     val playlist = localizedBuiltinPlaylist(playlist)
+    val cover = rememberLocalPlaylistCoverActions(playlist, onDismiss)
     var showExportDialog by remember(playlist.id) { mutableStateOf(false) }
     val removal = remember(playlist.id) { DownloadRemovalState() }
     val isDownloadedCollection = playlist.id == "auto:downloaded"
@@ -624,6 +625,8 @@ fun PlaylistContextMenu(
             onExport = { showExportDialog = true },
             onSelect = onSelect,
             onRename = onRename,
+            onChangeCover = cover.change,
+            onRemoveCover = cover.remove,
             onDelete = onDelete,
             additionalActions = additionalActions,
         )

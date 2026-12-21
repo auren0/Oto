@@ -6155,4 +6155,8 @@
     <string name="connections_connect_unavailable">Demo: connecting is not available yet</string>
     <!-- Translators: Message shown when pressing Disconnect. -->
     <string name="connections_disconnect_unavailable">Demo: disconnecting is not available yet</string>
+    <!-- Translators: Playlist menu item that opens the image picker to set the playlist's own cover. -->
+    <string name="playlist_menu_change_cover">Change cover</string>
+    <!-- Translators: Playlist menu item that removes the playlist's own cover so it shows its first track again. -->
+    <string name="playlist_menu_remove_cover">Remove custom cover</string>
 </resources>
