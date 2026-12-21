@@ -25,6 +25,7 @@ import org.objectweb.asm.Opcodes
 import org.w3c.dom.Element
 import org.w3c.dom.Node
 import java.util.Locale
+import java.util.Properties
 import java.util.zip.ZipFile
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.transform.TransformerFactory
@@ -275,7 +276,7 @@ android {
         applicationId = "io.github.auren0.oto"
         minSdk = 24
         targetSdk = 37
-        versionCode = 157
+        versionCode = 158
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -284,6 +285,16 @@ android {
         buildConfigField("Long", "DISCORD_APP_ID", "0L")
         buildConfigField("Boolean", "UPDATER_ENABLED", "true")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
+    }
+
+    // One APK per ABI; the native libraries are the bulk of the size. The universal APK stays out of the release set.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+            isUniversalApk = false
+        }
     }
 
     // Distribution channels: every build type combines with one store flavor, so the foss APK keeps
@@ -300,10 +311,20 @@ android {
         }
     }
 
-    val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
-    val storePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
-    val keyAliasName = System.getenv("KEY_ALIAS") ?: ""
-    val keyPasswordVal = System.getenv("KEY_PASSWORD") ?: ""
+    // Local signing: keystore.properties in the project root (ignored by git) wins over the CI environment variables.
+    val keystoreFile = rootProject.file("keystore.properties")
+    val keystoreProperties = Properties()
+    if (keystoreFile.isFile) keystoreFile.inputStream().use(keystoreProperties::load)
+
+    fun signingValue(
+        property: String,
+        environment: String,
+    ): String = keystoreProperties.getProperty(property) ?: System.getenv(environment) ?: ""
+
+    val keystorePath = signingValue("storeFile", "KEYSTORE_PATH")
+    val storePassword = signingValue("storePassword", "KEYSTORE_PASSWORD")
+    val keyAliasName = signingValue("keyAlias", "KEY_ALIAS")
+    val keyPasswordVal = signingValue("keyPassword", "KEY_PASSWORD")
 
     val hasReleaseSigning =
         keystorePath.isNotBlank() &&

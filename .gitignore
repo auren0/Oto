@@ -95,3 +95,8 @@ HANDOFF.md
 .opencode
 .mcp.json
 /*.flatpak
+
+# Release signing and local release output
+/keystore.properties
+*.jks
+/release-artifacts/

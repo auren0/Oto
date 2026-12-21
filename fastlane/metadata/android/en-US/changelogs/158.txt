@@ -1,0 +1,4 @@
+- First Oto release, a fork of Metrolist
+- Reset recommendations and a volume limiter
+- New look with animations and Fluent icons
+- Reworked library, playlist covers and your own photo for a local playlist

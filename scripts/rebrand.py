@@ -8,9 +8,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "Oto"
 APP_ID = "io.github.auren0.oto"
-# The GitHub repository and the desktop data folders keep the names they had before the app became Oto. Renaming the
-# folders would hide existing databases, settings and downloads; the repository is renamed on GitHub, not here.
-REPO = "auren0/Symphon"
+# The desktop data folders keep the names they had before the app became Oto. Renaming the folders would hide existing
+# databases, settings and downloads.
+REPO = "auren0/Oto"
 DATA_DIR = "symphon"
 DATA_DIR_TITLE = "Symphon"
 PREVIOUS_NAME = "Symphon"
