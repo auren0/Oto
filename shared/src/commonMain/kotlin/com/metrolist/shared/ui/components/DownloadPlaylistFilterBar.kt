@@ -38,6 +38,8 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
+import com.metrolist.shared.ui.motion.MotionVisibility
+import com.metrolist.shared.ui.motion.MotionVisibilityInRow
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.viewmodels.DownloadPlaylistFilter
 import com.metrolist.shared.viewmodels.supportsDownloadPlaylistFilter
@@ -103,7 +105,7 @@ fun DownloadPlaylistFilterBar(
                     optionLabel = { it?.name ?: stringResource(Res.string.all) },
                 )
             }
-            if (state.playlist != null) {
+            MotionVisibilityInRow(visible = state.playlist != null) {
                 ExpressiveFilterChip(
                     selected = state.songIds != null && !state.exclude,
                     onClick = { filter.setExcluded(false) },
@@ -119,7 +121,9 @@ fun DownloadPlaylistFilterBar(
                 }
             }
         }
-        if (state.loading) ContainedLoadingIndicator()
-        if (state.failed) Text(stringResource(Res.string.download_filter_unavailable), color = MaterialTheme.colorScheme.error)
+        MotionVisibility(visible = state.loading) { ContainedLoadingIndicator() }
+        MotionVisibility(visible = state.failed) {
+            Text(stringResource(Res.string.download_filter_unavailable), color = MaterialTheme.colorScheme.error)
+        }
     }
 }

@@ -172,6 +172,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
+import com.metrolist.shared.ui.motion.MotionVisibility
 import com.metrolist.shared.ui.motion.contentSwitch
 import com.metrolist.shared.ui.motion.rememberContentSwitch
 import com.metrolist.shared.ui.motion.rememberUiMotion
@@ -1187,7 +1188,7 @@ private fun LibraryContentTypeChips(
             selectionRequired = true,
             contentPadding = PaddingValues(horizontal = 2.dp),
         )
-        if (selectedFilter == LibraryFilter.ALBUMS) {
+        MotionVisibility(visible = selectedFilter == LibraryFilter.ALBUMS) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AlbumFilter.entries.forEach { filter ->
                     ExpressiveFilterChip(
