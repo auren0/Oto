@@ -176,7 +176,7 @@ import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.components.TopPlaylistOrderControls
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLikedAsState
-import com.metrolist.shared.ui.components.libraryCover
+import com.metrolist.shared.ui.components.libraryCoverId
 import com.metrolist.shared.ui.components.rememberDownloadPlaylistFilter
 import com.metrolist.shared.ui.components.topPlaylistOrderControlsText
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -1046,7 +1046,7 @@ fun AutoPlaylistScreen(
                             content = content,
                         )
                     },
-                    cover = libraryCover(currentType).takeIf { collectionCovers[currentType] == null },
+                    cover = libraryCoverId(currentType).takeIf { collectionCovers[currentType] == null },
                     aboveOrderControls =
                         if (currentType == "downloaded") {
                             {

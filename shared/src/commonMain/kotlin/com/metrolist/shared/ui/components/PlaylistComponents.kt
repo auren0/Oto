@@ -9,7 +9,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -52,15 +51,13 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.utils.highResolutionArtworkUrl
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PlaylistHeader(
     playlist: PlaylistItem?,
     onEdit: (() -> Unit)? = null,
-    cover: DrawableResource? = null,
+    cover: String? = null,
     previewThumbnail: String? = null,
     isWide: Boolean,
     modifier: Modifier = Modifier,
@@ -80,7 +77,7 @@ fun PlaylistHeader(
         artwork = { artworkModifier, cornerRadius ->
             PlaylistHeaderArtwork(
                 playlist = playlist,
-                cover = cover ?: playlist?.let(::libraryCover),
+                cover = cover ?: playlist?.let(::libraryCoverId),
                 previewThumbnail = previewThumbnail,
                 fallbackIcon = fallbackIcon,
                 modifier = artworkModifier.clip(RoundedCornerShape(cornerRadius)),
@@ -102,22 +99,22 @@ fun PlaylistHeader(
 @Composable
 private fun PlaylistHeaderArtwork(
     playlist: PlaylistItem?,
-    cover: DrawableResource?,
+    cover: String?,
     previewThumbnail: String?,
     fallbackIcon: ImageVector?,
     modifier: Modifier,
 ) {
     when {
         cover != null -> {
-            Image(painterResource(cover), null, modifier)
+            CollectionCoverArt(cover, modifier)
         }
 
-        !playlist?.customThumbnail.isNullOrBlank() -> {
-            PlaylistCoverImage(url = playlist.customThumbnail, modifier = modifier)
-        }
-
-        playlist?.isLocal == true -> {
-            LocalPlaylistArtwork(playlist.artworkThumbnails, modifier, fallbackUrl = playlist.thumbnail)
+        // One image for the own cover and the first track alike, so replacing or removing the own cover cross-fades.
+        playlist != null && (playlist.isLocal || !playlist.customThumbnail.isNullOrBlank()) -> {
+            PlaylistCoverImage(
+                url = playlist.customThumbnail?.takeIf { it.isNotBlank() } ?: playlist.artworkThumbnails.firstOrNull(),
+                modifier = modifier,
+            )
         }
 
         playlist?.thumbnail.isNullOrBlank() && fallbackIcon != null -> {

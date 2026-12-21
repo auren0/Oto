@@ -6,7 +6,6 @@
 
 package com.metrolist.android.ui.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -103,13 +102,14 @@ import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.matchesNormalizedSongQuery
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
+import com.metrolist.shared.ui.components.CollectionCoverArt
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.EpisodePlayedIndicator
 import com.metrolist.shared.ui.components.ExpandableSearchBar
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.ListItemHorizontalPadding
 import com.metrolist.shared.ui.components.SongThumbnailPlayingIndicator
-import com.metrolist.shared.ui.components.libraryCover
+import com.metrolist.shared.ui.components.libraryCoverId
 import com.metrolist.shared.ui.components.menuAnchorSemantics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.BuiltinPlaylistMenuButton
@@ -120,7 +120,6 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -436,14 +435,9 @@ private fun AutoPlaylistCard(
                         .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                val cover = libraryCover(type)
+                val cover = libraryCoverId(type)
                 if (cover != null) {
-                    Image(
-                        painterResource(cover),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    CollectionCoverArt(cover, Modifier.fillMaxSize())
                 } else {
                     Icon(
                         icon,

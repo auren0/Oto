@@ -97,7 +97,6 @@ import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.isDesktop
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
@@ -146,7 +145,7 @@ fun PlaylistContent(
     onTrackLongClick: ((SongItem) -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
     fallbackIcon: ImageVector? = null,
-    cover: DrawableResource? = null,
+    cover: String? = null,
     isFavorite: Boolean = false,
     onFavorite: (() -> Unit)? = null,
     modifier: Modifier = Modifier,

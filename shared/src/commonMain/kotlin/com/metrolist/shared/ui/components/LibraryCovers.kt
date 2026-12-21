@@ -32,6 +32,36 @@ fun libraryCover(playlist: PlaylistItem): DrawableResource? {
     return libraryCover(builtin.icon)
 }
 
+/** Identifier of the cover [CollectionCoverArt] draws for a built-in collection, or null when [identifier] is not one. */
+fun libraryCoverId(identifier: String?): String? =
+    (identifier?.let { BuiltinPlaylist.fromId(it.removePrefix("local:"))?.icon } ?: identifier)
+        ?.takeIf { it.isAutoPlaylistIcon() && hasCollectionCoverArt(it) }
+
+/** Like [libraryCover] for a playlist: null when the playlist or its collection has a cover the user chose. */
+fun libraryCoverId(playlist: PlaylistItem): String? {
+    if (!playlist.customThumbnail.isNullOrBlank()) return null
+    val builtin = BuiltinPlaylist.fromId(playlist.id.removePrefix("local:")) ?: return null
+    if (builtin.collectionType?.let { Settings.shared.collectionCovers[it] } != null) return null
+    return libraryCoverId(builtin.icon)
+}
+
+/**
+ * The image shown for a playlist in a list or dialog. A local playlist shows its own cover, then the artwork of its
+ * first track ([firstCover]), and nothing while it has neither, which draws the placeholder cover.
+ */
+fun localPlaylistArtwork(
+    id: String,
+    isLocal: Boolean,
+    thumbnail: String?,
+    customThumbnail: String?,
+    firstCover: String?,
+): String? =
+    if (isLocal && BuiltinPlaylist.fromId(id.removePrefix("local:")) == null) {
+        customThumbnail?.takeIf { it.isNotBlank() } ?: firstCover
+    } else {
+        libraryArtwork(id, thumbnail, customThumbnail)
+    }
+
 fun libraryArtwork(
     id: String,
     thumbnail: String? = null,
