@@ -228,12 +228,15 @@ fun PlayerConnectedButtonGroup(
                         val isChecked = action.checked == true
                         val activeColor = MaterialTheme.colorScheme.primary
                         val defaultColor = MaterialTheme.colorScheme.onSurface
+                        val itemShape = RoundedCornerShape(8.dp)
                         DropdownMenuItem(
+                            // The item draws its own highlight with this shape, so the clip must not differ from it.
+                            shape = itemShape,
                             modifier =
                                 Modifier
                                     .widthIn(min = 180.dp)
                                     .padding(horizontal = 4.dp, vertical = 2.dp)
-                                    .clip(RoundedCornerShape(8.dp)),
+                                    .clip(itemShape),
                             leadingIcon = {
                                 Icon(
                                     action.icon,
@@ -258,7 +261,7 @@ fun PlayerConnectedButtonGroup(
                                         },
                                 )
                             },
-                            trailingIcon =
+                            trailingContent =
                                 if (isChecked || action.trailingText != null) {
                                     @Composable {
                                         Row(

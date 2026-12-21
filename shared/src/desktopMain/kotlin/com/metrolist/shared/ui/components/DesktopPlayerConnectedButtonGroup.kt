@@ -462,29 +462,33 @@ fun DesktopPlayerConnectedButtonGroup(
                             val overflowIndex = (index - lastVisibleIndex - 1).coerceAtLeast(0)
                             val overflowCount = (actions.size - lastVisibleIndex - 1).coerceAtLeast(1)
                             val shape = MenuDefaults.itemShape(overflowIndex, overflowCount).shape
-                            DropdownMenuItem(
-                                shape = shape,
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 8.dp, vertical = 2.dp)
-                                        // The same shape clips the background and the hover and press highlight of the item.
-                                        .clip(shape)
-                                        .background(MenuDefaults.groupStandardContainerColor),
-                                text = { Text(action.contentDescription) },
-                                leadingIcon = { Icon(action.icon, null) },
-                                trailingContent = {
-                                    when {
-                                        action.trailingText != null -> Text(action.trailingText)
-                                        action.checked == true -> Icon(MetrolistIcons.Default.Check, null)
-                                    }
-                                },
-                                onClick = {
-                                    action.onClick()
-                                    menu.dismiss()
-                                },
-                                enabled = action.enabled,
-                            )
+                            // The wrapper owns the padding, the background and the clip, and the item fills it with the same
+                            // shape, so the background, the hover highlight and the press ripple share one set of bounds.
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                                    .clip(shape)
+                                    .background(MenuDefaults.groupStandardContainerColor),
+                            ) {
+                                DropdownMenuItem(
+                                    shape = shape,
+                                    modifier = Modifier.fillMaxWidth().clip(shape),
+                                    text = { Text(action.contentDescription) },
+                                    leadingIcon = { Icon(action.icon, null) },
+                                    trailingContent = {
+                                        when {
+                                            action.trailingText != null -> Text(action.trailingText)
+                                            action.checked == true -> Icon(MetrolistIcons.Default.Check, null)
+                                        }
+                                    },
+                                    onClick = {
+                                        action.onClick()
+                                        menu.dismiss()
+                                    },
+                                    enabled = action.enabled,
+                                )
+                            }
                         },
                     )
                 }
