@@ -598,7 +598,7 @@ fun AlbumContent(
                                         Text(
                                             text = text.otherVersions,
                                             style = MaterialTheme.typography.titleLargeEmphasized,
-                                            modifier = Modifier.padding(16.dp),
+                                            modifier = Modifier.padding(horizontal = CollectionHeaderHorizontalPadding, vertical = 16.dp),
                                         )
                                     }
                                 }
@@ -610,7 +610,7 @@ fun AlbumContent(
                                         LazyRow(
                                             state = otherRowState,
                                             flingBehavior = otherRowFling.forLazyRow(),
-                                            contentPadding = PaddingValues(horizontal = 16.dp),
+                                            contentPadding = PaddingValues(horizontal = CollectionHeaderHorizontalPadding),
                                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                                             modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState, otherRowFling),
                                         ) {

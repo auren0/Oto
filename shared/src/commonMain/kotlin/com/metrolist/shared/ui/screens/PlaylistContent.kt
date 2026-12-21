@@ -78,6 +78,7 @@ import com.metrolist.shared.ui.components.ScrollingAddButton
 import com.metrolist.shared.ui.components.SongListItem
 import com.metrolist.shared.ui.components.mediumCollectionArtworkSize
 import com.metrolist.shared.ui.components.rememberItemPlayback
+import com.metrolist.shared.ui.components.rememberScreenContentPadding
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.components.totalDurationText
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -756,7 +757,7 @@ fun PlaylistContent(
                                         Text(
                                             text = text.suggestions,
                                             style = MaterialTheme.typography.titleLargeEmphasized,
-                                            modifier = Modifier.padding(16.dp),
+                                            modifier = Modifier.padding(horizontal = CollectionHeaderHorizontalPadding, vertical = 16.dp),
                                         )
                                     }
                                 }
@@ -815,7 +816,7 @@ fun PlaylistContent(
                     Modifier
                         .align(Alignment.BottomEnd)
                         .padding(
-                            end = contentPadding.calculateEndPadding(layoutDirection) + 16.dp,
+                            end = contentPadding.calculateEndPadding(layoutDirection) + rememberScreenContentPadding(),
                             bottom =
                                 contentPadding.calculateBottomPadding() + 16.dp,
                         ),

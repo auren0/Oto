@@ -22,16 +22,16 @@ val ScreenContentPaddingWide = 24.dp
 fun screenContentPadding(isWide: Boolean): Dp = if (isWide) ScreenContentPaddingWide else ScreenContentPadding
 
 /**
- * Widens a row past the 16dp side padding of its list, so the row's own padding does not add up with it.
- * The content ends up 20dp from the list edge and the highlight 4dp from it.
+ * Widens a row past the [sidePadding] of its list, so the row's own padding does not add up with it.
+ * The content ends up [sidePadding] from the list edge and the highlight 4dp from it.
  */
-fun Modifier.listRowBleed(): Modifier =
+fun Modifier.listRowBleed(sidePadding: Dp = 16.dp): Modifier =
     layout { measurable, constraints ->
         if (!constraints.hasBoundedWidth) {
             val placeable = measurable.measure(constraints)
             return@layout layout(placeable.width, placeable.height) { placeable.place(0, 0) }
         }
-        val bleed = 12.dp.roundToPx()
+        val bleed = (sidePadding - 4.dp).roundToPx()
         val width = constraints.maxWidth + bleed * 2
         val placeable = measurable.measure(Constraints(width, width, constraints.minHeight, constraints.maxHeight))
         layout(constraints.maxWidth, placeable.height) { placeable.place(-bleed, 0) }

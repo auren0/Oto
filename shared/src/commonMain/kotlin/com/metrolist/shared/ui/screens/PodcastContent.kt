@@ -118,6 +118,7 @@ import com.metrolist.shared.ui.components.SongThumbnailPlayingIndicator
 import com.metrolist.shared.ui.components.episodeProgressFraction
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.loadingShimmer
+import com.metrolist.shared.ui.components.rememberScreenContentPadding
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.contextMenuAnchor
@@ -273,9 +274,9 @@ fun PodcastContent(
                     modifier = Modifier.fillMaxSize().desktopArrowScroll(listState).then(contentFocus),
                     contentPadding =
                         PaddingValues(
-                            start = 16.dp,
+                            start = rememberScreenContentPadding(),
                             top = scaffoldPadding.calculateTopPadding() + contentPadding.calculateTopPadding() + 8.dp,
-                            end = 16.dp,
+                            end = rememberScreenContentPadding(),
                             bottom = scaffoldPadding.calculateBottomPadding() + contentPadding.calculateBottomPadding() + 16.dp,
                         ),
                     verticalArrangement = Arrangement.spacedBy(2.dp),

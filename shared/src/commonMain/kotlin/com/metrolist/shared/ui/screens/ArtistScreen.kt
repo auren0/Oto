@@ -165,6 +165,8 @@ import com.metrolist.shared.ui.components.ItemStatusBadges
 import com.metrolist.shared.ui.components.ListItemPadding
 import com.metrolist.shared.ui.components.ListItemTitle
 import com.metrolist.shared.ui.components.RefreshIndicator
+import com.metrolist.shared.ui.components.ScreenContentPadding
+import com.metrolist.shared.ui.components.ScreenContentPaddingWide
 import com.metrolist.shared.ui.components.SectionTitle
 import com.metrolist.shared.ui.components.SubscribeConfetti
 import com.metrolist.shared.ui.components.VideoShelf
@@ -177,6 +179,7 @@ import com.metrolist.shared.ui.components.currentSongSemantics
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.components.rememberCurrentSongArtworkRotation
+import com.metrolist.shared.ui.components.screenContentPadding
 import com.metrolist.shared.ui.components.squareArtworkSlot
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.artworkMenuActions
@@ -761,7 +764,7 @@ private fun ArtistLoadingSections(
     isMedium: Boolean,
 ) {
     val isSpacious = isWide || isMedium
-    val horizontalPadding = if (isWide) 24.dp else 16.dp
+    val horizontalPadding = screenContentPadding(isWide)
     val imageSize = if (isSpacious) 180.dp else 135.dp
     Box(Modifier.fillMaxWidth().clearAndSetSemantics {}, contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().loadingShimmer()) {
@@ -894,7 +897,7 @@ private fun LazyListScope.renderArtistSections(
                             }
                         SectionTitle(
                             title = sectionTitle,
-                            modifier = Modifier.padding(horizontal = if (isWide) 24.dp else 16.dp),
+                            modifier = Modifier.padding(horizontal = screenContentPadding(isWide)),
                             seeAllLabel = stringResource(Res.string.see_all),
                             showSeeAllLabel = false,
                             onClick =
@@ -1554,7 +1557,7 @@ private fun ArtistSectionContent(
     isMedium: Boolean,
 ) {
     val isSpacious = isWide || isMedium
-    val horizontalPadding = if (isWide) 24.dp else 16.dp
+    val horizontalPadding = screenContentPadding(isWide)
     val showReleaseType =
         remember(items) {
             items
@@ -2286,9 +2289,9 @@ private fun ArtistSongListItem(
 
 private fun artistCardModifier(isWide: Boolean): Modifier =
     if (isWide) {
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+        Modifier.fillMaxWidth().padding(horizontal = ScreenContentPaddingWide)
     } else {
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+        Modifier.fillMaxWidth().padding(horizontal = ScreenContentPadding)
     }
 
 @Composable
@@ -2310,7 +2313,7 @@ private fun ArtistAboutCard(
         Column(modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(top = 15.dp)) {
             SectionTitle(
                 title = stringResource(Res.string.artist_about_title),
-                modifier = Modifier.padding(horizontal = if (isWide) 24.dp else 16.dp),
+                modifier = Modifier.padding(horizontal = screenContentPadding(isWide)),
                 isWide = isWide,
             )
             Spacer(Modifier.height(10.dp))

@@ -83,6 +83,7 @@ import com.metrolist.shared.ui.components.YTListItem
 import com.metrolist.shared.ui.components.images.ImageLoadingPlaceholder
 import com.metrolist.shared.ui.components.listRowBleed
 import com.metrolist.shared.ui.components.rememberItemPlayback
+import com.metrolist.shared.ui.components.rememberScreenContentPadding
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
@@ -203,9 +204,9 @@ fun BrowseContent(
                     modifier = Modifier.fillMaxSize().semantics { contentDescription = loadingLabel }.then(contentFocus),
                     contentPadding =
                         PaddingValues(
-                            start = padding.calculateLeftPadding(layoutDirection) + 16.dp,
+                            start = padding.calculateLeftPadding(layoutDirection) + rememberScreenContentPadding(),
                             top = padding.calculateTopPadding(),
-                            end = padding.calculateRightPadding(layoutDirection) + 16.dp,
+                            end = padding.calculateRightPadding(layoutDirection) + rememberScreenContentPadding(),
                             bottom = padding.calculateBottomPadding(),
                         ),
                     horizontalArrangement = Arrangement.spacedBy(GridTileSpacing),
@@ -281,14 +282,18 @@ fun BrowseContent(
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .padding(horizontal = if (categoriesOnly) 16.dp else 0.dp)
+                                .padding(horizontal = if (categoriesOnly) rememberScreenContentPadding() else 0.dp)
                                 .desktopArrowScroll(gridState)
                                 .then(contentFocus),
                         contentPadding =
                             PaddingValues(
-                                start = padding.calculateLeftPadding(layoutDirection) + if (categoriesOnly) 0.dp else 16.dp,
+                                start =
+                                    padding.calculateLeftPadding(layoutDirection) +
+                                        if (categoriesOnly) 0.dp else rememberScreenContentPadding(),
                                 top = padding.calculateTopPadding(),
-                                end = padding.calculateRightPadding(layoutDirection) + if (categoriesOnly) 0.dp else 16.dp,
+                                end =
+                                    padding.calculateRightPadding(layoutDirection) +
+                                        if (categoriesOnly) 0.dp else rememberScreenContentPadding(),
                                 bottom = padding.calculateBottomPadding(),
                             ),
                         horizontalArrangement = Arrangement.spacedBy(GridTileSpacing),
@@ -390,7 +395,7 @@ fun BrowseContent(
                                                 enabled = enabled,
                                                 clickableMetadata = !sectionPage,
                                                 modifier =
-                                                    Modifier.listRowBleed().then(
+                                                    Modifier.listRowBleed(rememberScreenContentPadding()).then(
                                                         if (sectionPage) Modifier.tvFocusHighlight() else Modifier,
                                                     ),
                                             )

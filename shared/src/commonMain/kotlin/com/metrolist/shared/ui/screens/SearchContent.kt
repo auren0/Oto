@@ -140,7 +140,7 @@ import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.FittingText
 import com.metrolist.shared.ui.components.ListItemHorizontalPadding
-import com.metrolist.shared.ui.components.ListItemPadding
+import com.metrolist.shared.ui.components.ListItemVerticalPadding
 import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -150,6 +150,8 @@ import com.metrolist.shared.ui.components.YTListItem
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isAiLabeled
+import com.metrolist.shared.ui.components.rememberScreenContentPadding
+import com.metrolist.shared.ui.components.screenMargin
 import com.metrolist.shared.ui.components.squareArtworkSlot
 import com.metrolist.shared.ui.components.visibleRecommendations
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -471,7 +473,7 @@ private fun SearchEmptyState(
                                 onItemLongClick = { recentItemToRemove = it },
                                 menuActionLabel = text.removeRecentSearchItemAction,
                                 isWide = isWide,
-                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                contentPadding = PaddingValues(horizontal = rememberScreenContentPadding()),
                                 modifier = Modifier.focusGroup().focusRestorer(),
                             )
                         } else {
@@ -482,7 +484,7 @@ private fun SearchEmptyState(
                                 flingBehavior = recentSearchFling.forLazyRow(),
                                 modifier = Modifier.focusGroup().focusRestorer().carouselScroll(recentSearchState, recentSearchFling),
                                 horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 12.dp),
-                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                contentPadding = PaddingValues(horizontal = rememberScreenContentPadding()),
                             ) {
                                 items(recentSearchItems.take(10), key = { it.id }) { item ->
                                     RecentSearchItemCard(
@@ -596,7 +598,7 @@ private fun RecentSectionTitle(
     progressLabel: String? = null,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = rememberScreenContentPadding(), end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -624,7 +626,7 @@ private fun RecentSectionTitle(
     if (progressLabel != null) {
         Text(
             text = progressLabel,
-            modifier = Modifier.padding(horizontal = 16.dp).clearAndSetSemantics {},
+            modifier = Modifier.screenMargin().clearAndSetSemantics {},
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -770,7 +772,8 @@ private fun SearchSuggestionsList(
                                 .widthIn(
                                     max = ContentMaxWidth,
                                 ).fillMaxWidth()
-                                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
+                                .screenMargin()
+                                .padding(top = 8.dp, bottom = 10.dp),
                     )
                 }
             }
@@ -801,7 +804,8 @@ private fun SearchSuggestionsList(
                                 .widthIn(
                                     max = ContentMaxWidth,
                                 ).fillMaxWidth()
-                                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 10.dp),
+                                .screenMargin()
+                                .padding(top = 20.dp, bottom = 10.dp),
                     )
                 }
             }
@@ -1510,7 +1514,7 @@ private fun TopResultCard(
                                             CollectionPreviews.record(mainItem)
                                             onItemClick(mainItem)
                                         }.onSecondaryClick { onItemLongClick(mainItem) }
-                                        .padding(ListItemPadding),
+                                        .padding(horizontal = rememberScreenContentPadding(), vertical = ListItemVerticalPadding),
                             ) {
                                 Box(
                                     modifier =
@@ -1706,7 +1710,7 @@ private fun TopResultCard(
                                         Row(
                                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            modifier = Modifier.padding(horizontal = 16.dp),
+                                            modifier = Modifier.screenMargin(),
                                         ) {
                                             Surface(
                                                 onClick = onPlay,
@@ -1779,7 +1783,7 @@ private fun TopResultCard(
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                    modifier = Modifier.screenMargin().padding(vertical = 8.dp),
                                 ) {
                                     Surface(
                                         onClick = onPlay,
@@ -1856,7 +1860,7 @@ private fun TopResultItem(
                 .clip(RoundedCornerShape(12.dp))
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
-                .padding(ListItemPadding),
+                .padding(horizontal = rememberScreenContentPadding(), vertical = ListItemVerticalPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -2011,7 +2015,7 @@ private fun SearchResultGroup(
                 onItemClick = onVideoItemClick,
                 onItemLongClick = onItemLongClick,
                 isWide = isWide,
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = rememberScreenContentPadding()),
                 currentSongId = rememberUpdatedState(currentSongId),
                 isPlaying = rememberUpdatedState(isPlaying),
                 onArtistClick = onArtistClick,
@@ -2109,7 +2113,7 @@ private fun SearchResultsShimmer(sectioned: Boolean) {
                 Spacer(
                     modifier =
                         Modifier
-                            .padding(start = 16.dp, top = 16.dp, bottom = 4.dp)
+                            .padding(start = rememberScreenContentPadding(), top = 16.dp, bottom = 4.dp)
                             .width(if (sectionIndex == 0) 160.dp else 112.dp)
                             .height(30.dp)
                             .clip(ComponentShapes.SmallThumbnailShape)
@@ -2126,7 +2130,7 @@ private fun SearchResultsShimmer(sectioned: Boolean) {
 @Composable
 private fun SearchResultItemPlaceholder() {
     Row(
-        modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().height(56.dp).screenMargin(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -2212,7 +2216,8 @@ private fun SectionHeader(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = rowHeight)
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                .screenMargin()
+                .padding(top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
