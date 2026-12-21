@@ -114,12 +114,18 @@ fun rememberContentSwitch(
     return state
 }
 
-/** Slides and fades a list item with the swap in [switch]. Costs nothing once the swap has finished. */
-fun Modifier.contentSwitch(switch: ContentSwitch): Modifier =
+/**
+ * Slides and fades a list item with the swap in [switch]. Costs nothing once the swap has finished. The item starts at
+ * [minAlpha] of its opacity: content that is already in view and only changes its numbers must not blink out.
+ */
+fun Modifier.contentSwitch(
+    switch: ContentSwitch,
+    minAlpha: Float = 0f,
+): Modifier =
     graphicsLayer {
         val progress = switch.progress
         if (progress < 1f) {
-            alpha = progress
+            alpha = minAlpha + (1f - minAlpha) * progress
             translationX = (1f - progress) * switch.direction * UiMotionDefaults.ContentShift.toPx()
         }
     }

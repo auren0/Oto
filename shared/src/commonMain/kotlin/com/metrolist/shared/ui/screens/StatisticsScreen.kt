@@ -72,6 +72,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -177,6 +178,7 @@ import com.metrolist.shared.ui.statistics.StatisticsPeriodMode
 import com.metrolist.shared.ui.statistics.StatisticsShareDialog
 import com.metrolist.shared.ui.statistics.calendarRange
 import com.metrolist.shared.ui.statistics.canExportStatistics
+import com.metrolist.shared.ui.statistics.rememberShownStatistics
 import com.metrolist.shared.ui.statistics.statisticsAlbumSongs
 import com.metrolist.shared.ui.statistics.statisticsDateRangeLabel
 import com.metrolist.shared.ui.theme.ComponentShapes
@@ -205,6 +207,9 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import kotlin.time.Clock
+
+/** The numbers of a new period start at this opacity, so a period change never blanks the screen. */
+private const val STATISTICS_SWITCH_MIN_ALPHA = 0.7f
 
 enum class StatisticsPeriod {
     WEEK,
@@ -288,16 +293,17 @@ fun StatisticsScreen(
         )
     }
     val listState = rememberLazyListState()
-    val tracksState = rememberCarouselState { state.tracks.size.coerceAtMost(500) }
-    val albumsState = rememberCarouselState { state.albums.size.coerceAtMost(500) }
-    val artistsState = rememberCarouselState { state.artists.size.coerceAtMost(500) }
+    // A period change keeps the previous numbers, their period and the controls that depend on them until the numbers of
+    // the chosen period have arrived; only the period buttons follow the press. Everything then changes in one frame.
+    val shown = rememberShownStatistics(state)
+    val shownPeriodKey = Triple(shown.period, shown.mode, shown.dateRange)
+    // A new period starts its carousels at the first item in the same frame as its numbers, not a frame later.
+    val tracksState = key(shownPeriodKey) { rememberCarouselState { shown.tracks.size.coerceAtMost(500) } }
+    val albumsState = key(shownPeriodKey) { rememberCarouselState { shown.albums.size.coerceAtMost(500) } }
+    val artistsState = key(shownPeriodKey) { rememberCarouselState { shown.artists.size.coerceAtMost(500) } }
     val isLoading by rememberUpdatedState(state.isLoading)
-    // A period change keeps the previous numbers on screen. Only a reload that takes a while is shown as one.
+    // Only a reload that takes a while is shown as one.
     val showsRefresh = rememberDelayedFlag(state.isLoading && state.hasLoaded)
-    // The content slides in once the numbers of the chosen period have arrived, not when the chip is pressed.
-    val periodKey = Triple(state.period, state.mode, state.dateRange)
-    var shownPeriodKey by remember { mutableStateOf(periodKey) }
-    LaunchedEffect(periodKey, state.isLoading) { if (!state.isLoading) shownPeriodKey = periodKey }
     val contentSwitch =
         rememberContentSwitch(key = shownPeriodKey, order = shownPeriodKey.first.ordinal, motion = rememberUiMotion())
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -309,13 +315,6 @@ fun StatisticsScreen(
                 delay(value.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone) - Clock.System.now())
             }
         }
-    }
-    LaunchedEffect(state.period, state.mode, state.dateRange) {
-        snapshotFlow { isLoading }.first { !it }
-        // Off-screen carousels wait for layout, so reset each one independently.
-        launch { tracksState.scrollToItem(0) }
-        launch { albumsState.scrollToItem(0) }
-        launch { artistsState.scrollToItem(0) }
     }
     AnimatedContent(
         targetState = detail,
@@ -430,13 +429,13 @@ fun StatisticsScreen(
                                     item {
                                         Column(Modifier.screenMargin(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                             Text(
-                                                statisticsSummary(state),
+                                                statisticsSummary(shown),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                             Button(
                                                 onClick = { onPlayTracks(true) },
-                                                enabled = !state.isLoading && state.errorMessage == null && state.tracks.isNotEmpty(),
+                                                enabled = shown.errorMessage == null && shown.tracks.isNotEmpty(),
                                                 modifier =
                                                     Modifier
                                                         .fillMaxWidth()
@@ -456,26 +455,26 @@ fun StatisticsScreen(
                                         item { LoadingScreen(Modifier.fillMaxWidth().height(160.dp)) }
                                     } else {
                                         item {
-                                            Box(Modifier.contentSwitch(contentSwitch)) {
-                                                StatisticsCarousel(trackCount(state.tracks.size), state.tracks, tracksState, onItemClick, {
+                                            Box(Modifier.contentSwitch(contentSwitch, STATISTICS_SWITCH_MIN_ALPHA)) {
+                                                StatisticsCarousel(trackCount(shown.tracks.size), shown.tracks, tracksState, onItemClick, {
                                                     openDetail(StatisticsDetail.TRACKS)
                                                 }, onItemMenu)
                                             }
                                         }
                                         item {
-                                            Box(Modifier.contentSwitch(contentSwitch)) {
-                                                StatisticsCarousel(albumCount(state.albumCount), state.albums, albumsState, onItemClick, {
+                                            Box(Modifier.contentSwitch(contentSwitch, STATISTICS_SWITCH_MIN_ALPHA)) {
+                                                StatisticsCarousel(albumCount(shown.albumCount), shown.albums, albumsState, onItemClick, {
                                                     openDetail(StatisticsDetail.ALBUMS)
                                                 }, onItemMenu)
                                             }
                                         }
                                         item {
-                                            Box(Modifier.contentSwitch(contentSwitch)) {
+                                            Box(Modifier.contentSwitch(contentSwitch, STATISTICS_SWITCH_MIN_ALPHA)) {
                                                 StatisticsCarousel(
                                                     artistCount(
-                                                        state.artistCount,
+                                                        shown.artistCount,
                                                     ),
-                                                    state.artists,
+                                                    shown.artists,
                                                     artistsState,
                                                     onItemClick,
                                                     {
@@ -490,33 +489,33 @@ fun StatisticsScreen(
                                         item {
                                             StatisticsCard(
                                                 stringResource(Res.string.statistics_overview),
-                                                Modifier.contentSwitch(contentSwitch),
+                                                Modifier.contentSwitch(contentSwitch, STATISTICS_SWITCH_MIN_ALPHA),
                                             ) {
-                                                SummaryGrid(state)
+                                                SummaryGrid(shown)
                                             }
                                         }
                                         item {
                                             StatisticsCard(
                                                 stringResource(Res.string.statistics_activity),
-                                                Modifier.contentSwitch(contentSwitch),
+                                                Modifier.contentSwitch(contentSwitch, STATISTICS_SWITCH_MIN_ALPHA),
                                             ) {
                                                 val range =
-                                                    state.dateRange
-                                                        ?: if (state.mode ==
+                                                    shown.dateRange
+                                                        ?: if (shown.mode ==
                                                             StatisticsPeriodMode.CALENDAR
                                                         ) {
-                                                            state.period.calendarRange()
+                                                            shown.period.calendarRange()
                                                         } else {
                                                             null
                                                         }
-                                                ActivityHeatmap(state.dailyStats, state.period, range)
+                                                ActivityHeatmap(shown.dailyStats, shown.period, range)
                                             }
                                         }
                                         item {
                                             StatisticsCard(
                                                 stringResource(Res.string.statistics_listening_habits),
-                                                Modifier.contentSwitch(contentSwitch),
-                                            ) { HourlyActivityChart(state.hourlyStats) }
+                                                Modifier.contentSwitch(contentSwitch, STATISTICS_SWITCH_MIN_ALPHA),
+                                            ) { HourlyActivityChart(shown.hourlyStats) }
                                         }
                                     }
                                 }
@@ -532,23 +531,23 @@ fun StatisticsScreen(
                         val fabState = rememberScrollingFabState(listState)
                         val shareLabel = stringResource(Res.string.share)
                         AnimatedVisibility(
-                            visible = state.canExportStatistics(),
+                            visible = shown.canExportStatistics(),
                             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomContentPadding + 16.dp),
                         ) {
                             ExtendedFloatingActionButton(
                                 modifier =
                                     Modifier
-                                        .blockInput(!state.canExportStatistics())
+                                        .blockInput(!shown.canExportStatistics())
                                         .tvFocusHighlight(FloatingActionButtonDefaults.extendedFabShape),
                                 onClick = {
                                     shareSnapshot =
-                                        state.copy(
+                                        shown.copy(
                                             dateRange =
-                                                state.dateRange
-                                                    ?: if (state.mode ==
+                                                shown.dateRange
+                                                    ?: if (shown.mode ==
                                                         StatisticsPeriodMode.CALENDAR
                                                     ) {
-                                                        state.period.calendarRange()
+                                                        shown.period.calendarRange()
                                                     } else {
                                                         null
                                                     },
