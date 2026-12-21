@@ -27,18 +27,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.offset
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.demo.DEMO_SERVICES
 import com.metrolist.shared.demo.DemoSync
@@ -66,17 +74,35 @@ import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItemType
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.CollectionCoverArt
+import com.metrolist.shared.ui.components.PLAYLIST_PLACEHOLDER_ID
 import com.metrolist.shared.ui.components.PlaylistCoverImage
+import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.libraryCoverId
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.motion.appearOnEnter
 import com.metrolist.shared.ui.motion.pressScale
 import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
+import com.metrolist.shared.ui.theme.gridCellInset
+import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.utils.carouselScroll
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val TileShape = RoundedCornerShape(12.dp)
 private val TileMinWidth = 180.dp
+private val PhoneMaxWidth = 600.dp
+private val TileGap = 4.dp
+private val TileMinHeight = 64.dp
+private val TileVerticalPadding = 12.dp
+private val TileHorizontalPadding = 10.dp
+private val TileContentGap = 12.dp
+private val TileArtworkSize = 44.dp
+private val TileArtworkModifier = Modifier.size(TileArtworkSize)
+private val TileArtworkShape = RoundedCornerShape(10.dp)
+private const val TILE_ICON_FRACTION = 0.55f
+private const val TILE_STAGGER_MILLIS = 30
 private const val MAX_TILE_COLUMNS = 6
 
 /** Small caption that names the block below it, so shortcuts, content types and services read apart. */
@@ -104,27 +130,43 @@ internal fun LibraryQuickAccess(
 ) {
     if (playlists.isEmpty() && !showHistory) return
     val motion = rememberUiMotion()
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val tileHeight = quickAccessTileHeight()
+    // A null entry is the history tile, which is not a playlist and has no menu.
+    val tiles: List<LibraryAutoPlaylist?> =
+        buildList {
+            addAll(playlists)
+            if (showHistory) add(minOf(2, size), null)
+        }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TileGap)) {
         LibrarySectionLabel(stringResource(Res.string.library_quick_access))
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val columns = (maxWidth / TileMinWidth).toInt().coerceIn(2, MAX_TILE_COLUMNS)
-            // A null entry is the history tile, which is not a playlist and has no menu.
-            val tiles: List<LibraryAutoPlaylist?> =
-                buildList {
-                    addAll(playlists)
-                    if (showHistory) add(minOf(2, size), null)
-                }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                tiles.chunked(columns).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        row.forEach { playlist ->
-                            Box(Modifier.weight(1f).pressScale(motion)) {
+            val columns = quickAccessColumns(tiles.size, maxWidth)
+            Column(verticalArrangement = Arrangement.spacedBy(TileGap)) {
+                tiles.chunked(columns).forEachIndexed { rowIndex, row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(TileGap)) {
+                        row.forEachIndexed { column, playlist ->
+                            Box(
+                                Modifier
+                                    .weight(1f)
+                                    .appearOnEnter(motion, delayMillis = (rowIndex * columns + column) * TILE_STAGGER_MILLIS)
+                                    .pressScale(motion),
+                            ) {
                                 if (playlist == null) {
-                                    QuickAccessTile(
-                                        title = stringResource(Res.string.menu_history),
-                                        subtitle = stringResource(Res.string.history),
-                                        modifier = Modifier.clip(TileShape).clickable(onClick = onHistoryClick),
-                                    ) { TileIcon(MetrolistIcons.Outlined.History) }
+                                    Box(Modifier.clip(gridCellShape()).clickable(onClick = onHistoryClick)) {
+                                        QuickAccessTile(
+                                            title = stringResource(Res.string.menu_history),
+                                            subtitle = stringResource(Res.string.history),
+                                            height = tileHeight,
+                                            bleed = 0.dp,
+                                        ) {
+                                            CollectionCoverArt(
+                                                libraryCoverId("history"),
+                                                TileArtworkModifier,
+                                                TileArtworkShape,
+                                                TILE_ICON_FRACTION,
+                                            )
+                                        }
+                                    }
                                 } else {
                                     val item =
                                         HiddenLibraryItem(
@@ -134,7 +176,14 @@ internal fun LibraryQuickAccess(
                                             subtitle = playlist.subtitle,
                                         )
                                     itemContainer(item, playlist, { onPlaylistClick(playlist.type) }) {
-                                        QuickAccessTile(playlist.title, playlist.badge ?: playlist.subtitle) {
+                                        // The container insets its content, so the tile grows back over the inset: the press
+                                        // and hover layer then covers exactly the tile instead of a lighter frame around it.
+                                        QuickAccessTile(
+                                            playlist.title,
+                                            playlist.badge ?: playlist.subtitle,
+                                            tileHeight,
+                                            bleed = gridCellInset(),
+                                        ) {
                                             AutoPlaylistArtwork(playlist)
                                         }
                                     }
@@ -149,26 +198,69 @@ internal fun LibraryQuickAccess(
     }
 }
 
+/**
+ * Columns for [count] tiles in [width]: 2 on a phone, and on wider windows the number that fits which leaves the last
+ * row fullest, so six tiles make 3 + 3 rather than 5 + 1.
+ */
+internal fun quickAccessColumns(
+    count: Int,
+    width: Dp,
+): Int {
+    val lowest = minOf(2, count).coerceAtLeast(1)
+    if (width < PhoneMaxWidth) return lowest
+    val fit = ((width + TileGap) / (TileMinWidth + TileGap)).toInt().coerceIn(lowest, MAX_TILE_COLUMNS)
+    return (lowest..fit).maxWith(
+        compareBy<Int> { columns -> count.toFloat() / (((count + columns - 1) / columns) * columns) }.thenBy { it },
+    )
+}
+
+/** One height for every tile, tall enough for the two text lines at the current font scale. */
+@Composable
+private fun quickAccessTileHeight(): Dp {
+    val density = LocalDensity.current
+    val typography = MaterialTheme.typography
+    return remember(density, typography.titleSmall, typography.bodySmall) {
+        with(density) {
+            fun TextStyle.lineHeightDp(): Dp = (if (lineHeight.isSpecified) lineHeight else fontSize * 1.4f).toDp()
+            maxOf(TileMinHeight, typography.titleSmall.lineHeightDp() + typography.bodySmall.lineHeightDp() + TileVerticalPadding * 2)
+        }
+    }
+}
+
+/** Measures the element [inset] larger on every side and reports its normal size, so it draws over a padded parent. */
+private fun Modifier.bleedBy(inset: Dp): Modifier =
+    if (inset <= 0.dp) {
+        this
+    } else {
+        layout { measurable, constraints ->
+            val px = inset.roundToPx()
+            val placeable = measurable.measure(constraints.offset(px * 2, px * 2))
+            layout(placeable.width - px * 2, placeable.height - px * 2) { placeable.place(-px, -px) }
+        }
+    }
+
 @Composable
 private fun QuickAccessTile(
     title: String,
     subtitle: String,
-    modifier: Modifier = Modifier,
+    height: Dp,
+    bleed: Dp,
     artwork: @Composable () -> Unit,
 ) {
     Row(
         modifier =
-            modifier
+            Modifier
                 .fillMaxWidth()
-                .clip(TileShape)
+                .bleedBy(bleed)
+                .height(height)
+                .clip(gridCellShape())
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .heightIn(min = 56.dp)
-                .padding(8.dp),
+                .padding(horizontal = TileHorizontalPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(TileContentGap),
     ) {
         artwork()
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(
                 title,
                 style = MaterialTheme.typography.titleSmall,
@@ -189,22 +281,21 @@ private fun QuickAccessTile(
 
 @Composable
 private fun AutoPlaylistArtwork(playlist: LibraryAutoPlaylist) {
-    // Only a cover the user picked is shown; the colorful built-in covers gave way to one themed icon style.
+    // A cover the user picked replaces the drawn one; both fill the same square, so every tile looks alike.
     val customCover = Settings.shared.collectionCovers[playlist.type]
     if (customCover != null) {
-        PlaylistCoverImage(url = customCover, modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)))
+        AsyncImage(
+            url = customCover,
+            modifier = TileArtworkModifier.clip(TileArtworkShape),
+            contentScale = ContentScale.Crop,
+        )
     } else {
-        TileIcon(playlist.icon)
-    }
-}
-
-@Composable
-private fun TileIcon(icon: ImageVector) {
-    Box(
-        Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.primaryContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        CollectionCoverArt(
+            libraryCoverId(playlist.type) ?: PLAYLIST_PLACEHOLDER_ID,
+            TileArtworkModifier,
+            TileArtworkShape,
+            TILE_ICON_FRACTION,
+        )
     }
 }
 
