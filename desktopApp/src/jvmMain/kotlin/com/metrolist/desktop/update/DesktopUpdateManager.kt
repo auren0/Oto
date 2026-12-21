@@ -43,6 +43,9 @@ object DesktopUpdateManager {
     internal const val RELEASES_URL = "$API_BASE/releases?per_page=50"
     private const val REGISTRY_PATH = "Software\\Metrolist\\Desktop"
     private const val MAX_MANAGER_BYTES = 128L * 1024 * 1024
+    private const val MAX_INSTALLER_BYTES = 512L * 1024 * 1024
+    private const val MSI_EXECUTABLE = "Oto.exe"
+    private const val MSI_PRODUCT_NAME = "Oto"
 
     private val client = sharedOkHttpClient
     private val json = Json { ignoreUnknownKeys = true }
@@ -71,7 +74,7 @@ object DesktopUpdateManager {
                             it.installer?.digest,
                             it.version,
                             it.url,
-                            it.canInstall(installationRoot() != null),
+                            it.canInstall(isInstallable(it)),
                         )
                     }
             }
@@ -135,7 +138,11 @@ object DesktopUpdateManager {
             .firstOrNull { (includePrereleases || !it.prerelease) && isNewerDesktopVersion(it.version, currentVersion) }
 
     suspend fun canInstall(release: GitHubDesktopRelease): Boolean =
-        withContext(Dispatchers.IO) { release.canInstall(installationRoot() != null) }
+        withContext(Dispatchers.IO) { release.canInstall(isInstallable(release)) }
+
+    /** A portable (ZIP) run has neither registration, so it only shows the download link. */
+    private fun isInstallable(release: GitHubDesktopRelease): Boolean =
+        if (release.installer?.isMsi == true) isMsiInstallation() else installationRoot() != null
 
     fun cancelDownload() {
         activeDownload?.cancel()
@@ -153,11 +160,15 @@ object DesktopUpdateManager {
         withContext(Dispatchers.IO) {
             mutableDownloadProgress.value = null
             runCatching {
-                val root = checkNotNull(installationRoot()) { "Metrolist installation was not found" }.root
                 val release = getRelease("$API_BASE/releases/tags/$tag")
                 val errorMsg = getString(Res.string.update_not_published_stable)
                 check(release.tagName == tag && release.canInstall(registeredInstallation = true)) { errorMsg }
                 val asset = checkNotNull(release.installer) { "Release $tag does not contain an installer" }
+                if (asset.isMsi) {
+                    downloadAndLaunchMsi(asset, installerDigest, onLaunched)
+                    return@runCatching
+                }
+                val root = checkNotNull(installationRoot()) { "Metrolist installation was not found" }.root
                 check(installerDigest != null || !release.isNightly) { "The offered nightly installer has no digest" }
                 check(installerDigest == null || asset.digest == installerDigest) { "Release $tag changed after it was offered" }
                 check(asset.state == "uploaded") { "The update manager is not ready" }
@@ -195,6 +206,27 @@ object DesktopUpdateManager {
             }.onFailure { if (it is CancellationException) throw it }
                 .also { activeDownload = null }
         }
+
+    /** Downloads the verified MSI and hands it to Windows Installer, which upgrades the per-user install in place. */
+    private suspend fun downloadAndLaunchMsi(
+        asset: GitHubDesktopAsset,
+        installerDigest: String?,
+        onLaunched: suspend () -> Unit,
+    ) {
+        check(isMsiInstallation()) { "Oto was not installed from the MSI package" }
+        check(installerDigest == null || asset.digest == installerDigest) { "The release changed after it was offered" }
+        check(asset.state == "uploaded") { "The installer is not ready" }
+        check(asset.size in 1..MAX_INSTALLER_BYTES) { "The installer has an invalid size" }
+        val expectedDigest = parseGitHubSHA256(asset.digest)
+        val directory = Files.createTempDirectory("oto-update")
+        val msi = directory.resolve(asset.name)
+        download(asset, msi, expectedDigest)
+        currentCoroutineContext().ensureActive()
+        withContext(NonCancellable) {
+            ProcessBuilder("msiexec", "/i", msi.toString(), "/passive").start()
+            onLaunched()
+        }
+    }
 
     private fun getRelease(url: String): GitHubDesktopRelease = json.decodeFromString(getReleaseJson(url))
 
@@ -242,6 +274,23 @@ object DesktopUpdateManager {
             activeDownload = null
         }
     }
+
+    /** True when the running Oto.exe belongs to a per-user Windows Installer product named Oto. */
+    private fun isMsiInstallation(): Boolean =
+        runCatching {
+            if (!OsUtil.isWindows) return false
+            val processInfo = ProcessHandle.current().info()
+            val command = processInfo.command().orElse(null) ?: return false
+            if (!command.endsWith("\\$MSI_EXECUTABLE", ignoreCase = true)) return false
+            val uninstall = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall"
+            Advapi32Util.registryGetKeys(WinReg.HKEY_CURRENT_USER, uninstall).any { key ->
+                val path = "$uninstall\\$key"
+                runCatching {
+                    Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER, path, "DisplayName") == MSI_PRODUCT_NAME &&
+                        Advapi32Util.registryGetIntValue(WinReg.HKEY_CURRENT_USER, path, "WindowsInstaller") == 1
+                }.getOrDefault(false)
+            }
+        }.getOrDefault(false)
 
     private fun installationRoot(): DesktopInstallation? =
         runCatching {
@@ -348,7 +397,9 @@ data class GitHubDesktopAsset(
     val size: Long,
     val digest: String? = null,
     @SerialName("browser_download_url") val downloadUrl: String,
-)
+) {
+    val isMsi: Boolean get() = name.endsWith(".msi", ignoreCase = true)
+}
 
 internal fun parseGitHubSHA256(value: String?): ByteArray {
     val digest = value?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")
@@ -411,8 +462,8 @@ internal fun desktopUpdateCheckIsDue(
 
 private const val NIGHTLY_WINDOWS_INSTALLER = "Metrolist-Installer-windows-x64.exe"
 
-// Each manager installs only its own architecture's portable ZIP, so updates keep the installed architecture.
-private fun windowsInstallerName(version: String): String = "metrolist-installer-windows-${desktopArchitecture()}-$version.exe"
+// Stable releases ship the MSI as Oto-<version>-windows-<arch>.msi; an update keeps the installed architecture.
+private fun windowsInstallerName(version: String): String = "Oto-$version-windows-${desktopArchitecture()}.msi"
 
 private fun desktopArchitecture(): String =
     when (System.getProperty("os.arch").lowercase()) {

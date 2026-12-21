@@ -834,7 +834,7 @@ compose.desktop {
 
         nativeDistributions {
             when (platform) {
-                "win" -> Unit
+                "win" -> targetFormats(TargetFormat.Msi)
                 "mac" -> targetFormats(TargetFormat.Dmg)
                 else -> targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
             }
@@ -863,9 +863,9 @@ compose.desktop {
                 } else {
                     versionComponents.joinToString(".")
                 }
-            description = "Oto"
-            copyright = "© 2026 Metrolist"
-            vendor = "MetrolistGroup"
+            description = "Oto, a YouTube Music client (fork of Metrolist, GPL-3.0)"
+            copyright = "© 2026 auren0. Based on Metrolist, GPL-3.0"
+            vendor = "auren0"
 
             appResourcesRootDir.set(nativeResourcesDir)
 
@@ -885,6 +885,12 @@ compose.desktop {
 
             windows {
                 iconFile.set(project.file("src/desktopMain/resources/logo.ico"))
+                menuGroup = "Oto"
+                shortcut = true
+                dirChooser = true
+                perUserInstall = true
+                // Fixed forever: Windows Installer matches upgrades of Oto by this value.
+                upgradeUuid = "6b262b16-e4a4-4cee-97d1-136b07bd831c"
             }
             linux {
                 iconFile.set(project.file("src/desktopMain/resources/logo.png"))
