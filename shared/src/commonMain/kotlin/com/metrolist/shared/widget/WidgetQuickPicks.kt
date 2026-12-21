@@ -8,6 +8,7 @@ package com.metrolist.shared.widget
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.daos.WidgetSong
 import com.metrolist.shared.db.entities.toSongItem
+import com.metrolist.shared.db.firstTrackCovers
 import com.metrolist.shared.db.historySong
 import com.metrolist.shared.db.recentVisibleHistory
 import com.metrolist.shared.db.refreshHistoryPlaylist
@@ -19,6 +20,7 @@ import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.libraryArtwork
+import com.metrolist.shared.ui.components.localPlaylistArtwork
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -223,12 +225,14 @@ fun MusicDatabase.widgetQuickPickSource(
     return combine(
         speedDialDao().getAll().map { items -> items.map { WidgetSpeedDialEntry(it.type, it.id, it.title, it.thumbnailUrl) } },
         dao.widgetPlaylists().map { playlists ->
+            val firstCovers =
+                firstTrackCovers(playlists.filter { it.isLocal && it.customThumbnailUrl.isNullOrBlank() }.map { it.id })
             playlists.map {
                 WidgetPlaylistEntry(
                     it.id,
                     it.browseId,
                     it.name,
-                    libraryArtwork(it.id, it.thumbnailUrl, it.customThumbnailUrl),
+                    localPlaylistArtwork(it.id, it.isLocal, it.thumbnailUrl, it.customThumbnailUrl, firstCovers[it.id]),
                     it.isLocal,
                 )
             }

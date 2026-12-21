@@ -1,7 +1,8 @@
 package com.metrolist.shared.ui.components
 
-import androidx.compose.foundation.Image
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -10,6 +11,8 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.logo
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.motion.UiMotionDefaults
+import com.metrolist.shared.ui.motion.rememberUiMotion
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
@@ -23,6 +26,10 @@ fun PlaylistCoverImage(
     )
 }
 
+/**
+ * A playlist cover. Without an image it draws the themed placeholder cover, not the app logo, and a change of [url]
+ * cross-fades from the old cover to the new one.
+ */
 @Composable
 fun PlaylistCoverImage(
     url: String?,
@@ -30,24 +37,25 @@ fun PlaylistCoverImage(
     contentScale: ContentScale = ContentScale.Crop,
     previewUrl: String? = null,
 ) {
-    val placeholder = painterResource(Res.drawable.logo)
-    val coverModifier = modifier.background(MaterialTheme.colorScheme.secondaryContainer)
-    if (url.isAutoPlaylistIcon()) {
-        AutoPlaylistThumbnail(url, coverModifier)
-    } else if (!url.isNullOrBlank()) {
-        AsyncImage(
-            url = url,
-            modifier = coverModifier,
-            contentScale = contentScale,
-            error = placeholder,
-            previewUrl = previewUrl,
-        )
-    } else {
-        Image(
-            painter = placeholder,
-            contentDescription = null,
-            modifier = coverModifier,
-            contentScale = contentScale,
-        )
+    val motion = rememberUiMotion()
+    Crossfade(
+        targetState = url,
+        modifier = modifier.background(MaterialTheme.colorScheme.secondaryContainer),
+        animationSpec = motion.spec<Float>(UiMotionDefaults.STANDARD_MILLIS),
+        label = "playlistCover",
+    ) { cover ->
+        if (cover.isAutoPlaylistIcon()) {
+            AutoPlaylistThumbnail(cover, Modifier.fillMaxSize())
+        } else if (!cover.isNullOrBlank()) {
+            AsyncImage(
+                url = cover,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = contentScale,
+                error = painterResource(Res.drawable.logo),
+                previewUrl = previewUrl,
+            )
+        } else {
+            CollectionCoverArt(PLAYLIST_PLACEHOLDER_ID, Modifier.fillMaxSize())
+        }
     }
 }

@@ -7,7 +7,6 @@
 
 package com.metrolist.desktop.ui.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.content.ArtistState
@@ -79,7 +77,6 @@ import com.metrolist.shared.generated.resources.edit_playlist
 import com.metrolist.shared.generated.resources.edit_playlist_cover
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.http_status_code
-import com.metrolist.shared.generated.resources.logo
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.playlist_cover_update_failed
@@ -116,12 +113,12 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.PlayerMenuAction
+import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.PlaylistCoverMethodDialog
 import com.metrolist.shared.ui.components.PlaylistOrderControls
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
-import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.withoutAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.contextMenuAnchor
@@ -142,7 +139,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
 import java.util.IdentityHashMap
@@ -755,26 +751,10 @@ fun PlaylistScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        if (dialogPreview != null) {
-                            AsyncImage(
-                                url = dialogPreview,
-                                modifier =
-                                    Modifier.size(72.dp).clip(
-                                        RoundedCornerShape(12.dp),
-                                    ),
-                                contentScale = ContentScale.Crop,
-                            )
-                        } else {
-                            Image(
-                                painterResource(Res.drawable.logo),
-                                contentDescription = null,
-                                modifier =
-                                    Modifier.size(72.dp).clip(
-                                        RoundedCornerShape(12.dp),
-                                    ),
-                                contentScale = ContentScale.Crop,
-                            )
-                        }
+                        PlaylistCoverImage(
+                            url = dialogPreview,
+                            modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)),
+                        )
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             TextButton(onClick = { coverScope.launch { pickDesktopCover() } }, shapes = ButtonDefaults.shapes()) {
                                 Text(stringResource(Res.string.choose_from_library))

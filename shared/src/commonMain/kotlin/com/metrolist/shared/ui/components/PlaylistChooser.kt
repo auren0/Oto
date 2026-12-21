@@ -92,6 +92,7 @@ internal fun PlaylistChooser(
     sheet: Boolean = false,
     readOnlyPlaylists: List<Playlist> = emptyList(),
     removableIds: Set<String> = emptySet(),
+    firstCovers: Map<String, String> = emptyMap(),
 ) {
     val sort = Settings.shared.playlistPickerSort
     val direction = Settings.shared.playlistPickerSortDirection
@@ -129,7 +130,14 @@ internal fun PlaylistChooser(
                 PlaylistChoice(
                     id = playlist.id,
                     title = playlist.title,
-                    artwork = libraryArtwork(playlist.id, playlist.thumbnailUrl, playlist.playlist.customThumbnailUrl),
+                    artwork =
+                        localPlaylistArtwork(
+                            playlist.id,
+                            isLocal = playlist.playlist.isLocal || playlist.playlist.browseId == null,
+                            thumbnail = playlist.thumbnailUrl,
+                            customThumbnail = playlist.playlist.customThumbnailUrl,
+                            firstCover = firstCovers[playlist.id],
+                        ),
                     songCount = playlist.songCount,
                 )
             },
