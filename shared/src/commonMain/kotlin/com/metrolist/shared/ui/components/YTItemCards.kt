@@ -8,7 +8,6 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -136,8 +135,6 @@ import com.metrolist.shared.ui.utils.carouselCaption
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.monthlyAudienceText
 import com.metrolist.shared.utils.withoutPlaybackCountLabel
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -1154,7 +1151,7 @@ fun GridCard(
     titleModifier: Modifier = Modifier,
     subtitleModifier: Modifier = Modifier,
     iconModifier: Modifier = Modifier,
-    cover: DrawableResource? = null,
+    cover: String? = null,
     localArtwork: List<String>? = null,
     artworkOverlay: (@Composable BoxScope.() -> Unit)? = null,
     artworkAspectRatio: Float = 1f,
@@ -1220,7 +1217,7 @@ fun ListCard(
     titleModifier: Modifier = Modifier,
     subtitleModifier: Modifier = Modifier,
     iconModifier: Modifier = Modifier,
-    cover: DrawableResource? = null,
+    cover: String? = null,
     localArtwork: List<String>? = null,
     artworkOverlay: (@Composable BoxScope.() -> Unit)? = null,
     artworkAspectRatio: Float = 1f,
@@ -1296,7 +1293,7 @@ fun Artwork(
     cornerRadius: Dp,
     shape: Shape = RoundedCornerShape(cornerRadius),
     iconModifier: Modifier = Modifier,
-    cover: DrawableResource? = null,
+    cover: String? = null,
     localArtwork: List<String>? = null,
     overlay: (@Composable BoxScope.() -> Unit)? = null,
     isPlaylistArtwork: Boolean = false,
@@ -1326,14 +1323,9 @@ fun Artwork(
                 contentAlignment = Alignment.Center,
             ) {
                 if (cover != null) {
-                    Image(
-                        painterResource(cover),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
+                    CollectionCoverArt(cover, Modifier.fillMaxSize())
                 } else if (localArtwork != null) {
-                    LocalPlaylistArtwork(localArtwork, Modifier.fillMaxSize(), fallbackUrl = thumbnail)
+                    LocalPlaylistArtwork(localArtwork, Modifier.fillMaxSize())
                 } else if (isPlaylistArtwork) {
                     PlaylistCoverImage(thumbnail, Modifier.fillMaxSize())
                 } else if (thumbnail != null) {

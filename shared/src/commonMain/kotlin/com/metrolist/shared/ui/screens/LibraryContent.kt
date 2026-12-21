@@ -161,7 +161,7 @@ import com.metrolist.shared.ui.components.ReorderMenu
 import com.metrolist.shared.ui.components.albumPlayOverlay
 import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.components.libraryArtwork
-import com.metrolist.shared.ui.components.libraryCover
+import com.metrolist.shared.ui.components.libraryCoverId
 import com.metrolist.shared.ui.components.listRowBleed
 import com.metrolist.shared.ui.components.menuAnchorSemantics
 import com.metrolist.shared.ui.components.rememberItemPlayback
@@ -1322,7 +1322,7 @@ private fun LibraryItem(
     if (isGridView) {
         Box {
             GridCard(
-                cover = (item as? PlaylistItem)?.let(::libraryCover),
+                cover = (item as? PlaylistItem)?.let(::libraryCoverId),
                 title = item.displayTitle,
                 subtitle = subtitle,
                 thumbnail =
@@ -1345,7 +1345,7 @@ private fun LibraryItem(
         Row(Modifier.padding(ListItemPadding), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 ListCard(
-                    cover = (item as? PlaylistItem)?.let(::libraryCover),
+                    cover = (item as? PlaylistItem)?.let(::libraryCoverId),
                     title = item.displayTitle,
                     subtitle = subtitle,
                     thumbnail =

@@ -74,7 +74,7 @@ import com.metrolist.shared.ui.components.PlaylistOrderControls
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
-import com.metrolist.shared.ui.components.libraryCover
+import com.metrolist.shared.ui.components.libraryCoverId
 import com.metrolist.shared.ui.components.rememberDownloadPlaylistFilter
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -421,7 +421,7 @@ fun StoredPlaylistContent(
         onArtistClick = onArtistClick,
         onBackClick = onBackClick,
         fallbackIcon = icon,
-        cover = libraryCover(id.removePrefix("local:")).takeIf { customCover == null },
+        cover = libraryCoverId(id.removePrefix("local:")).takeIf { customCover == null },
         listState = listState,
         currentSongId = playbackState.currentSongId,
         currentQueueItemId = playbackState.originalQueueItemId,

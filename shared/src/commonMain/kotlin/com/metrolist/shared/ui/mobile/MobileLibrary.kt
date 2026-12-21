@@ -128,7 +128,7 @@ import com.metrolist.shared.ui.components.SongListItem
 import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.components.SongSwipeActions
 import com.metrolist.shared.ui.components.TopPlaylistOrderControls
-import com.metrolist.shared.ui.components.libraryCover
+import com.metrolist.shared.ui.components.libraryCoverId
 import com.metrolist.shared.ui.components.rememberDownloadPlaylistFilter
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.components.topPlaylistOrderControlsText
@@ -1074,7 +1074,7 @@ internal fun MobileSongCollectionScreen(
                     },
                 onBackClick = onBack,
                 fallbackIcon = fallbackIcon,
-                cover = if (localPlaylistId == null && customCover == null) libraryCover(type) else null,
+                cover = if (localPlaylistId == null && customCover == null) libraryCoverId(type) else null,
                 currentSongId = playbackState.currentSongId,
                 currentQueueItemId = playbackState.originalQueueItemId,
                 currentSongOccurrenceKey = if (isLikedCollection) null else playbackState.currentSongOccurrenceKey,
