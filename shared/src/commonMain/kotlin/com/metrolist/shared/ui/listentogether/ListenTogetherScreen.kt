@@ -2,6 +2,9 @@
 
 package com.metrolist.shared.ui.listentogether
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -29,6 +32,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -118,6 +122,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
@@ -264,7 +269,11 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.rememberScreenContentPadding
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.motion.ExpandingValueVisibility
+import com.metrolist.shared.ui.motion.UiMotionDefaults
+import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.navigation.AdaptivePanes
 import com.metrolist.shared.ui.navigation.hasRoomForTwoPanes
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -285,10 +294,10 @@ import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.ShareUrls
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 private val ButtonRadius = RoundedCornerShape(100.dp)
 private val GroupShape = RoundedCornerShape(20.dp)
-private val ListenTogetherScreenPadding = 16.dp
 private const val ROOM_CODE_LENGTH = 8
 private val CompactWidth = 360.dp
 
@@ -949,6 +958,7 @@ private fun ListenTogetherCreateJoinScreen(
     val enabled = !isConnecting && !joinRequestPending
     var joinMode by remember(initialJoinMode) { mutableStateOf(initialJoinMode) }
     var showUsernameDialog by remember { mutableStateOf(false) }
+    val motion = rememberUiMotion()
 
     PopupVisibility(visible = showUsernameDialog) {
         ListenTogetherTextDialog(
@@ -980,10 +990,11 @@ private fun ListenTogetherCreateJoinScreen(
             val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight) || hingeSplit.splitsPanes
             val paneWidth = if (twoPane) maxWidth / 2 else maxWidth
             val compact = paneWidth < CompactWidth
+            val screenSide = rememberScreenContentPadding()
             val listPadding =
                 PaddingValues(
-                    start = ListenTogetherScreenPadding,
-                    end = ListenTogetherScreenPadding,
+                    start = screenSide,
+                    end = screenSide,
                     top = 8.dp,
                     bottom = 24.dp + bottomInset,
                 )
@@ -1001,58 +1012,56 @@ private fun ListenTogetherCreateJoinScreen(
                 }
             }
             val formItems: LazyListScope.() -> Unit = {
-                if (joinMode) {
-                    item {
-                        TabHeading(
-                            title = stringResource(Res.string.listen_together_enter_code_title),
-                            hint = stringResource(Res.string.listen_together_enter_code_hint),
-                        )
-                    }
-                    item {
-                        UsernameRow(
-                            username = username,
-                            error = usernameError,
-                            onEdit = { showUsernameDialog = true },
-                        )
-                    }
-                    item {
-                        RoomCodeInput(
-                            value = roomCode,
-                            onValueChange = onRoomCodeChange,
-                            error = roomCodeError,
-                            large = true,
-                        )
-                    }
-                    item {
-                        ExpressiveButton(
-                            onClick = onJoinRoom,
-                            enabled = enabled && roomCode.length == ROOM_CODE_LENGTH,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(Res.string.join_room))
-                        }
-                    }
-                } else {
-                    item {
-                        TabHeading(
-                            title = stringResource(Res.string.listen_together_host_card_title),
-                            hint = stringResource(Res.string.listen_together_host_card_desc),
-                        )
-                    }
-                    item {
-                        UsernameRow(
-                            username = username,
-                            error = usernameError,
-                            onEdit = { showUsernameDialog = true },
-                        )
-                    }
-                    item {
-                        ExpressiveButton(
-                            onClick = onCreateRoom,
-                            enabled = enabled,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(Res.string.listen_together_create_room_title))
+                item {
+                    // The two forms slide against each other in the direction of the tab that was pressed.
+                    AnimatedContent(
+                        targetState = joinMode,
+                        modifier = Modifier.fillMaxWidth(),
+                        transitionSpec = { hostJoinFormTransition(motion, toJoin = targetState) },
+                        label = "hostJoinForm",
+                    ) { join ->
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            if (join) {
+                                TabHeading(
+                                    title = stringResource(Res.string.listen_together_enter_code_title),
+                                    hint = stringResource(Res.string.listen_together_enter_code_hint),
+                                )
+                                UsernameRow(
+                                    username = username,
+                                    error = usernameError,
+                                    onEdit = { showUsernameDialog = true },
+                                )
+                                RoomCodeInput(
+                                    value = roomCode,
+                                    onValueChange = onRoomCodeChange,
+                                    error = roomCodeError,
+                                    large = true,
+                                )
+                                ExpressiveButton(
+                                    onClick = onJoinRoom,
+                                    enabled = enabled && roomCode.length == ROOM_CODE_LENGTH,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(stringResource(Res.string.join_room))
+                                }
+                            } else {
+                                TabHeading(
+                                    title = stringResource(Res.string.listen_together_host_card_title),
+                                    hint = stringResource(Res.string.listen_together_host_card_desc),
+                                )
+                                UsernameRow(
+                                    username = username,
+                                    error = usernameError,
+                                    onEdit = { showUsernameDialog = true },
+                                )
+                                ExpressiveButton(
+                                    onClick = onCreateRoom,
+                                    enabled = enabled,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(stringResource(Res.string.listen_together_create_room_title))
+                                }
+                            }
                         }
                     }
                 }
@@ -1292,7 +1301,7 @@ private fun UsernameRow(
                 }
             }
         }
-        error?.let { ErrorText(it) }
+        ExpandingValueVisibility(error) { ErrorText(it) }
     }
 }
 
@@ -1311,7 +1320,7 @@ private fun JoinStatusText(
             joinRequestPending -> stringResource(Res.string.listen_together_submitting_join)
             else -> null
         }
-    statusText?.let {
+    ExpandingValueVisibility(statusText) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
@@ -1337,27 +1346,47 @@ private fun HostJoinTabs(
     onSelectHost: () -> Unit,
     onSelectJoin: () -> Unit,
 ) {
-    Row(
+    val motion = rememberUiMotion()
+    // 0 is the Host tab, 1 the Join tab; the pill slides between them.
+    val position by animateFloatAsState(
+        targetValue = if (joinSelected) 1f else 0f,
+        animationSpec = motion.spec(UiMotionDefaults.STANDARD_MILLIS),
+        label = "hostJoinIndicator",
+    )
+    BoxWithConstraints(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(32.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainer)
                 .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        ExpressiveTab(
-            text = stringResource(Res.string.listen_together_host_action),
-            selected = !joinSelected,
-            onClick = onSelectHost,
-            modifier = Modifier.weight(1f),
-        )
-        ExpressiveTab(
-            text = stringResource(Res.string.listen_together_join_tab),
-            selected = joinSelected,
-            onClick = onSelectJoin,
-            modifier = Modifier.weight(1f),
-        )
+        val tabWidth = (maxWidth - 4.dp) / 2
+        val travel = with(LocalDensity.current) { (tabWidth + 4.dp).roundToPx() }
+        Box(Modifier.matchParentSize()) {
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .width(tabWidth)
+                    .offset { IntOffset((travel * position).roundToInt(), 0) }
+                    .clip(ToggleButtonDefaults.shape)
+                    .background(MaterialTheme.colorScheme.primary),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            ExpressiveTab(
+                text = stringResource(Res.string.listen_together_host_action),
+                selected = !joinSelected,
+                onClick = onSelectHost,
+                modifier = Modifier.weight(1f),
+            )
+            ExpressiveTab(
+                text = stringResource(Res.string.listen_together_join_tab),
+                selected = joinSelected,
+                onClick = onSelectJoin,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 
@@ -1368,6 +1397,13 @@ private fun ExpressiveTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val motion = rememberUiMotion()
+    // The pill behind the tabs carries the colour, so only the label colour changes here.
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = motion.color,
+        label = "hostJoinLabel",
+    )
     ToggleButton(
         checked = selected,
         onCheckedChange = { onClick() },
@@ -1380,9 +1416,9 @@ private fun ExpressiveTab(
         colors =
             ToggleButtonDefaults.colors(
                 containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+                contentColor = contentColor,
+                checkedContainerColor = Color.Transparent,
+                checkedContentColor = contentColor,
             ),
         modifier =
             modifier
@@ -1625,10 +1661,11 @@ private fun ListenTogetherRoomScreen(
                     .then(hingeSplit.modifier),
         ) {
             val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight) || hingeSplit.splitsPanes
+            val screenSide = rememberScreenContentPadding()
             val listPadding =
                 PaddingValues(
-                    start = ListenTogetherScreenPadding,
-                    end = ListenTogetherScreenPadding,
+                    start = screenSide,
+                    end = screenSide,
                     top = 8.dp,
                     bottom = 24.dp + bottomInset,
                 )

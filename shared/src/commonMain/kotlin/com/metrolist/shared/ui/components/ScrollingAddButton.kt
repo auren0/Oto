@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.motion.pressScale
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 
@@ -161,6 +162,7 @@ fun ScrollingAddButton(
                 onClick = onClick,
                 modifier =
                     Modifier
+                        .pressScale()
                         .navigationPopupSource(
                             FloatingActionButtonDefaults.shape,
                         ).tvFocusHighlight(FloatingActionButtonDefaults.shape),

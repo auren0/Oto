@@ -43,6 +43,7 @@ object UiMotionDefaults {
     val Leave: Easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 
     const val PRESSED_SCALE = 0.97f
+    const val POP_SCALE = 0.85f
     val ContentShift = 32.dp
 }
 

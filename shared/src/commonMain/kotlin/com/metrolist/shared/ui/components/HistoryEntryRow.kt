@@ -2,6 +2,8 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,7 +48,10 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.menu.onSecondaryClick
+import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.selection.checkboxIn
+import com.metrolist.shared.ui.selection.checkboxOut
 import com.metrolist.shared.ui.theme.ComponentShapes
 import org.jetbrains.compose.resources.stringResource
 
@@ -105,6 +110,17 @@ fun HistoryEntryRow(
             }
         }
 
+    val motion = rememberUiMotion()
+    val rowColor by animateColorAsState(
+        targetValue =
+            when {
+                isSelected -> MaterialTheme.colorScheme.primaryContainer
+                isSelectMode -> MaterialTheme.colorScheme.surfaceContainerLow
+                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+        animationSpec = motion.color,
+        label = "historyRowColor",
+    )
     Surface(
         modifier =
             modifier
@@ -119,15 +135,10 @@ fun HistoryEntryRow(
                     if (isSelectMode) this.selected = isSelected
                 },
         shape = shape,
-        color =
-            when {
-                isSelected -> MaterialTheme.colorScheme.primaryContainer
-                isSelectMode -> MaterialTheme.colorScheme.surfaceContainerLow
-                else -> MaterialTheme.colorScheme.surfaceContainerHigh
-            },
+        color = rowColor,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(ListItemPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AsyncImage(
@@ -161,9 +172,11 @@ fun HistoryEntryRow(
                     )
                 }
             }
-            if (isSelectMode) {
-                Spacer(Modifier.width(8.dp))
-                Checkbox(checked = isSelected, onCheckedChange = null)
+            AnimatedVisibility(visible = isSelectMode, enter = motion.checkboxIn, exit = motion.checkboxOut) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(Modifier.width(8.dp))
+                    Checkbox(checked = isSelected, onCheckedChange = null)
+                }
             }
             Spacer(Modifier.width(4.dp))
             if (showInlineMenu && !isSelectMode) {

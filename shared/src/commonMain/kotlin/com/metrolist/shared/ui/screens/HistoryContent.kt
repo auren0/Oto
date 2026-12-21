@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -116,13 +117,18 @@ import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.isAiLabeled
+import com.metrolist.shared.ui.components.rememberScreenContentPadding
+import com.metrolist.shared.ui.components.screenMargin
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.MediaMenuSheet
 import com.metrolist.shared.ui.menu.historySelectionMenuModel
+import com.metrolist.shared.ui.motion.ExpandingVisibility
+import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.selection.SelectionTopBar
+import com.metrolist.shared.ui.selection.selectionBarTransition
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -231,6 +237,7 @@ fun HistoryContent(
         onSelectAll(emptySet())
     }
 
+    val uiMotion = rememberUiMotion()
     val largeTopBar = !isSelectMode && onNavigateBack != null
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(
@@ -240,48 +247,54 @@ fun HistoryContent(
             .then(if (largeTopBar) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else Modifier)
             .windowInsetsPadding(if (largeTopBar) WindowInsets(0) else WindowInsets.statusBars),
     ) {
-        if (isSelectMode) {
-            SelectionTopBar(
-                count = selectedIds.size,
-                allSelected = displayedIds.isNotEmpty() && displayedIds.all(selectedIds::contains),
-                onClose = {
-                    isSelectMode = false
-                    showSelectionMenu = false
-                    onSelectAll(emptySet())
-                },
-                onSelectAll = { onSelectAll(toggleDisplayedHistorySelection(selectedIds, displayedIds)) },
-                onMore = { showSelectionMenu = true },
-                moreEnabled = true,
-            )
-        } else if (onNavigateBack != null) {
-            CollapsingTopAppBar(
-                title = stringResource(Res.string.history),
-                navigationIcon = {
-                    IconButton(
-                        onClick = onNavigateBack,
-                        modifier = Modifier.tvFocusHighlight(CircleShape),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(
-                            MetrolistIcons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(Res.string.back),
-                        )
-                    }
-                },
-                actions = { headerActions() },
-                colors =
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-                scrollBehavior = scrollBehavior,
-            )
-        } else {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { headerActions() }
+        AnimatedContent(
+            targetState = isSelectMode,
+            transitionSpec = { selectionBarTransition(uiMotion) },
+            label = "historyTopBar",
+        ) { selecting ->
+            if (selecting) {
+                SelectionTopBar(
+                    count = selectedIds.size,
+                    allSelected = displayedIds.isNotEmpty() && displayedIds.all(selectedIds::contains),
+                    onClose = {
+                        isSelectMode = false
+                        showSelectionMenu = false
+                        onSelectAll(emptySet())
+                    },
+                    onSelectAll = { onSelectAll(toggleDisplayedHistorySelection(selectedIds, displayedIds)) },
+                    onMore = { showSelectionMenu = true },
+                    moreEnabled = true,
+                )
+            } else if (onNavigateBack != null) {
+                CollapsingTopAppBar(
+                    title = stringResource(Res.string.history),
+                    navigationIcon = {
+                        IconButton(
+                            onClick = onNavigateBack,
+                            modifier = Modifier.tvFocusHighlight(CircleShape),
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(Res.string.back),
+                            )
+                        }
+                    },
+                    actions = { headerActions() },
+                    colors =
+                        TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        ),
+                    scrollBehavior = scrollBehavior,
+                )
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { headerActions() }
+            }
         }
-        if (error != null && !showFullScreenState) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
+        ExpandingVisibility(visible = error != null && !showFullScreenState) {
+            Row(Modifier.fillMaxWidth().screenMargin().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
                 TextButton(onClick = onRefresh, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
             }
         }
@@ -312,15 +325,16 @@ fun HistoryContent(
                     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                         val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM
                         val listState = rememberLazyListState()
-                        val listModifier = if (isWide) Modifier.widthIn(max = 840.dp) else Modifier.fillMaxWidth()
+                        val screenSide = rememberScreenContentPadding()
+                        val listModifier = if (isWide) Modifier.widthIn(max = 840.dp + screenSide * 2) else Modifier.fillMaxWidth()
                         DragScrollableColumn(
                             state = listState,
                             modifier = listModifier.desktopArrowScroll(listState),
                             contentPadding =
                                 PaddingValues(
-                                    start = if (isWide) 0.dp else MdSpacing.sm,
+                                    start = screenSide,
                                     top = MdSpacing.xs,
-                                    end = if (isWide) 0.dp else MdSpacing.sm,
+                                    end = screenSide,
                                     bottom = contentPadding.calculateBottomPadding() + MdSpacing.sm,
                                 ),
                         ) {

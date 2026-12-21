@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.player
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -178,6 +179,8 @@ import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.motion.fadeThroughTransition
+import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.rememberReducedMotion
@@ -1127,6 +1130,7 @@ private fun PlaylistHeader(
     actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val headerMotion = rememberUiMotion()
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = shape,
@@ -1190,37 +1194,44 @@ private fun PlaylistHeader(
                     }
                 }
 
-                if (selectedCount > 0) {
-                    val selectAllLabel = stringResource(if (allSelected) Res.string.deselect_all else Res.string.select_all)
-                    Checkbox(
-                        modifier =
-                            Modifier.semantics(mergeDescendants = true) {
-                                contentDescription = selectAllLabel
-                            },
-                        checked = allSelected,
-                        onCheckedChange = { checked -> if (checked) onSelectAll() else onClearSelection() },
-                    )
-                }
-                if (selectedCount > 0) {
-                    Surface(
-                        shape = RoundedCornerShape(100.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                    ) {
-                        IconButton(
-                            onClick = onClearSelection,
-                            modifier = Modifier.size(48.dp),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(
-                                imageVector = MetrolistIcons.Filled.Close,
-                                contentDescription = stringResource(Res.string.clear_selection),
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(24.dp),
+                // The selection controls and the regular actions fade into each other when selection starts or ends.
+                AnimatedContent(
+                    targetState = selectedCount > 0,
+                    transitionSpec = { fadeThroughTransition(headerMotion) },
+                    label = "queueHeaderActions",
+                ) { selecting ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (selecting) {
+                            val selectAllLabel = stringResource(if (allSelected) Res.string.deselect_all else Res.string.select_all)
+                            Checkbox(
+                                modifier =
+                                    Modifier.semantics(mergeDescendants = true) {
+                                        contentDescription = selectAllLabel
+                                    },
+                                checked = allSelected,
+                                onCheckedChange = { checked -> if (checked) onSelectAll() else onClearSelection() },
                             )
+                            Surface(
+                                shape = RoundedCornerShape(100.dp),
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                            ) {
+                                IconButton(
+                                    onClick = onClearSelection,
+                                    modifier = Modifier.size(48.dp),
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        imageVector = MetrolistIcons.Filled.Close,
+                                        contentDescription = stringResource(Res.string.clear_selection),
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.size(24.dp),
+                                    )
+                                }
+                            }
+                        } else {
+                            actions()
                         }
                     }
-                } else {
-                    actions()
                 }
                 if (selectedCount == 0 && !LocalIsTv.current) {
                     FilledTonalIconToggleButton(

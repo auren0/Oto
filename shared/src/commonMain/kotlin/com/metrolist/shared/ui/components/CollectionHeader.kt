@@ -1,5 +1,11 @@
 package com.metrolist.shared.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +27,10 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -29,12 +39,16 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.go_back
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.motion.UiMotionDefaults
+import com.metrolist.shared.ui.motion.expandIn
+import com.metrolist.shared.ui.motion.rememberUiMotion
+import com.metrolist.shared.ui.motion.shrinkOut
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
-val CollectionHeaderHorizontalPadding = 16.dp
+val CollectionHeaderHorizontalPadding = ScreenContentPadding
 
 internal fun mediumCollectionArtworkSize(
     contentWidth: Dp,
@@ -131,32 +145,50 @@ fun CollectionHeaderNavigation(
     selectionControls: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    val motion = rememberUiMotion()
+    val selecting = selectionControls != null
+    // The selection bar keeps its last content while it slides out.
+    var lastSelectionControls by remember { mutableStateOf(selectionControls) }
+    if (selectionControls != null) lastSelectionControls = selectionControls
+    // The content stays in place; the space of the back row is handed over to the selection bar and back.
+    val contentTop by animateDpAsState(
+        targetValue = if (onBackClick != null && !selecting) 64.dp else 0.dp,
+        animationSpec = motion.spec(UiMotionDefaults.STANDARD_MILLIS),
+        label = "collectionContentTop",
+    )
     Box(Modifier.fillMaxSize()) {
-        if (selectionControls != null) {
-            Column(Modifier.fillMaxSize()) {
-                selectionControls()
-                Box(Modifier.weight(1f).fillMaxWidth()) { content() }
+        Column(Modifier.fillMaxSize()) {
+            AnimatedVisibility(visible = selecting, enter = motion.expandIn, exit = motion.shrinkOut) {
+                lastSelectionControls?.invoke()
             }
-        } else {
-            Box(Modifier.padding(top = if (onBackClick != null) 64.dp else 0.dp)) { content() }
-            if (onBackClick != null) {
-                if (title != null) {
-                    Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.CenterStart) { title() }
-                }
-                DetailBackButton(onBackClick)
-                if (onMoreOptions != null) {
-                    IconButton(
-                        onClick = onMoreOptions,
-                        modifier =
-                            Modifier
-                                .align(
-                                    Alignment.TopEnd,
-                                ).padding(end = 8.dp, top = 8.dp)
-                                .tvFocusHighlight(CircleShape)
-                                .navigationPopupSource(),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+            Box(Modifier.weight(1f).fillMaxWidth().padding(top = contentTop)) { content() }
+        }
+        if (onBackClick != null) {
+            AnimatedVisibility(
+                visible = !selecting,
+                modifier = Modifier.fillMaxSize(),
+                enter = if (motion.enabled) fadeIn(motion.spec(UiMotionDefaults.STANDARD_MILLIS)) else EnterTransition.None,
+                exit = if (motion.enabled) fadeOut(motion.spec(UiMotionDefaults.QUICK_MILLIS)) else ExitTransition.None,
+            ) {
+                Box(Modifier.fillMaxSize()) {
+                    if (title != null) {
+                        Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.CenterStart) { title() }
+                    }
+                    DetailBackButton(onBackClick)
+                    if (onMoreOptions != null) {
+                        IconButton(
+                            onClick = onMoreOptions,
+                            modifier =
+                                Modifier
+                                    .align(
+                                        Alignment.TopEnd,
+                                    ).padding(end = 8.dp, top = 8.dp)
+                                    .tvFocusHighlight(CircleShape)
+                                    .navigationPopupSource(),
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                        }
                     }
                 }
             }
