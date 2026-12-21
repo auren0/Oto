@@ -34,33 +34,25 @@ Everything else, such as YouTube Music playback, the player, lyrics and the Andr
 
 ## Screenshots
 
-Screenshots of Oto are still to be added. Each row names the file the README will use.
+### Android
 
-| Platform | Screen | File | Status |
-| --- | --- | --- | --- |
-| Android | Home | `assets/screenshots/android-home.png` | to add |
-| Android | Library | `assets/screenshots/android-library.png` | to add |
-| Android | Player | `assets/screenshots/android-player.png` | to add |
-| Android | Search | `assets/screenshots/android-search.png` | to add |
-| Android | Queue | `assets/screenshots/android-queue.png` | to add |
-| Android | Settings | `assets/screenshots/android-settings.png` | to add |
-| Desktop | Home | `assets/screenshots/desktop-home.png` | to add |
-| Desktop | Library | `assets/screenshots/desktop-library.png` | to add |
-| Desktop | Player | `assets/screenshots/desktop-player.png` | to add |
-| Desktop | Settings | `assets/screenshots/desktop-settings.png` | to add |
+| Home | Library | Player |
+| :---: | :---: | :---: |
+| <img src="assets/screenshots/android-home.png" alt="Oto on Android: Home" width="250" /> | <img src="assets/screenshots/android-library.png" alt="Oto on Android: Library" width="250" /> | <img src="assets/screenshots/android-player.png" alt="Oto on Android: Player" width="250" /> |
 
-<!--
-<img src="assets/screenshots/android-home.png" alt="Android - Home" width="30%" />
-<img src="assets/screenshots/android-library.png" alt="Android - Library" width="30%" />
-<img src="assets/screenshots/android-player.png" alt="Android - Player" width="30%" />
-<img src="assets/screenshots/android-search.png" alt="Android - Search" width="30%" />
-<img src="assets/screenshots/android-queue.png" alt="Android - Queue" width="30%" />
-<img src="assets/screenshots/android-settings.png" alt="Android - Settings" width="30%" />
-<img src="assets/screenshots/desktop-home.png" alt="Desktop - Home" width="48%" />
-<img src="assets/screenshots/desktop-library.png" alt="Desktop - Library" width="48%" />
-<img src="assets/screenshots/desktop-player.png" alt="Desktop - Player" width="48%" />
-<img src="assets/screenshots/desktop-settings.png" alt="Desktop - Settings" width="48%" />
--->
+| Search | Queue | Settings |
+| :---: | :---: | :---: |
+| <img src="assets/screenshots/android-search.png" alt="Oto on Android: Search" width="250" /> | <img src="assets/screenshots/android-queue.png" alt="Oto on Android: Queue" width="250" /> | <img src="assets/screenshots/android-settings.png" alt="Oto on Android: Settings" width="250" /> |
+
+### Windows
+
+| Home | Library |
+| :---: | :---: |
+| <img src="assets/screenshots/desktop-home.png" alt="Oto on Windows: Home" width="400" /> | <img src="assets/screenshots/desktop-library.png" alt="Oto on Windows: Library" width="400" /> |
+
+| Player | Settings |
+| :---: | :---: |
+| <img src="assets/screenshots/desktop-player.png" alt="Oto on Windows: Player" width="400" /> | <img src="assets/screenshots/desktop-settings.png" alt="Oto on Windows: Settings" width="400" /> |
 
 ## Download
 
