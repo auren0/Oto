@@ -71,6 +71,10 @@ def replace_literals(file, pairs):
     write(path, before, text)
 
 
+# Upstream icon files that no code in the fork uses any more.
+OBSOLETE_ICON_FILES = ["shared/src/commonMain/composeResources/drawable/logo_foreground.xml"]
+
+
 def apply_icons():
     """Copy the icons built by branding/make_icons.py over the upstream ones."""
     overlay = ROOT / "branding" / "overlay"
@@ -87,6 +91,18 @@ def apply_icons():
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
             print(target.relative_to(ROOT).as_posix())
+
+    # The Oto icons are bitmaps. A vector of the same name would clash with them, so it goes.
+    res = ROOT / "androidApp/src/main/res"
+    for source in sorted((overlay / "androidApp/src/main/res/drawable-nodpi").glob("*")):
+        stale = res / "drawable" / f"{source.stem}.xml"
+        if stale.exists():
+            stale.unlink()
+            print(stale.relative_to(ROOT).as_posix(), "(removed)")
+    for relative in OBSOLETE_ICON_FILES:
+        if (ROOT / relative).exists():
+            (ROOT / relative).unlink()
+            print(relative, "(removed)")
 
     # Upstream adds alternate launcher icons from time to time.
     for pattern in (
@@ -136,7 +152,7 @@ def main():
 
     literals = {
         "androidApp/src/main/res/values/colors.xml": [
-            ('name="ic_launcher_background">#111111<', 'name="ic_launcher_background">#1C1B22<'),
+            ('name="ic_launcher_background">#111111<', 'name="ic_launcher_background">#EFE6D6<'),
         ],
         "androidApp/build.gradle.kts": [('applicationId = "com.metrolist.music"', f'applicationId = "{APP_ID}"')],
         f"{android}/utils/ArtistPhotoSaver.kt": quoted('RELATIVE_DIR = "Metrolist"'),

@@ -1,15 +1,25 @@
 #!/usr/bin/env python3
 """Build every app icon in branding/overlay/ from the masters in this folder. Needs Pillow.
 
+Masters (1024 px unless noted):
+  1_foreground.png  the record on a transparent canvas, the adaptive icon foreground
+  2_background.png  the flat background color
+  3_monochrome.png  the record as a one-color mask, the themed icon layer and the shape that alternate icons recolor
+  4_preview.png     the full icon, a rounded square with transparent corners
+  icon-512.png      the same icon at 512 px
+
 Run it after changing a master, then run scripts/rebrand.py to copy the overlay over the project.
+It also writes branding/oto.ico, which scripts/rebrand.py ships as logo.ico.
 """
 
-import re
+import base64
+import io
 import shutil
+import struct
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 BRANDING = Path(__file__).resolve().parent
 ROOT = BRANDING.parent
@@ -20,49 +30,25 @@ DESKTOP = "desktopApp/src/desktopMain/resources"
 SHARED = "shared/src/commonMain/composeResources/drawable"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 
-
-def measure_bars():
-    """The bars of the foreground master as (left, top, right, bottom, color) on a 1024 canvas."""
-    image = Image.open(BRANDING / "1_foreground.png").convert("RGBA")
-    alpha = image.getchannel("A").point(lambda value: 255 if value > 127 else 0)
-    runs = []
-    for x in range(image.width):
-        if alpha.crop((x, 0, x + 1, image.height)).getbbox():
-            if runs and runs[-1][1] == x:
-                runs[-1][1] = x + 1
-            else:
-                runs.append([x, x + 1])
-    bars = []
-    for left, right in runs:
-        _, top, _, bottom = alpha.crop((left, 0, right, image.height)).getbbox()
-        color = "#%02X%02X%02X" % image.getpixel(((left + right) // 2, image.height // 2))[:3]
-        bars.append((left, top, right, bottom, color))
-    return bars
-
-
-BARS = measure_bars()
+FOREGROUND = Image.open(BRANDING / "1_foreground.png").convert("RGBA")
+MONOCHROME = Image.open(BRANDING / "3_monochrome.png").convert("RGBA").getchannel("A")
+PREVIEW = Image.open(BRANDING / "4_preview.png").convert("RGBA")
+STORE = Image.open(BRANDING / "icon-512.png").convert("RGBA")
 BACKGROUND = "#%02X%02X%02X" % Image.open(BRANDING / "2_background.png").convert("RGB").getpixel((512, 512))
-BAR_COLORS = [bar[4] for bar in BARS]
-# The adaptive icon safe zone is a circle of 66dp on the 108dp canvas.
-SAFE_RADIUS = 1024 * 33 / 108
-SAFE = min(
-    1.0,
-    SAFE_RADIUS
-    / max(
-        ((((l + r) / 2 - 512) ** 2 + (max(abs(t + (r - l) / 2 - 512), abs(b - (r - l) / 2 - 512))) ** 2) ** 0.5)
-        + (r - l) / 2
-        for l, t, r, b, _ in BARS
-    ),
+BOX = FOREGROUND.getchannel("A").getbbox()
+DISC = FOREGROUND.crop(BOX)
+SHAPE = MONOCHROME.crop(BOX)
+# The character on the label: the cream pixels of the foreground.
+_red, _green, _blue = DISC.convert("RGB").split()
+KANJI = ImageChops.darker(ImageChops.darker(_red, _green), _blue).point(
+    lambda v: max(0, min(255, (v - 150) * 255 // 70))
 )
-PREVIEW_SCALE = 1.2  # bar size in 4_preview.png relative to the foreground master
-INSET_SCALE = 1.12  # for bitmaps that Android shows with a 12% inset
-SPAN = (BARS[0][0], min(b[1] for b in BARS), BARS[-1][2], max(b[3] for b in BARS))
-
-
-def scaled(scale, size=1024):
-    k = size / 1024
-    for left, top, right, bottom, color in BARS:
-        yield tuple((512 + (v - 512) * scale) * k for v in (left, top, right, bottom)) + (color,)
+# The disc covers this share of the foreground master and of the 4_preview.png icon.
+MASTER_FRACTION = (BOX[2] - BOX[0]) / 1024
+PREVIEW_FRACTION = 0.78125
+# The adaptive icon safe zone is a circle of 66dp on the 108dp canvas.
+SAFE_FRACTION = 66 / 108
+FULL_FRACTION = PREVIEW_FRACTION  # for icons drawn edge to edge, which Android shows inside a 12% inset
 
 
 def out(path):
@@ -109,127 +95,160 @@ def gradient(size, start, end, colors, offsets=None):
     return image.resize((size, size), Image.BICUBIC)
 
 
-def gradient_line(kind):
-    left, top, right, bottom = SPAN
-    if kind == "down":
-        return (512, top), (512, bottom)
-    if kind == "up-right":  # first color at the top right
-        return (right, top), (left, bottom)
-    return (left, top), (right, bottom)
-
-
-def mask(size, scale, only=None):
-    factor = 4
-    image = Image.new("L", (size * factor, size * factor))
-    draw = ImageDraw.Draw(image)
-    for index, (left, top, right, bottom, _) in enumerate(scaled(scale, size * factor)):
-        if only is None or index == only:
-            draw.rounded_rectangle((left, top, right - 1, bottom - 1), (right - left) / 2, fill=255)
-    return image.resize((size, size), Image.LANCZOS)
-
-
-def bars(size, scale, fill=None, shadow=False):
-    """The logo on a transparent canvas. fill: None (master colors), a color, per-bar list or gradient tuple."""
-    result = Image.new("RGBA", (size, size))
-    if shadow:
-        blurred = mask(size, scale).filter(ImageFilter.GaussianBlur(size / 90))
-        layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        layer.putalpha(blurred.point(lambda v: v * 2 // 5))
-        result.alpha_composite(layer, (0, size // 90))
-    if isinstance(fill, tuple):
-        kind, colors = fill
-        start, end = gradient_line(kind)
-        fraction = lambda point: tuple(0.5 + (v - 512) * scale / 1024 for v in point)
-        layer = gradient(size, fraction(start), fraction(end), colors).convert("RGBA")
-        layer.putalpha(mask(size, scale))
-        result.alpha_composite(layer)
-        return result
-    colors = fill if isinstance(fill, list) else [fill] * len(BARS) if fill else BAR_COLORS
-    for index, color in enumerate(colors):
-        layer = Image.new("RGBA", (size, size), rgb(color) + (255,))
-        layer.putalpha(mask(size, scale, index))
-        result.alpha_composite(layer)
-    return result
-
-
-def shape_mask(size, box, radius):
-    factor = 4
-    image = Image.new("L", (size * factor, size * factor))
-    ImageDraw.Draw(image).rounded_rectangle(tuple(v * factor for v in box), radius * factor, fill=255)
-    return image.resize((size, size), Image.LANCZOS)
-
-
-def tile(size, margin=0.0, radius=0.225):
-    """The full icon: rounded dark square with the logo."""
-    inner = round(size * (1 - 2 * margin))
-    image = Image.new("RGBA", (inner, inner), rgb(BACKGROUND) + (255,))
-    image.alpha_composite(bars(inner, PREVIEW_SCALE))
-    image.putalpha(shape_mask(inner, (0, 0, inner, inner), inner * radius))
-    canvas = Image.new("RGBA", (size, size))
-    canvas.paste(image, ((size - inner) // 2,) * 2)
+def place(layer, size, fraction):
+    """The cropped disc layer scaled to a share of a transparent square canvas and centered."""
+    diameter = round(size * fraction)
+    canvas = Image.new(layer.mode, (size, size))
+    canvas.paste(layer.resize((diameter, diameter), Image.LANCZOS), ((size - diameter) // 2,) * 2)
     return canvas
 
 
-def square(size, scale=1.0):
+def full_color(size, fraction):
+    return place(DISC, size, fraction)
+
+
+def gradient_line(kind, fraction):
+    low, high = 0.5 - fraction / 2, 0.5 + fraction / 2
+    if kind == "down":
+        return (0.5, low), (0.5, high)
+    if kind == "up-right":  # first color at the top right
+        return (high, low), (low, high)
+    return (low, low), (high, high)
+
+
+def luminance(color):
+    channels = [v / 255 for v in rgb(color)]
+    channels = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+
+def contrast(a, b):
+    high, low = max(a, b), min(a, b)
+    return (high + 0.05) / (low + 0.05)
+
+
+def stops(fill):
+    return fill[1] if isinstance(fill, tuple) else fill if isinstance(fill, list) else [fill]
+
+
+def kanji_color(name, fill):
+    """None when the character that the record mask cuts out shows its backdrop well enough, else black or white."""
+    if isinstance(fill, list):
+        return None
+    backdrop = background(name, 64)
+    kanji = place(KANJI, 64, 0.78).point(lambda v: 255 if v > 127 else 0)
+    pixels = [p for p, m in zip(backdrop.getdata(), kanji.getdata()) if m]
+    mean = tuple(sum(p[i] for p in pixels) // max(1, len(pixels)) for i in range(3))
+    lb = luminance("#%02X%02X%02X" % mean)
+    lf = sum(luminance(c) for c in stops(fill)) / len(stops(fill))
+    if contrast(lf, lb) >= 3.2:
+        return None
+    return BLACK if contrast(lf, 0) > contrast(lf, 1) else WHITE
+
+
+def recolored(size, fraction, fill, shadow=False, kanji=None):
+    """The record as a one-color mask filled with a color, a gradient tuple or a list of vertical stripes."""
+    mask = place(SHAPE, size, fraction)
+    if isinstance(fill, tuple):
+        kind, colors = fill
+        start, end = gradient_line(kind, fraction)
+        layer = gradient(size, start, end, colors).convert("RGBA")
+    elif isinstance(fill, list):
+        layer = Image.new("RGBA", (size, size))
+        low = round(size * (0.5 - fraction / 2))
+        width = size * fraction / len(fill)
+        for index, color in enumerate(fill):
+            left = low + round(index * width)
+            right = low + round((index + 1) * width) if index + 1 < len(fill) else size
+            layer.paste(rgb(color) + (255,), (left, 0, right, size))
+    else:
+        layer = Image.new("RGBA", (size, size), rgb(fill) + (255,))
+    layer.putalpha(mask)
+    result = Image.new("RGBA", (size, size))
+    if kanji:
+        letters = Image.new("RGBA", (size, size), rgb(kanji) + (255,))
+        letters.putalpha(place(KANJI, size, fraction))
+        result.alpha_composite(letters)
+    if shadow:
+        blurred = mask.filter(ImageFilter.GaussianBlur(size / 90))
+        glow = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        glow.putalpha(blurred.point(lambda v: v * 2 // 5))
+        result.alpha_composite(glow, (0, max(1, size // 90)))
+    result.alpha_composite(layer)
+    return result
+
+
+def tile(size):
+    """The full icon: a rounded square with transparent corners."""
+    return (STORE if size == 512 else PREVIEW).resize((size, size), Image.LANCZOS)
+
+
+def round_tile(size):
+    mask = Image.new("L", (size * 4, size * 4))
+    ImageDraw.Draw(mask).ellipse((0, 0, size * 4 - 1, size * 4 - 1), fill=255)
     image = Image.new("RGBA", (size, size), rgb(BACKGROUND) + (255,))
-    image.alpha_composite(bars(size, scale))
+    image.alpha_composite(full_color(size, 0.74))
+    image.putalpha(mask.resize((size, size), Image.LANCZOS))
+    return image
+
+
+def square(size, fraction=PREVIEW_FRACTION):
+    """The full icon without transparency, for stores and iOS."""
+    image = Image.new("RGBA", (size, size), rgb(BACKGROUND) + (255,))
+    image.alpha_composite(full_color(size, fraction))
     return image.convert("RGB")
 
 
-def bar_path(left, top, right, bottom):
-    r = (right - left) / 2
+def png_bytes(image):
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG", optimize=True)
+    return buffer.getvalue()
+
+
+def circle(cx, cy, r):
+    return f"M{cx - r:g},{cy:g} a{r:g},{r:g} 0 1 0 {2 * r:g},0 a{r:g},{r:g} 0 1 0 {-2 * r:g},0 Z"
+
+
+def notification():
+    """A 24dp status bar silhouette of the record: disc, groove, label and spindle hole, even-odd filled."""
+    path = " ".join(circle(12, 12, r) for r in (10, 7.8, 6.4, 1.4))
     return (
-        f"M{left:.1f},{top + r:.1f} a{r:.1f},{r:.1f} 0 0 1 {2 * r:.1f},0 V{bottom - r:.1f} "
-        f"a{r:.1f},{r:.1f} 0 0 1 {-2 * r:.1f},0 Z"
-    )
-
-
-def vector(scale, fill=None, dp=108, viewport=1024):
-    shift = (viewport - 1024) / 2
-    paths = [bar_path(*(v + shift for v in bar[:4])) for bar in scaled(scale)]
-    head = (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
-        + ('    xmlns:aapt="http://schemas.android.com/aapt"\n' if isinstance(fill, tuple) else "")
-        + f'    android:width="{dp}dp"\n    android:height="{dp}dp"\n'
-        f'    android:viewportWidth="{viewport:g}"\n    android:viewportHeight="{viewport:g}">\n'
+        '    android:width="24dp"\n    android:height="24dp"\n'
+        '    android:viewportWidth="24"\n    android:viewportHeight="24">\n'
+        f'    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="{path}" />\n'
+        "</vector>\n"
     )
-    if isinstance(fill, tuple):
-        kind, colors = fill
-        (x0, y0), (x1, y1) = (
-            tuple(512 + (v - 512) * scale + shift for v in point) for point in gradient_line(kind)
-        )
-        items = "".join(
-            f'                <item android:color="{color}" android:offset="{offset:g}" />\n'
-            for color, offset in zip(colors, even(colors))
-        )
-        body = (
-            f'    <path android:pathData="{" ".join(paths)}">\n'
-            '        <aapt:attr name="android:fillColor">\n'
-            f'            <gradient android:type="linear" android:startX="{x0:.0f}" android:startY="{y0:.0f}"\n'
-            f'                android:endX="{x1:.0f}" android:endY="{y1:.0f}">\n'
-            f"{items}            </gradient>\n        </aapt:attr>\n    </path>\n"
-        )
-    else:
-        colors = fill if isinstance(fill, list) else [fill] * len(BARS) if fill else BAR_COLORS
-        body = "".join(
-            f'    <path android:fillColor="{color}" android:pathData="{path}" />\n'
-            for color, path in zip(colors, paths)
-        )
-    return head + body + "</vector>\n"
 
 
-def svg(scale, fill=None, background=None, radius=0, size=1024):
-    colors = [fill] * len(BARS) if fill else BAR_COLORS
-    body = f'<rect width="1024" height="1024" rx="{radius}" fill="{background}"/>' if background else ""
-    body += "".join(
-        f'<rect x="{l:.1f}" y="{t:.1f}" width="{r - l:.1f}" height="{b - t:.1f}" rx="{(r - l) / 2:.1f}" fill="{c}"/>'
-        for (l, t, r, b, _), c in zip(scaled(scale), colors)
+def svg(image, size=1024):
+    """The icon as an SVG that carries the artwork as an embedded PNG."""
+    data = base64.b64encode(png_bytes(image)).decode("ascii")
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{size}" '
+        f'height="{size}" viewBox="0 0 {size} {size}"><image width="{size}" height="{size}" '
+        f'xlink:href="data:image/png;base64,{data}"/></svg>\n'
     )
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 1024 1024">{body}</svg>\n'
 
 
-# Alternate launcher icons keep their upstream backgrounds and ids and take the Oto logo.
+def write_ico(path, sizes):
+    """A Windows icon with PNG entries. Small sizes show the bare record, which stays sharp in the tray."""
+    entries = []
+    for size in sizes:
+        image = full_color(size, 0.96) if size <= 32 else tile(size)
+        entries.append((size, png_bytes(image)))
+    header = struct.pack("<HHH", 0, 1, len(entries))
+    offset = 6 + 16 * len(entries)
+    directory = b""
+    body = b""
+    for size, data in entries:
+        directory += struct.pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(data), offset + len(body))
+        body += data
+    path.write_bytes(header + directory + body)
+
+
+# Alternate launcher icons keep their upstream backgrounds, ids and color schemes and take the Oto record.
 WHITE = "#FFFFFF"
 BLACK = "#000000"
 VARIANTS = {
@@ -296,72 +315,90 @@ def background(name, size):
     return gradient(size, start, end, colors, offsets)
 
 
-def variant_art(name, size, scale):
-    fill = VARIANTS[name]
-    return bars(size, scale, fill, name in SHADOWED)
+def variant_art(name, size, fraction):
+    return recolored(size, fraction, VARIANTS[name], name in SHADOWED, KANJI_COLORS[name])
 
 
-def variant_full(name, size, scale):
+def variant_full(name, size, fraction):
     image = background(name, size).convert("RGBA")
-    image.alpha_composite(variant_art(name, size, scale))
+    image.alpha_composite(variant_art(name, size, fraction))
     return image.convert("RGB")
+
+
+# Variants whose background is too close to their fill color show the character in black or white instead.
+KANJI_COLORS = {name: kanji_color(name, fill) for name, fill in VARIANTS.items()}
+
+
+def raster(path, image):
+    """Write a bitmap drawable. Vector drawables of the same name in the project are removed by rebrand.py."""
+    if path.endswith(".webp"):
+        image.save(out(path), lossless=True)
+    else:
+        image.save(out(path))
 
 
 def android():
     for density, size in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
-        tile(size, margin=0.04).save(out(f"{RES}/mipmap-{density}/ic_launcher.png"))
-        tile(size, margin=0.02, radius=0.5).save(out(f"{RES}/mipmap-{density}/ic_launcher_round.png"))
-    write_text(f"{RES}/drawable/ic_launcher_foreground.xml", vector(SAFE))
-    write_text(f"{RES}/drawable/ic_launcher_monochrome.xml", vector(SAFE, WHITE))
-    # 24dp status bar icon: a white silhouette with 2dp of padding.
-    width = SPAN[2] - SPAN[0]
-    write_text(f"{RES}/drawable/ic_notification.xml", vector(1.0, WHITE, dp=24, viewport=width * 24 / 20))
+        tile(size).save(out(f"{RES}/mipmap-{density}/ic_launcher.png"))
+        round_tile(size).save(out(f"{RES}/mipmap-{density}/ic_launcher_round.png"))
+    nodpi = f"{RES}/drawable-nodpi"
+    full_color(432, SAFE_FRACTION).save(out(f"{nodpi}/ic_launcher_foreground.png"))
+    recolored(432, SAFE_FRACTION, WHITE).save(out(f"{nodpi}/ic_launcher_monochrome.png"))
+    write_text(f"{RES}/drawable/ic_notification.xml", notification())
     for name in ("gradient", "train"):
-        write_text(f"{RES}/drawable/app_icon_{name}_monochrome.xml", vector(SAFE * 0.9, WHITE))
+        recolored(432, SAFE_FRACTION * 0.9, WHITE).save(out(f"{nodpi}/app_icon_{name}_monochrome.png"))
+    # The Android TV banner is 320x180.
+    banner = Image.new("RGB", (320, 180), rgb(BACKGROUND))
+    banner.paste(full_color(144, 0.9), (88, 18), full_color(144, 0.9))
+    banner.save(out(f"{RES}/mipmap-xhdpi/tv_banner.png"))
 
     for name in VARIANTS:
         adaptive = ROOT / RES / f"drawable/app_icon_{name}_adaptive_foreground.xml"
-        if adaptive.exists() and "<inset" not in adaptive.read_text(encoding="utf-8"):
-            write_text(f"{RES}/drawable/{adaptive.name}", vector(SAFE, VARIANTS[name]))
-        if (ROOT / RES / f"drawable/app_icon_{name}_foreground.xml").exists():
-            write_text(f"{RES}/drawable/app_icon_{name}_foreground.xml", vector(INSET_SCALE, VARIANTS[name]))
-        foreground = f"{RES}/drawable-nodpi/app_icon_{name}_foreground.webp"
-        if (ROOT / foreground).exists():
-            if name.startswith("neural"):  # these foregrounds are full-bleed artwork
-                image = variant_full(name, 512, INSET_SCALE)
-            else:
-                image = variant_art(name, 512, INSET_SCALE)
-            image.save(out(foreground), lossless=True)
-        full = f"{RES}/drawable-nodpi/app_icon_{name}_full.webp"
-        if (ROOT / full).exists():
-            variant_full(name, 512, INSET_SCALE).save(out(full), lossless=True)
+        adaptive_webp = ROOT / RES / f"drawable-nodpi/app_icon_{name}_adaptive_foreground.webp"
+        if (adaptive.exists() and "<inset" not in adaptive.read_text(encoding="utf-8")) or adaptive_webp.exists():
+            raster(f"{nodpi}/app_icon_{name}_adaptive_foreground.webp", variant_art(name, 432, SAFE_FRACTION))
+        for folder in ("drawable", "drawable-nodpi"):
+            for suffix in ("xml", "webp"):
+                if (ROOT / RES / f"{folder}/app_icon_{name}_foreground.{suffix}").exists():
+                    if name.startswith("neural"):  # these foregrounds are full-bleed artwork
+                        image = variant_full(name, 512, FULL_FRACTION)
+                    else:
+                        image = variant_art(name, 512, FULL_FRACTION)
+                    raster(f"{nodpi}/app_icon_{name}_foreground.webp", image)
+        if (ROOT / RES / f"drawable-nodpi/app_icon_{name}_full.webp").exists():
+            raster(f"{nodpi}/app_icon_{name}_full.webp", variant_full(name, 512, FULL_FRACTION))
 
 
 def ios():
-    square(1024, PREVIEW_SCALE).save(out(f"{XCASSETS}/AppIcon.appiconset/AppIcon.png"))
+    square(1024).save(out(f"{XCASSETS}/AppIcon.appiconset/AppIcon.png"))
     for name in VARIANTS:
-        variant_full(name, 1024, 1.1).save(out(f"{XCASSETS}/{name.upper()}.appiconset/AppIcon.png"))
+        variant_full(name, 1024, FULL_FRACTION).save(out(f"{XCASSETS}/{name.upper()}.appiconset/AppIcon.png"))
 
 
 def desktop_and_store():
     for path in (f"{DESKTOP}/logo.png", f"{DESKTOP}/logo_dark.png", f"{SHARED}/logo.png", "flatpak/com.metrolist.desktop.png"):
-        tile(512).save(out(path))
+        STORE.save(out(path))
+    write_ico(BRANDING / "oto.ico", (16, 24, 32, 48, 64, 128, 256))
     shutil.copyfile(BRANDING / "oto.ico", out(f"{DESKTOP}/logo.ico"))
     # macOS icons keep a transparent margin around the rounded square.
-    tile(1024, margin=100 / 1024).save(out(f"{DESKTOP}/logo.icns"))
+    mac = Image.new("RGBA", (1024, 1024))
+    mac.paste(PREVIEW.resize((824, 824), Image.LANCZOS), (100, 100))
+    mac.save(out(f"{DESKTOP}/logo.icns"))
     for path in (f"{DESKTOP}/logo.svg", "flatpak/com.metrolist.desktop.svg"):
-        write_text(path, svg(PREVIEW_SCALE, background=BACKGROUND, radius=230))
-    write_text(f"{SHARED}/logo_foreground.xml", vector(SAFE, WHITE))
+        write_text(path, svg(PREVIEW))
     for path in ("assets/ic_launcher-playstore.png", "fastlane/metadata/android/en-US/images/icon.png"):
-        square(512, PREVIEW_SCALE).save(out(path))
+        square(512).save(out(path))
     for folder, fill, color in (
         ("gradient/dark", "#7BA0FF", BLACK),
         ("gradient/light", "#7BA0FF", WHITE),
         ("train/black", WHITE, BLACK),
         ("train/white", BLACK, WHITE),
     ):
-        write_text(f"assets/app-icons/{folder}/foreground.svg", svg(1.1, fill))
-        write_text(f"assets/app-icons/{folder}/full.svg", svg(1.1, fill, color))
+        art = recolored(512, FULL_FRACTION, fill)
+        flat = Image.new("RGBA", (512, 512), rgb(color) + (255,))
+        flat.alpha_composite(art)
+        write_text(f"assets/app-icons/{folder}/foreground.svg", svg(art, 512))
+        write_text(f"assets/app-icons/{folder}/full.svg", svg(flat, 512))
 
 
 def main():
@@ -369,7 +406,8 @@ def main():
     android()
     ios()
     desktop_and_store()
-    print(f"{sum(1 for p in OVERLAY.rglob('*') if p.is_file())} files, safe scale {SAFE:.3f}")
+    print(f"{sum(1 for p in OVERLAY.rglob('*') if p.is_file())} files, background {BACKGROUND}")
+    print("character recolored for contrast:", {k: v for k, v in KANJI_COLORS.items() if v})
 
 
 if __name__ == "__main__":
