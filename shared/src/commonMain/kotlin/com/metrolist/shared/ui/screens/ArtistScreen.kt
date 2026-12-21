@@ -167,6 +167,7 @@ import com.metrolist.shared.ui.components.ListItemTitle
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.ScreenContentPadding
 import com.metrolist.shared.ui.components.ScreenContentPaddingWide
+import com.metrolist.shared.ui.components.SectionPlateInset
 import com.metrolist.shared.ui.components.SectionTitle
 import com.metrolist.shared.ui.components.SubscribeConfetti
 import com.metrolist.shared.ui.components.VideoShelf
@@ -897,7 +898,12 @@ private fun LazyListScope.renderArtistSections(
                             }
                         SectionTitle(
                             title = sectionTitle,
-                            modifier = Modifier.padding(horizontal = screenContentPadding(isWide)),
+                            modifier =
+                                Modifier.padding(
+                                    horizontal =
+                                        screenContentPadding(isWide) -
+                                            if (browseId != null && onBrowse != null) SectionPlateInset else 0.dp,
+                                ),
                             seeAllLabel = stringResource(Res.string.see_all),
                             showSeeAllLabel = false,
                             onClick =

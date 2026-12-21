@@ -104,6 +104,7 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.DesktopHorizontalScrollControls
 import com.metrolist.shared.ui.components.GenreCard
+import com.metrolist.shared.ui.components.SectionPlateInset
 import com.metrolist.shared.ui.components.SectionTitle
 import com.metrolist.shared.ui.components.SpeedDialGrid
 import com.metrolist.shared.ui.components.VideoShelf
@@ -732,41 +733,40 @@ private fun HomeShelfHeader(
             }
         }
     val isLibraryAlbums = shelf.headerAction == HomeShelfHeaderAction.LIBRARY && shelf.browseId?.startsWith("FEmusic_library") == true
+    val onHeaderClick: (() -> Unit)? =
+        if (shelf.items.isNotEmpty() || shelf.headerAction == HomeShelfHeaderAction.BROWSE || isLibraryAlbums) {
+            when (shelf.headerNavigationAction(onLocalShelfClick != null)) {
+                HomeShelfHeaderAction.BROWSE -> {
+                    shelf.browseId?.takeIf(String::isNotBlank)?.let { id ->
+                        { onItemClick(BrowseItem(id, shelf.title, params = shelf.params)) }
+                    }
+                }
+
+                HomeShelfHeaderAction.LIBRARY -> {
+                    onLibraryClick?.let { click -> { click(LibraryFilterType.ALBUMS.takeIf { isLibraryAlbums }) } }
+                }
+
+                HomeShelfHeaderAction.LOCAL -> {
+                    onLocalShelfClick?.let { click -> { click(shelf) } }
+                }
+
+                else -> {
+                    null
+                }
+            }
+        } else {
+            null
+        }
+    // A clickable header draws a plate with its own inner padding, so the plate starts that much closer to the edge.
+    val headerSide = screenContentPadding(isWide) - if (onHeaderClick != null) SectionPlateInset else 0.dp
     SectionTitle(
         title = shelf.headerTitle ?: shelf.title,
         label = shelf.label,
         thumbnailUrl = shelf.thumbnail,
         isArtistEndpoint = shelf.headerArtistId != null,
         artworkSeed = shelf.headerArtistId.orEmpty(),
-        modifier =
-            Modifier.padding(
-                start = screenContentPadding(isWide),
-                end = screenContentPadding(isWide) - if (isWide) 8.dp else 4.dp,
-            ),
-        onClick =
-            if (shelf.items.isNotEmpty() || shelf.headerAction == HomeShelfHeaderAction.BROWSE || isLibraryAlbums) {
-                when (shelf.headerNavigationAction(onLocalShelfClick != null)) {
-                    HomeShelfHeaderAction.BROWSE -> {
-                        shelf.browseId?.takeIf(String::isNotBlank)?.let { id ->
-                            { onItemClick(BrowseItem(id, shelf.title, params = shelf.params)) }
-                        }
-                    }
-
-                    HomeShelfHeaderAction.LIBRARY -> {
-                        onLibraryClick?.let { click -> { click(LibraryFilterType.ALBUMS.takeIf { isLibraryAlbums }) } }
-                    }
-
-                    HomeShelfHeaderAction.LOCAL -> {
-                        onLocalShelfClick?.let { click -> { click(shelf) } }
-                    }
-
-                    else -> {
-                        null
-                    }
-                }
-            } else {
-                null
-            },
+        modifier = Modifier.padding(start = headerSide, end = headerSide),
+        onClick = onHeaderClick,
         playAllLabel = stringResource(Res.string.artist_play_all),
         onPlayAllClick =
             onPlaySongs?.takeIf { shelf.headerAction == HomeShelfHeaderAction.PLAY_ALL && songs.isNotEmpty() }?.let { play ->

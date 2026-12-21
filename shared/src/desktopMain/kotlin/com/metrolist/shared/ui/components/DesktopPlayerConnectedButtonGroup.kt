@@ -2,7 +2,6 @@
 
 package com.metrolist.shared.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -44,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -85,6 +82,7 @@ import com.metrolist.shared.generated.resources.video_viewer
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.icons.MenuOutlineIcons
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.currentAppLocaleList
@@ -462,33 +460,34 @@ fun DesktopPlayerConnectedButtonGroup(
                             val overflowIndex = (index - lastVisibleIndex - 1).coerceAtLeast(0)
                             val overflowCount = (actions.size - lastVisibleIndex - 1).coerceAtLeast(1)
                             val shape = MenuDefaults.itemShape(overflowIndex, overflowCount).shape
-                            // The wrapper owns the padding, the background and the clip, and the item fills it with the same
-                            // shape, so the background, the hover highlight and the press ripple share one set of bounds.
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 8.dp, vertical = 2.dp)
-                                    .clip(shape)
-                                    .background(MenuDefaults.groupStandardContainerColor),
-                            ) {
-                                DropdownMenuItem(
-                                    shape = shape,
-                                    modifier = Modifier.fillMaxWidth().clip(shape),
-                                    text = { Text(action.contentDescription) },
-                                    leadingIcon = { Icon(action.icon, null) },
-                                    trailingContent = {
-                                        when {
-                                            action.trailingText != null -> Text(action.trailingText)
-                                            action.checked == true -> Icon(MetrolistIcons.Default.Check, null)
+                            // One shape clips first, so the background, the hover and press tint and the ripple of an
+                            // entry all share the same bounds.
+                            PlateMenuItem(
+                                text = action.contentDescription,
+                                icon = menuOutlineIcon(action.icon),
+                                shape = shape,
+                                restColor = MenuDefaults.groupStandardContainerColor,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                enabled = action.enabled,
+                                trailing =
+                                    when {
+                                        action.trailingText != null -> {
+                                            { Text(action.trailingText) }
+                                        }
+
+                                        action.checked == true -> {
+                                            { Icon(MenuOutlineIcons.Checkmark, null, Modifier.size(24.dp)) }
+                                        }
+
+                                        else -> {
+                                            null
                                         }
                                     },
-                                    onClick = {
-                                        action.onClick()
-                                        menu.dismiss()
-                                    },
-                                    enabled = action.enabled,
-                                )
-                            }
+                                onClick = {
+                                    action.onClick()
+                                    menu.dismiss()
+                                },
+                            )
                         },
                     )
                 }

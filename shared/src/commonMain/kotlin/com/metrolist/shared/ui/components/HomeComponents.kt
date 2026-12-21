@@ -2,7 +2,6 @@
 
 package com.metrolist.shared.ui.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,7 +26,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -86,7 +84,9 @@ fun SectionTitle(
     isWide: Boolean = false,
 ) {
     val titleStyle = if (isWide) MaterialTheme.typography.headlineMediumEmphasized else MaterialTheme.typography.headlineSmallEmphasized
-    val rowHeight = if (isWide || label != null) 60.dp else 50.dp
+    // One height for every header, so a subtitle or a thumbnail does not make its plate taller than the others.
+    val rowHeight = 60.dp
+    val seeAll = seeAllLabel ?: stringResource(Res.string.see_all)
 
     Row(
         modifier =
@@ -95,11 +95,10 @@ fun SectionTitle(
                 .heightIn(min = rowHeight)
                 .then(
                     if (onClick != null) {
-                        Modifier.clip(RoundedCornerShape(12.dp)).clickable(
-                            role = Role.Button,
-                            onClickLabel = seeAllLabel ?: stringResource(Res.string.see_all),
-                            onClick = onClick,
-                        )
+                        // The padding sits inside the plate, so the text and the arrow keep their distance from its edges.
+                        Modifier
+                            .plateInteraction(RoundedCornerShape(12.dp), onClick, onClickLabel = seeAll)
+                            .padding(horizontal = SectionPlateInset)
                     } else {
                         Modifier
                     },

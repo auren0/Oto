@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -22,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +39,7 @@ import com.metrolist.shared.generated.resources.video_viewer
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.icons.MenuOutlineIcons
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -225,44 +223,14 @@ fun PlayerConnectedButtonGroup(
                 menuContent = {
                     // The menu draws an app surface, so take the accent from the app theme.
                     PlayerControlColors {
-                        val isChecked = action.checked == true
-                        val activeColor = MaterialTheme.colorScheme.primary
-                        val defaultColor = MaterialTheme.colorScheme.onSurface
-                        val itemShape = RoundedCornerShape(8.dp)
-                        DropdownMenuItem(
-                            // The item draws its own highlight with this shape, so the clip must not differ from it.
-                            shape = itemShape,
-                            modifier =
-                                Modifier
-                                    .widthIn(min = 180.dp)
-                                    .padding(horizontal = 4.dp, vertical = 2.dp)
-                                    .clip(itemShape),
-                            leadingIcon = {
-                                Icon(
-                                    action.icon,
-                                    contentDescription = null,
-                                    tint =
-                                        if (isChecked) {
-                                            activeColor
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        },
-                                )
-                            },
-                            text = {
-                                Text(
-                                    action.contentDescription,
-                                    color = if (isChecked) activeColor else defaultColor,
-                                    fontWeight =
-                                        if (isChecked) {
-                                            FontWeight.SemiBold
-                                        } else {
-                                            FontWeight.Normal
-                                        },
-                                )
-                            },
-                            trailingContent =
-                                if (isChecked || action.trailingText != null) {
+                        PlateMenuItem(
+                            text = action.contentDescription,
+                            icon = menuOutlineIcon(action.icon),
+                            selected = action.checked == true,
+                            enabled = action.enabled,
+                            modifier = Modifier.widthIn(min = 180.dp).padding(horizontal = 4.dp, vertical = 2.dp),
+                            trailing =
+                                if (action.checked == true || action.trailingText != null) {
                                     @Composable {
                                         Row(
                                             verticalAlignment = Alignment.CenterVertically,
@@ -272,16 +240,14 @@ fun PlayerConnectedButtonGroup(
                                                 Text(
                                                     action.trailingText,
                                                     style = MaterialTheme.typography.labelMedium,
-                                                    color = activeColor,
                                                     fontWeight = FontWeight.Bold,
                                                 )
                                             }
-                                            if (isChecked) {
+                                            if (action.checked == true) {
                                                 Icon(
-                                                    MetrolistIcons.Default.Check,
+                                                    MenuOutlineIcons.Checkmark,
                                                     contentDescription = stringResource(Res.string.active),
-                                                    tint = activeColor,
-                                                    modifier = Modifier.size(18.dp),
+                                                    modifier = Modifier.size(24.dp),
                                                 )
                                             }
                                         }
@@ -290,7 +256,6 @@ fun PlayerConnectedButtonGroup(
                                     null
                                 },
                             onClick = { action.onClick() },
-                            enabled = action.enabled,
                         )
                     }
                 },
