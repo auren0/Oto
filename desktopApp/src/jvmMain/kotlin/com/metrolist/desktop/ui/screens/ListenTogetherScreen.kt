@@ -12,6 +12,7 @@ import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.ui.screens.settings.ListenTogetherSettingsContent
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import com.metrolist.shared.ui.navigation.Screen
 import kotlinx.coroutines.launch
 import com.metrolist.shared.ui.listentogether.ListenTogetherScreen as SharedListenTogetherScreen
@@ -28,19 +29,27 @@ fun ListenTogetherScreen(manager: ListenTogetherManager) {
         return
     }
 
-    if (showSettings) {
-        ListenTogetherSettingsContent(
-            manager = manager,
-            onNavigateBack = { showSettings = false },
-        )
-    } else {
-        SharedListenTogetherScreen(
-            manager = manager,
-            initialRoomCode = DesktopNavigation.listenTogetherRoomCode,
-            onNavigateBack = null,
-            onNavigateToSettings = { showSettings = true },
-            onCopyText = { _, text -> AppState.copyToClipboard(text) },
-            onEventMessage = { message, _ -> AppState.scope.launch { AppState.snackbarHostState.showSnackbar(message) } },
-        )
+    PredictiveNavigationContent(
+        targetState = showSettings,
+        previousState = false,
+        backEnabled = showSettings,
+        onBack = { showSettings = false },
+        isPop = !showSettings,
+    ) { settingsShown ->
+        if (settingsShown) {
+            ListenTogetherSettingsContent(
+                manager = manager,
+                onNavigateBack = { showSettings = false },
+            )
+        } else {
+            SharedListenTogetherScreen(
+                manager = manager,
+                initialRoomCode = DesktopNavigation.listenTogetherRoomCode,
+                onNavigateBack = null,
+                onNavigateToSettings = { showSettings = true },
+                onCopyText = { _, text -> AppState.copyToClipboard(text) },
+                onEventMessage = { message, _ -> AppState.scope.launch { AppState.snackbarHostState.showSnackbar(message) } },
+            )
+        }
     }
 }

@@ -12,7 +12,7 @@ import com.metrolist.shared.ui.listentogether.ListenTogetherLogsScreen
 import com.metrolist.shared.ui.listentogether.ListenTogetherScreen
 import com.metrolist.shared.ui.listentogether.ListenTogetherServerScreen
 import com.metrolist.shared.ui.listentogether.ListenTogetherSettingsScreen
-import com.metrolist.shared.ui.navigation.NavigationBackHandler
+import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 
 private enum class ListenTogetherPage { ROOM, SETTINGS, SERVER, BLOCKED_USERS, LOGS }
 
@@ -35,55 +35,67 @@ internal fun MobileListenTogetherScreen(
             else -> ListenTogetherPage.ROOM
         }
     var page by remember(manager, initialRoomCode, initialSettings, initialBlockedUsers) { mutableStateOf(rootPage) }
+    var popping by remember { mutableStateOf(false) }
+    val openPage = { target: ListenTogetherPage ->
+        popping = false
+        page = target
+    }
     val back = {
-        when {
-            initialBlockedUsers && page == ListenTogetherPage.BLOCKED_USERS -> onBack()
-            page == ListenTogetherPage.ROOM -> onBack()
-            page == ListenTogetherPage.SETTINGS -> if (initialSettings) onBack() else page = ListenTogetherPage.ROOM
-            else -> page = ListenTogetherPage.SETTINGS
+        if (page == rootPage) {
+            onBack()
+        } else {
+            popping = true
+            page = if (page == ListenTogetherPage.SETTINGS) ListenTogetherPage.ROOM else ListenTogetherPage.SETTINGS
         }
     }
-    NavigationBackHandler(enabled = page != rootPage, onBack = back)
-    when (page) {
-        ListenTogetherPage.ROOM -> {
-            ListenTogetherScreen(
-                manager = manager,
-                onNavigateBack = back,
-                onNavigateToSettings = { page = ListenTogetherPage.SETTINGS },
-                onCopyText = onCopyText,
-                onEventMessage = { message, _ -> onMessage(message) },
-                bottomInset = bottomInset,
-                initialRoomCode = initialRoomCode,
-            )
-        }
+    PredictiveNavigationContent(
+        targetState = page,
+        previousState = if (page == ListenTogetherPage.SETTINGS) ListenTogetherPage.ROOM else ListenTogetherPage.SETTINGS,
+        backEnabled = page != rootPage,
+        onBack = back,
+        isPop = popping,
+    ) { shown ->
+        when (shown) {
+            ListenTogetherPage.ROOM -> {
+                ListenTogetherScreen(
+                    manager = manager,
+                    onNavigateBack = back,
+                    onNavigateToSettings = { openPage(ListenTogetherPage.SETTINGS) },
+                    onCopyText = onCopyText,
+                    onEventMessage = { message, _ -> onMessage(message) },
+                    bottomInset = bottomInset,
+                    initialRoomCode = initialRoomCode,
+                )
+            }
 
-        ListenTogetherPage.SETTINGS -> {
-            ListenTogetherSettingsScreen(
-                manager = manager,
-                onNavigateBack = back,
-                onNavigateToServer = { page = ListenTogetherPage.SERVER },
-                onNavigateToBlockedUsers = { page = ListenTogetherPage.BLOCKED_USERS },
-                onNavigateToLogs = { page = ListenTogetherPage.LOGS },
-                bottomInset = bottomInset,
-            )
-        }
+            ListenTogetherPage.SETTINGS -> {
+                ListenTogetherSettingsScreen(
+                    manager = manager,
+                    onNavigateBack = back,
+                    onNavigateToServer = { openPage(ListenTogetherPage.SERVER) },
+                    onNavigateToBlockedUsers = { openPage(ListenTogetherPage.BLOCKED_USERS) },
+                    onNavigateToLogs = { openPage(ListenTogetherPage.LOGS) },
+                    bottomInset = bottomInset,
+                )
+            }
 
-        ListenTogetherPage.SERVER -> {
-            ListenTogetherServerScreen(manager, back, bottomInset)
-        }
+            ListenTogetherPage.SERVER -> {
+                ListenTogetherServerScreen(manager, back, bottomInset)
+            }
 
-        ListenTogetherPage.BLOCKED_USERS -> {
-            ListenTogetherBlockedUsersScreen(manager, back, bottomInset)
-        }
+            ListenTogetherPage.BLOCKED_USERS -> {
+                ListenTogetherBlockedUsersScreen(manager, back, bottomInset)
+            }
 
-        ListenTogetherPage.LOGS -> {
-            ListenTogetherLogsScreen(
-                manager = manager,
-                onNavigateBack = back,
-                onCopyText = onCopyText,
-                onShareText = onShareText,
-                bottomInset = bottomInset,
-            )
+            ListenTogetherPage.LOGS -> {
+                ListenTogetherLogsScreen(
+                    manager = manager,
+                    onNavigateBack = back,
+                    onCopyText = onCopyText,
+                    onShareText = onShareText,
+                    bottomInset = bottomInset,
+                )
+            }
         }
     }
 }
