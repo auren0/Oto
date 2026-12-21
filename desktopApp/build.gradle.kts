@@ -965,3 +965,4 @@ afterEvaluate {
 
 apply(from = "packaging-integrity.gradle.kts")
 apply(from = "packaging-launchers.gradle.kts")
+apply(from = "packaging-login-helper.gradle.kts")
