@@ -34,7 +34,7 @@ Install Android SDK Platform 37.2, as required by the Android modules and Naviga
 adb install -r androidApp/build/outputs/apk/standard/debug/androidApp-standard-debug.apk
 ```
 
-Use a connected device or booted emulator running Android 7 or later. Releases use one universal APK; ABI splits are unsupported.
+Use a connected device or booted emulator running Android 7 or later. Oto release builds are split by ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) and have no universal APK. To sign a local release build, put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in an untracked `keystore.properties` in the project root; without it, or the `KEYSTORE_*` environment variables, the release APK stays unsigned.
 
 Debug APKs include unshrunk code and debugging dependencies, so compare release APKs when measuring shipped size. Incremental ZIP packaging can retain unused bytes; delete the APK output directory and package again before comparing sizes.
 
