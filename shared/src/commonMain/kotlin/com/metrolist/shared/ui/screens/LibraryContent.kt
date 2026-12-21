@@ -56,7 +56,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -166,6 +165,7 @@ import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.listRowBleed
 import com.metrolist.shared.ui.components.menuAnchorSemantics
 import com.metrolist.shared.ui.components.rememberItemPlayback
+import com.metrolist.shared.ui.components.rememberScreenContentPadding
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -334,8 +334,7 @@ fun LibraryContent(
     var collapsedNames by rememberSaveable { mutableStateOf("") }
     val collapsedServices = collapsedNames.split(',').toSet()
     val uiMotion = rememberUiMotion()
-    val contentSwitch =
-        rememberContentSwitch(key = effectiveFilter to selectedService, order = effectiveFilter?.ordinal ?: -1, motion = uiMotion)
+    val screenSide = rememberScreenContentPadding()
 
     fun toggleCollapsed(service: MusicService) {
         val updated = if (service.name in collapsedServices) collapsedServices - service.name else collapsedServices + service.name
@@ -467,19 +466,27 @@ fun LibraryContent(
                 downloadedCollectionSongIds,
             )
         }
+    // A filter change prepares the new list off the main thread. The previous list stays on screen until it is ready,
+    // so the content never drops to a loading frame in between.
+    var lastPrepared by remember { mutableStateOf<PreparedLibraryItems?>(null) }
     val preparedItems =
         if (playbackValues == null) {
             null
         } else {
-            key(effectiveFilter, playbackSort) {
-                val cachedItems = remember(presentation, presentationInput) { presentation.cached(presentationInput) }
-                produceState(cachedItems, presentation, presentationInput, rootActive, isLoading) {
-                    if (!rootActive || (isLoading && contentItems.isEmpty())) return@produceState
+            val cachedItems = remember(presentation, presentationInput) { presentation.cached(presentationInput) }
+            LaunchedEffect(presentation, presentationInput, rootActive, isLoading) {
+                if (!rootActive || (isLoading && contentItems.isEmpty())) return@LaunchedEffect
 
-                    value = presentation.prepare(presentationInput)
-                }.value
+                lastPrepared = PreparedLibraryItems(presentation.prepare(presentationInput), effectiveFilter)
             }
+            cachedItems ?: lastPrepared?.items
         }
+    val contentSwitch =
+        rememberContentSwitch(
+            key = (lastPrepared?.filter ?: effectiveFilter) to selectedService,
+            order = effectiveFilter?.ordinal ?: -1,
+            motion = uiMotion,
+        )
     LaunchedEffect(effectiveSortType, sortDirection) {
         onSearchDescendingChange(effectiveSortType == LibrarySortType.NAME && sortDirection == SortDirection.DESCENDING)
     }
@@ -648,8 +655,8 @@ fun LibraryContent(
                         contentPadding =
                             PaddingValues(
                                 top = topPadding,
-                                start = 16.dp,
-                                end = 16.dp,
+                                start = screenSide,
+                                end = screenSide,
                                 bottom = bottomPadding + extraBottomPadding,
                             ),
                         horizontalArrangement = Arrangement.spacedBy(layout.horizontalGap),
@@ -781,7 +788,16 @@ fun LibraryContent(
                                 ReorderableItem(
                                     reorderState,
                                     key = item.libraryReorderKey,
-                                    modifier = (if (isGridView) Modifier else Modifier.listRowBleed()).contentSwitch(contentSwitch),
+                                    modifier =
+                                        (
+                                            if (isGridView) {
+                                                Modifier
+                                            } else {
+                                                Modifier.listRowBleed(
+                                                    screenSide,
+                                                )
+                                            }
+                                        ).contentSwitch(contentSwitch),
                                     enabled = reorderEnabled,
                                     animateItemModifier =
                                         Modifier.animateItem(uiMotion.itemFadeIn, uiMotion.itemPlacement, uiMotion.itemFadeOut),
@@ -1357,6 +1373,12 @@ private fun LibraryItem(
         }
     }
 }
+
+/** A prepared library list together with the filter it was prepared for. */
+private data class PreparedLibraryItems(
+    val items: List<YTItem>,
+    val filter: LibraryFilter?,
+)
 
 private data class LibraryLayout(
     val isGrid: Boolean,

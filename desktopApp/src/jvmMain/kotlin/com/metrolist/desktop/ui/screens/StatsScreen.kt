@@ -115,9 +115,8 @@ fun StatsScreen() {
         isLoading = true
         loadFailed = false
         artistLookupGeneration++
-        artistThumbnails.clear()
-        artistIds.clear()
         var refreshArtistLookups = false
+        var clearedLookups = false
         try {
             val (sinceMs, untilMs) = period.epochRange(dateRange, mode = mode)
 
@@ -126,6 +125,12 @@ fun StatsScreen() {
                 val artists = snapshot.artists
                 val albums = snapshot.albums
                 val totals = snapshot.totals
+                // The looked-up artist photos belong to the previous period until its numbers replace them.
+                if (!clearedLookups) {
+                    clearedLookups = true
+                    artistThumbnails.clear()
+                    artistIds.clear()
+                }
                 topSongs = songs
                 songItems = snapshot.songItems.associateBy { it.id }
                 topArtists = artists

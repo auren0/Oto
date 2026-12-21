@@ -9,6 +9,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -153,9 +155,15 @@ import com.metrolist.shared.ui.components.ScrollingFabState
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.components.rememberScrollingFabState
+import com.metrolist.shared.ui.components.screenContentPaddingValues
+import com.metrolist.shared.ui.components.screenMargin
 import com.metrolist.shared.ui.components.withStaticCorners
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.artworkMenuActions
+import com.metrolist.shared.ui.motion.contentSwitch
+import com.metrolist.shared.ui.motion.rememberContentSwitch
+import com.metrolist.shared.ui.motion.rememberDelayedFlag
+import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.acceptsInput
 import com.metrolist.shared.ui.navigation.blockInput
@@ -284,6 +292,14 @@ fun StatisticsScreen(
     val albumsState = rememberCarouselState { state.albums.size.coerceAtMost(500) }
     val artistsState = rememberCarouselState { state.artists.size.coerceAtMost(500) }
     val isLoading by rememberUpdatedState(state.isLoading)
+    // A period change keeps the previous numbers on screen. Only a reload that takes a while is shown as one.
+    val showsRefresh = rememberDelayedFlag(state.isLoading && state.hasLoaded)
+    // The content slides in once the numbers of the chosen period have arrived, not when the chip is pressed.
+    val periodKey = Triple(state.period, state.mode, state.dateRange)
+    var shownPeriodKey by remember { mutableStateOf(periodKey) }
+    LaunchedEffect(periodKey, state.isLoading) { if (!state.isLoading) shownPeriodKey = periodKey }
+    val contentSwitch =
+        rememberContentSwitch(key = shownPeriodKey, order = shownPeriodKey.first.ordinal, motion = rememberUiMotion())
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val today by produceState(Clock.System.todayIn(TimeZone.currentSystemDefault()), lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -365,18 +381,16 @@ fun StatisticsScreen(
                                     ),
                                 scrollBehavior = scrollBehavior,
                             )
-                            StatisticsRefreshIndicator(state.isLoading && state.hasLoaded)
+                            StatisticsRefreshIndicator(showsRefresh)
                             state.errorMessage?.let {
                                 Text(
                                     it,
                                     color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.padding(16.dp),
+                                    modifier = Modifier.screenMargin().padding(vertical = 16.dp),
                                 )
                             }
                             val alpha by animateFloatAsState(
-                                if (state.isLoading &&
-                                    state.hasLoaded
-                                ) {
+                                if (showsRefresh) {
                                     0.7f
                                 } else {
                                     1f
@@ -414,7 +428,7 @@ fun StatisticsScreen(
                                     verticalArrangement = Arrangement.spacedBy(18.dp),
                                 ) {
                                     item {
-                                        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Column(Modifier.screenMargin(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                             Text(
                                                 statisticsSummary(state),
                                                 style = MaterialTheme.typography.bodyMedium,
@@ -442,23 +456,50 @@ fun StatisticsScreen(
                                         item { LoadingScreen(Modifier.fillMaxWidth().height(160.dp)) }
                                     } else {
                                         item {
-                                            StatisticsCarousel(trackCount(state.tracks.size), state.tracks, tracksState, onItemClick, {
-                                                openDetail(StatisticsDetail.TRACKS)
-                                            }, onItemMenu)
+                                            Box(Modifier.contentSwitch(contentSwitch)) {
+                                                StatisticsCarousel(trackCount(state.tracks.size), state.tracks, tracksState, onItemClick, {
+                                                    openDetail(StatisticsDetail.TRACKS)
+                                                }, onItemMenu)
+                                            }
                                         }
                                         item {
-                                            StatisticsCarousel(albumCount(state.albumCount), state.albums, albumsState, onItemClick, {
-                                                openDetail(StatisticsDetail.ALBUMS)
-                                            }, onItemMenu)
+                                            Box(Modifier.contentSwitch(contentSwitch)) {
+                                                StatisticsCarousel(albumCount(state.albumCount), state.albums, albumsState, onItemClick, {
+                                                    openDetail(StatisticsDetail.ALBUMS)
+                                                }, onItemMenu)
+                                            }
                                         }
                                         item {
-                                            StatisticsCarousel(artistCount(state.artistCount), state.artists, artistsState, onItemClick, {
-                                                openDetail(StatisticsDetail.ARTISTS)
-                                            }, onItemMenu, onArtistVisible, artistLookupGeneration)
+                                            Box(Modifier.contentSwitch(contentSwitch)) {
+                                                StatisticsCarousel(
+                                                    artistCount(
+                                                        state.artistCount,
+                                                    ),
+                                                    state.artists,
+                                                    artistsState,
+                                                    onItemClick,
+                                                    {
+                                                        openDetail(StatisticsDetail.ARTISTS)
+                                                    },
+                                                    onItemMenu,
+                                                    onArtistVisible,
+                                                    artistLookupGeneration,
+                                                )
+                                            }
                                         }
-                                        item { StatisticsCard(stringResource(Res.string.statistics_overview)) { SummaryGrid(state) } }
                                         item {
-                                            StatisticsCard(stringResource(Res.string.statistics_activity)) {
+                                            StatisticsCard(
+                                                stringResource(Res.string.statistics_overview),
+                                                Modifier.contentSwitch(contentSwitch),
+                                            ) {
+                                                SummaryGrid(state)
+                                            }
+                                        }
+                                        item {
+                                            StatisticsCard(
+                                                stringResource(Res.string.statistics_activity),
+                                                Modifier.contentSwitch(contentSwitch),
+                                            ) {
                                                 val range =
                                                     state.dateRange
                                                         ?: if (state.mode ==
@@ -474,6 +515,7 @@ fun StatisticsScreen(
                                         item {
                                             StatisticsCard(
                                                 stringResource(Res.string.statistics_listening_habits),
+                                                Modifier.contentSwitch(contentSwitch),
                                             ) { HourlyActivityChart(state.hourlyStats) }
                                         }
                                     }
@@ -539,7 +581,7 @@ private fun BackButton(onBack: () -> Unit) {
 @Composable
 private fun StatisticsRefreshIndicator(refreshing: Boolean) {
     Box(Modifier.fillMaxWidth().height(10.dp)) {
-        if (refreshing) {
+        AnimatedVisibility(refreshing, enter = fadeIn(), exit = fadeOut()) {
             val description = stringResource(Res.string.refreshing)
             LinearWavyProgressIndicator(
                 Modifier.fillMaxWidth().semantics {
@@ -568,7 +610,8 @@ private fun PeriodButtons(
                 .fillMaxWidth()
                 .carouselScroll(scrollState)
                 .horizontalScroll(scrollState)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .screenMargin()
+                .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -664,9 +707,10 @@ private fun PeriodButtons(
 @Composable
 private fun StatisticsCard(
     title: String,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxWidth().screenMargin(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             title,
             style = MaterialTheme.typography.headlineMedium,
@@ -800,13 +844,19 @@ fun StatisticsDetailScreen(
     val alpha by animateFloatAsState(if (isLoading) 0.7f else 1f, MaterialTheme.motionScheme.defaultEffectsSpec())
     Surface(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) { BackButton(onNavigateBack) }
+            Row(Modifier.fillMaxWidth().screenMargin().padding(vertical = 10.dp)) { BackButton(onNavigateBack) }
             StatisticsRefreshIndicator(isLoading || loadingAlbums)
-            errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
+            errorMessage?.let {
+                Text(
+                    it,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.screenMargin().padding(vertical = 16.dp),
+                )
+            }
             DragScrollableColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().desktopArrowScroll(listState).graphicsLayer { this.alpha = alpha },
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
+                contentPadding = screenContentPaddingValues(bottom = contentPadding.calculateBottomPadding() + 16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 item {
@@ -1010,7 +1060,7 @@ private fun StatisticsCarousel(
     artistLookupGeneration: Int = 0,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().screenMargin(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 title,
                 modifier =
@@ -1027,7 +1077,7 @@ private fun StatisticsCarousel(
         if (items.isEmpty()) {
             Text(
                 stringResource(Res.string.statistics_no_data),
-                Modifier.padding(horizontal = 16.dp).semantics {
+                Modifier.screenMargin().semantics {
                     liveRegion =
                         LiveRegionMode.Polite
                 },
@@ -1054,7 +1104,7 @@ private fun StatisticsCarousel(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
+                        .screenMargin()
                         .clip(RoundedCornerShape(CarouselItemCornerRadius))
                         .carouselScroll(carouselState, carouselFling),
                 contentPadding = PaddingValues(0.dp),
