@@ -101,12 +101,12 @@ fun PlayerMenuActionGroup(
                             .padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    PlayerMenuActionIcon(action, Modifier.size(24.dp))
+                    PlayerMenuActionIcon(action, Modifier.size(MenuEntryDefaults.iconSize))
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             text = action.title,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MenuEntryDefaults.textStyle,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -114,7 +114,7 @@ fun PlayerMenuActionGroup(
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 text = description,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MenuEntryDefaults.descriptionStyle,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,

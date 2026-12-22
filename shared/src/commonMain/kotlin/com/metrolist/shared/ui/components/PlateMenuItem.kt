@@ -41,13 +41,11 @@ fun menuOutlineIcon(icon: ImageVector): ImageVector =
     }
 
 val PlateMenuItemShape: Shape = RoundedCornerShape(12.dp)
-private val PlateMenuItemHeight = 48.dp
-private val PlateMenuItemIconSize = 24.dp
 
 /**
  * A menu entry that owns its whole look. The shape clips first, then come the background, the hover and press tint and
  * the ripple, so they all fill exactly the same rounded rectangle; the padding sits inside. Every entry has the same
- * height, the same margins and a 24dp icon, with the text centred vertically.
+ * height, the same margins and the [MenuEntryDefaults] icon and label, with the text centred vertically.
  *
  * [restColor] is the entry's background at rest; leave it transparent when the menu surface already provides it.
  */
@@ -70,7 +68,7 @@ fun PlateMenuItem(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = PlateMenuItemHeight)
+                .heightIn(min = MenuEntryDefaults.minHeight)
                 .alpha(if (enabled) 1f else 0.38f)
                 .plateInteraction(
                     shape = shape,
@@ -83,11 +81,11 @@ fun PlateMenuItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(PlateMenuItemIconSize))
+            Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(MenuEntryDefaults.iconSize))
         }
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MenuEntryDefaults.textStyle,
             color = contentColor,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1,
