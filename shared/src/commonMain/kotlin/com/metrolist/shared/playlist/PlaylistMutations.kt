@@ -603,16 +603,21 @@ suspend fun createStoredPlaylist(
             return@playlistMutation createStoredLocalPlaylist(database, normalizedName).getOrThrow().id
         }
         val playlistId = repository.createPlaylist(normalizedName).getOrThrow()
+        val browseId = playlistId.removePrefix("VL")
         val now = Clock.System.now().toLocalDateTime(TimeZone.UTC)
         database.dao().insert(
             PlaylistEntity(
                 name = normalizedName,
-                browseId = playlistId.removePrefix("VL"),
+                browseId = browseId,
                 createdAt = now,
                 lastUpdateTime = now,
                 bookmarkedAt = now,
                 isEditable = true,
                 isAutoSync = true,
+                // A new playlist is empty. Stored as complete, its page opens without browsing YouTube, which does
+                // not serve a playlist right after creating it.
+                remoteSongCount = 0,
+                remoteHeader = PlaylistItem(browseId, normalizedName, null),
             ),
         )
         playlistId

@@ -7,12 +7,11 @@ import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.DownloadState
 import com.metrolist.shared.db.MusicDatabase
-import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
-import com.metrolist.shared.playlist.createStoredLocalPlaylist
+import com.metrolist.shared.playlist.createStoredPlaylist
 import com.metrolist.shared.playlist.deleteStoredPlaylistAndCover
 import com.metrolist.shared.playlist.renameStoredPlaylist
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -99,32 +98,13 @@ object LibraryContentState {
         onResult: (Result<String>) -> Unit,
     ) {
         AppState.scope.launch {
-            val local = !GlobalYouTubeRepository.instance.canManagePlaylists()
             val result =
                 withTimeoutOrNull(CREATE_PLAYLIST_TIMEOUT) {
                     withContext(Dispatchers.IO) {
-                        if (local) {
-                            createStoredLocalPlaylist(database, name).map { it.id }
-                        } else {
-                            GlobalYouTubeRepository.instance.createPlaylist(name)
-                        }
+                        createStoredPlaylist(database, GlobalYouTubeRepository.instance, name)
                     }
                 } ?: Result.failure(IllegalStateException("Creating the playlist timed out"))
-            result.onSuccess { playlistId ->
-                if (!local) {
-                    withContext(Dispatchers.IO) {
-                        database.dao().insert(
-                            PlaylistEntity(
-                                name = name.trim(),
-                                browseId = playlistId.removePrefix("VL"),
-                                isEditable = true,
-                                isAutoSync = true,
-                            ),
-                        )
-                    }
-                }
-                fetchLibraryData(force = true)
-            }
+            result.onSuccess { fetchLibraryData(force = true) }
             onResult(result)
         }
     }

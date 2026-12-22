@@ -1,9 +1,11 @@
 package com.metrolist.shared.api
 
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.shared.db.cachedRemotePlaylistSections
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playlist.createStoredPlaylist
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.PlaylistImportFallbackTitles
@@ -27,6 +29,7 @@ import org.junit.Test
 import java.nio.file.Files
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -69,6 +72,33 @@ class PlaylistCopyImportTest {
                 val text = manager.prepareFromInput("Artist - Song", titles).getOrThrow()
                 assertEquals("Song", text.tracks.single().title)
                 assertEquals("Artist", text.tracks.single().artist)
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(path)
+            }
+        }
+
+    @Test
+    fun aNewSyncedPlaylistOpensFromStorageWithoutBrowsingYouTube() =
+        runBlocking {
+            val path = Files.createTempFile("playlist-new", ".db")
+            Files.deleteIfExists(path)
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val client =
+                HttpClient(
+                    MockEngine {
+                        respond("""{"playlistId":"PLnew"}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                    },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {}).apply { cookie = "SAPISID=test" }
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val id = createStoredPlaylist(database, YouTubeRepository(tube), "New").getOrThrow()
+
+                assertNotNull(database.cachedRemotePlaylistSections(id))
             } finally {
                 Settings.replaceSharedForTest(null)
                 tube.close()
