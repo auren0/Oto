@@ -1124,7 +1124,6 @@ private fun runDesktopApp(args: Array<String>) {
             "update=${javaVersion.update()} patch=${javaVersion.patch()}",
     )
     AppLogger.info("Main", "App Version: ${BuildConfig.APP_VERSION}")
-    WindowsTrustStore.installAsDefault()
     if (settings.enableLogging && System.getProperty("skiko.hardwareInfo.enabled") == null) {
         System.setProperty("skiko.hardwareInfo.enabled", "true")
     }
@@ -1151,6 +1150,9 @@ private fun runDesktopApp(args: Array<String>) {
                 exitProcess(1)
             }
             startup.trace("runtime")
+            // Reads the Windows certificate store, so it stays off the thread that is opening the window. Every
+            // network client is created after this.
+            WindowsTrustStore.installAsDefault()
             if (settings.enableLogging) {
                 val runtime = ManagementFactory.getRuntimeMXBean()
                 AppLogger.info(
