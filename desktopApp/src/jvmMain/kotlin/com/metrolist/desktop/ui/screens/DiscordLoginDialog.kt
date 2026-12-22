@@ -51,6 +51,8 @@ import com.metrolist.shared.generated.resources.discord_open_browser_again
 import com.metrolist.shared.generated.resources.discord_sign_in_unavailable
 import com.metrolist.shared.generated.resources.sign_in_discord
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.closeOnEscape
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.tryOpenUrl
 import kotlinx.coroutines.Dispatchers
@@ -97,7 +99,8 @@ fun DiscordLoginDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = openBrowser, enabled = browserLogin == true && !exchanging) {
+            val canOpenBrowser = browserLogin == true && !exchanging
+            TextButton(onClick = openBrowser, enabled = canOpenBrowser, modifier = Modifier.initialFocus(canOpenBrowser)) {
                 Text(stringResource(Res.string.discord_open_browser_again))
             }
         },
@@ -161,6 +164,7 @@ private fun EmbeddedDiscordLoginDialog(
         title = stringResource(Res.string.sign_in_discord),
         state = rememberDialogState(width = 600.dp, height = 700.dp),
         visible = true,
+        onPreviewKeyEvent = closeOnEscape(onDismissRequest),
     ) {
         ClearWindowContentOnDispose(awtDialog)
         DesktopDensityProvider {

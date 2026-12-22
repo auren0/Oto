@@ -106,6 +106,12 @@ fun TempoPitchControls(
     val presetName = rememberTextFieldState()
     var deletingPresetId by rememberSaveable { mutableStateOf<String?>(null) }
     PopupVisibility(visible = savingPreset) {
+        val savePreset = {
+            if (presetName.text.isNotBlank()) {
+                Settings.shared.saveTempoPitchPreset(presetName.text.toString(), speed, pitch)
+                savingPreset = false
+            }
+        }
         AlertDialog(
             onDismissRequest = { savingPreset = false },
             title = { Text(stringResource(Res.string.tempo_pitch_save_preset)) },
@@ -114,15 +120,15 @@ fun TempoPitchControls(
                     state = presetName,
                     label = { Text(stringResource(Res.string.tempo_pitch_preset_name)) },
                     lineLimits = TextFieldLineLimits.SingleLine,
+                    modifier = Modifier.onEnterConfirm(onConfirm = savePreset),
+                    keyboardOptions = ConfirmKeyboardOptions,
+                    onKeyboardAction = { savePreset() },
                 )
             },
             confirmButton = {
                 TextButton(
                     enabled = presetName.text.isNotBlank(),
-                    onClick = {
-                        Settings.shared.saveTempoPitchPreset(presetName.text.toString(), speed, pitch)
-                        savingPreset = false
-                    },
+                    onClick = savePreset,
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.save)) }
             },
@@ -313,7 +319,7 @@ private fun TempoPitchSlider(
                             imeAction = ImeAction.Done,
                         ),
                     onKeyboardAction = { confirm() },
-                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester).onEnterConfirm(onConfirm = confirm),
                 )
                 LaunchedEffect(Unit) { focusRequester.requestFocus() }
             },

@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
@@ -44,9 +46,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.ui.components.BasicAlertDialog
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
+import com.metrolist.shared.ui.components.initialFocus
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import kotlinx.coroutines.cancel
@@ -112,6 +118,7 @@ internal fun SettingsSliderDialog(
                         onSettingValueChanged()
                         onDismiss()
                     },
+                    modifier = Modifier.initialFocus(),
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.done)) }
             }
@@ -128,6 +135,15 @@ internal fun SettingsTextDialog(
     val textFieldState = remember(item.id, item.textValue) { TextFieldState(item.textValue.orEmpty()) }
     val error = item.textError?.invoke(textFieldState.text.toString())
     var secretVisible by remember(item.id) { mutableStateOf(false) }
+    val save = {
+        // Read again here: Enter can arrive before the recomposition that updates the error.
+        val text = textFieldState.text.toString()
+        if (item.textError?.invoke(text) == null) {
+            item.onTextChanged?.invoke(text)
+            onSettingValueChanged()
+            onDismiss()
+        }
+    }
     SettingsDialogSurface(onDismiss) {
         Column(
             modifier = Modifier.padding(24.dp),
@@ -137,7 +153,9 @@ internal fun SettingsTextDialog(
             if (item.secret) {
                 OutlinedSecureTextField(
                     state = textFieldState,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().onEnterConfirm(onConfirm = save),
+                    keyboardOptions = ConfirmKeyboardOptions.copy(keyboardType = KeyboardType.Password),
+                    onKeyboardAction = { save() },
                     placeholder = item.textPlaceholder?.let { placeholder -> ({ Text(placeholder) }) },
                     textObfuscationMode = if (secretVisible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                     trailingIcon = {
@@ -155,7 +173,9 @@ internal fun SettingsTextDialog(
             } else {
                 OutlinedTextField(
                     state = textFieldState,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().onEnterConfirm(multiline = item.multiline, onConfirm = save),
+                    keyboardOptions = if (item.multiline) KeyboardOptions.Default else ConfirmKeyboardOptions,
+                    onKeyboardAction = if (item.multiline) null else KeyboardActionHandler { save() },
                     isError = error != null,
                     supportingText = error?.let { message -> ({ Text(message) }) },
                     placeholder = item.textPlaceholder?.let { placeholder -> ({ Text(placeholder) }) },
@@ -174,11 +194,7 @@ internal fun SettingsTextDialog(
                 TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
                 TextButton(
                     enabled = error == null,
-                    onClick = {
-                        item.onTextChanged?.invoke(textFieldState.text.toString())
-                        onSettingValueChanged()
-                        onDismiss()
-                    },
+                    onClick = save,
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.done)) }
             }

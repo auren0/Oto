@@ -286,7 +286,7 @@ fun SleepTimerDialog(
                                 onDismiss()
                             },
                             enabled = displayedState.isActive || canStart,
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
+                            modifier = Modifier.initialFocus().tvFocusHighlight(CircleShape),
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(

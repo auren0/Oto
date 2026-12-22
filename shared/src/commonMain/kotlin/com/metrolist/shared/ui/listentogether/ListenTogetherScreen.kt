@@ -266,9 +266,12 @@ import com.metrolist.shared.listentogether.network.UserInfo
 import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.initialFocus
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.components.rememberScreenContentPadding
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.motion.ExpandingValueVisibility
@@ -447,7 +450,11 @@ fun ListenTogetherScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = manager::addPendingQueueImport, shapes = ButtonDefaults.shapes()) {
+                TextButton(
+                    onClick = manager::addPendingQueueImport,
+                    modifier = Modifier.initialFocus(),
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(if (isHost) Res.string.add else Res.string.suggest))
                 }
             },
@@ -500,7 +507,7 @@ fun ListenTogetherSettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showHelp = false }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { showHelp = false }, modifier = Modifier.initialFocus(), shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.ok))
                 }
             },
@@ -741,6 +748,13 @@ fun ListenTogetherServerScreen(
     editingServer?.let { server ->
         val name = remember(server.url) { TextFieldState(server.name.orEmpty()) }
         val operator = remember(server.url) { TextFieldState(server.operator.orEmpty()) }
+        val saveServer = {
+            if (name.text.isNotBlank() && operator.text.isNotBlank() &&
+                manager.updateCustomServerMetadata(server.url, name.text.toString(), operator.text.toString())
+            ) {
+                editingServer = null
+            }
+        }
         AlertDialog(
             onDismissRequest = { editingServer = null },
             title = { Text(stringResource(Res.string.listen_together_edit_server)) },
@@ -750,23 +764,24 @@ fun ListenTogetherServerScreen(
                         state = name,
                         label = { Text(stringResource(Res.string.listen_together_server_name)) },
                         lineLimits = TextFieldLineLimits.SingleLine,
+                        modifier = Modifier.onEnterConfirm(onConfirm = saveServer),
+                        keyboardOptions = ConfirmKeyboardOptions,
+                        onKeyboardAction = { saveServer() },
                     )
                     OutlinedTextField(
                         state = operator,
                         label = { Text(stringResource(Res.string.listen_together_server_maintainer)) },
                         lineLimits = TextFieldLineLimits.SingleLine,
+                        modifier = Modifier.onEnterConfirm(onConfirm = saveServer),
+                        keyboardOptions = ConfirmKeyboardOptions,
+                        onKeyboardAction = { saveServer() },
                     )
                 }
             },
             confirmButton = {
                 TextButton(
                     enabled = name.text.isNotBlank() && operator.text.isNotBlank(),
-                    onClick = {
-                        if (manager.updateCustomServerMetadata(server.url, name.text.toString(), operator.text.toString())) {
-                            editingServer =
-                                null
-                        }
-                    },
+                    onClick = saveServer,
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.save)) }
             },
@@ -1036,6 +1051,7 @@ private fun ListenTogetherCreateJoinScreen(
                                     onValueChange = onRoomCodeChange,
                                     error = roomCodeError,
                                     large = true,
+                                    onSubmit = { if (enabled && roomCode.length == ROOM_CODE_LENGTH) onJoinRoom() },
                                 )
                                 ExpressiveButton(
                                     onClick = onJoinRoom,
@@ -1443,6 +1459,7 @@ private fun RoomCodeInput(
     error: String?,
     large: Boolean = false,
     length: Int = ROOM_CODE_LENGTH,
+    onSubmit: () -> Unit = {},
 ) {
     val textFieldState = rememberTextFieldState(initialText = value)
     val latestValue by rememberUpdatedState(value)
@@ -1509,9 +1526,11 @@ private fun RoomCodeInput(
                     ),
                 cursorBrush = SolidColor(Color.Transparent),
                 textStyle = TextStyle(color = Color.Transparent, fontFamily = FontFamily.Monospace),
+                onKeyboardAction = { onSubmit() },
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .onEnterConfirm(onConfirm = onSubmit)
                         .onFocusChanged { focused = it.isFocused }
                         .semantics { contentDescription = label },
                 decorator = { innerTextField ->
@@ -2466,6 +2485,14 @@ private fun ListenTogetherTextDialog(
             if (text.text.toString() != rejectedText) rejectedText = null
         }
     }
+    val submit = {
+        val submitted = text.text.toString()
+        if (!isValid(submitted.trim())) {
+            rejectedText = submitted
+        } else {
+            onConfirm(submitted.trim())
+        }
+    }
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -2490,8 +2517,10 @@ private fun ListenTogetherTextDialog(
                                 )
                             }
                         },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().onEnterConfirm(onConfirm = submit),
                     lineLimits = TextFieldLineLimits.SingleLine,
+                    keyboardOptions = ConfirmKeyboardOptions,
+                    onKeyboardAction = { submit() },
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -2499,14 +2528,7 @@ private fun ListenTogetherTextDialog(
                 ) {
                     TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
                     Button(
-                        onClick = {
-                            val submitted = text.text.toString()
-                            if (!isValid(submitted.trim())) {
-                                rejectedText = submitted
-                            } else {
-                                onConfirm(submitted.trim())
-                            }
-                        },
+                        onClick = submit,
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(confirmText) }
                 }

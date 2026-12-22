@@ -128,6 +128,7 @@ import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
@@ -1224,7 +1225,7 @@ internal fun MediaDetailsDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+            TextButton(onClick = onDismiss, modifier = Modifier.initialFocus(), shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(Res.string.close))
             }
         },

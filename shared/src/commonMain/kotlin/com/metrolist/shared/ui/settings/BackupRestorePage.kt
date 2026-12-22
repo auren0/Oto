@@ -67,6 +67,7 @@ import com.metrolist.shared.generated.resources.restore_failed
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.initialFocus
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
@@ -264,6 +265,7 @@ fun BackupRestorePage(
             confirmButton = {
                 Button(
                     enabled = warningSeconds == 0,
+                    modifier = Modifier.initialFocus(warningSeconds == 0),
                     onClick = {
                         showBackupWarning = false
                         onExport()

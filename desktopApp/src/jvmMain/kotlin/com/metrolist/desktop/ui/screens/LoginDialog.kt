@@ -92,6 +92,7 @@ import com.metrolist.shared.generated.resources.youtube_signin_unavailable
 import com.metrolist.shared.playlistimport.awaitProviderCredentials
 import com.metrolist.shared.ui.components.AccountPickerList
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.closeOnEscape
 import com.metrolist.shared.ui.hasAuthCookie
 import com.metrolist.shared.ui.sanitizeDataSyncId
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -172,6 +173,7 @@ fun LoginDialog(
     val shapes = MaterialTheme.shapes
     DesktopDialogWindow(
         onCloseRequest = requestDismiss,
+        onPreviewKeyEvent = closeOnEscape(requestDismiss),
         title =
             if (isSwitchingChannel) {
                 stringResource(

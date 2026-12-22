@@ -111,6 +111,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlaylistCoverImage
@@ -119,6 +120,9 @@ import com.metrolist.shared.ui.components.PlaylistOrderControls
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
+import com.metrolist.shared.ui.components.confirmKeyboardActions
+import com.metrolist.shared.ui.components.initialFocus
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.components.withoutAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.contextMenuAnchor
@@ -742,6 +746,7 @@ fun PlaylistScreen(
                 else -> playlistInfo?.customThumbnail ?: playlistInfo?.thumbnail
             }
         val hasDesktopCustom = !playlistInfo?.customThumbnail.isNullOrBlank() && !stagedDesktopCoverRemove
+        val canSaveEdit = editName.isNotBlank() && !coverLoading && !editSaving
         AlertDialog(
             onDismissRequest = { cancelDesktopEdit() },
             title = { Text(stringResource(if (canEditMetadata) Res.string.edit_playlist else Res.string.edit_playlist_cover)) },
@@ -780,6 +785,9 @@ fun PlaylistScreen(
                             onValueChange = { editName = it },
                             label = { Text(stringResource(Res.string.playlist_name)) },
                             singleLine = true,
+                            modifier = Modifier.initialFocus().onEnterConfirm(canSaveEdit) { saveDesktopEdit() },
+                            keyboardOptions = ConfirmKeyboardOptions,
+                            keyboardActions = confirmKeyboardActions(canSaveEdit) { saveDesktopEdit() },
                         )
                         OutlinedTextField(
                             enabled = !editSaving,
@@ -787,6 +795,7 @@ fun PlaylistScreen(
                             onValueChange = { editDescription = it },
                             label = { Text(stringResource(Res.string.description)) },
                             singleLine = false,
+                            modifier = Modifier.onEnterConfirm(canSaveEdit, multiline = true) { saveDesktopEdit() },
                         )
                     }
                 }
@@ -794,14 +803,17 @@ fun PlaylistScreen(
             confirmButton = {
                 if (canEditMetadata) {
                     TextButton(
-                        enabled = editName.isNotBlank() && !coverLoading && !editSaving,
+                        enabled = canSaveEdit,
                         onClick = { saveDesktopEdit() },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(Res.string.playlist_rename_action)) }
                 } else {
-                    TextButton(enabled = !coverLoading, onClick = {
-                        saveDesktopEdit()
-                    }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.done)) }
+                    TextButton(
+                        enabled = !coverLoading,
+                        onClick = { saveDesktopEdit() },
+                        modifier = Modifier.initialFocus(),
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(stringResource(Res.string.done)) }
                 }
             },
             dismissButton = {
@@ -908,7 +920,9 @@ fun PlaylistScreen(
         AlertDialog(
             onDismissRequest = { editError = null },
             confirmButton = {
-                TextButton(onClick = { editError = null }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.ok)) }
+                TextButton(onClick = { editError = null }, modifier = Modifier.initialFocus(), shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.ok))
+                }
             },
             text = {
                 Text(
@@ -931,6 +945,7 @@ fun PlaylistScreen(
             confirmButton = {
                 TextButton(
                     onClick = { coverError = false },
+                    modifier = Modifier.initialFocus(),
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.ok)) }
             },

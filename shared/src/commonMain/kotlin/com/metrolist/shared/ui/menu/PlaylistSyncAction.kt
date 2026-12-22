@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.refreshStoredPlaylist
 import com.metrolist.shared.generated.resources.Res
@@ -22,6 +23,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -47,7 +49,7 @@ internal fun rememberPlaylistSyncAction(
             title = { Text(label) },
             text = { Text(stringResource(Res.string.error_occurred)) },
             confirmButton = {
-                TextButton(onClick = { failed = false }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { failed = false }, modifier = Modifier.initialFocus(), shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.ok))
                 }
             },

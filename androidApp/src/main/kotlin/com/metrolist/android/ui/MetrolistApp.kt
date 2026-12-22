@@ -322,6 +322,7 @@ import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
@@ -532,6 +533,7 @@ fun MetrolistApp(
                 text = { Text(stringResource(Res.string.youtube_session_expired_message)) },
                 confirmButton = {
                     TextButton(
+                        modifier = Modifier.initialFocus(),
                         onClick = {
                             YouTubeSessionState.dismissExpiredSessionNotice()
                             navigator.navigate(Screen.Login)
@@ -559,6 +561,7 @@ fun MetrolistApp(
                 text = { Text(stringResource(Res.string.lastfm_session_expired_description)) },
                 confirmButton = {
                     TextButton(
+                        modifier = Modifier.initialFocus(),
                         onClick = {
                             ScrobbleSessions.dismissLastFmExpiredNotice()
                             navigator.navigate(Screen.LastFm)
@@ -694,6 +697,7 @@ fun MetrolistApp(
                 },
                 confirmButton = {
                     TextButton(
+                        modifier = Modifier.initialFocus(),
                         onClick = {
                             updatePrompt = null
                             navigator.navigate(Screen.UpdateDetails)
@@ -2044,6 +2048,7 @@ fun MetrolistApp(
                             },
                             confirmButton = {
                                 TextButton(
+                                    modifier = Modifier.initialFocus(),
                                     onClick = {
                                         playerConnection.clearPendingContinuePlayback(consumePersistedState = false)
                                         showContinuePlaybackPrompt = false
@@ -2096,6 +2101,7 @@ private fun ListenTogetherPlaybackRequestHandler(playerConnection: PlayerConnect
             text = { Text(stringResource(Res.string.listen_together_guest_choice_message)) },
             confirmButton = {
                 Button(
+                    modifier = Modifier.initialFocus(),
                     onClick = {
                         AndroidListenTogetherManager.suggestTrack(pending.song)
                         request = null

@@ -94,6 +94,7 @@ import com.metrolist.shared.settings.setAutomotivePinnedPlaylists
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.components.libraryArtwork
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -410,7 +411,7 @@ private fun PinnedPlaylistDialog(
         confirmButton = {
             TextButton(
                 onClick = onSave,
-                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)),
+                modifier = Modifier.tvFocusHighlight(RoundedCornerShape(100.dp)).initialFocus(),
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Text(stringResource(Res.string.save))

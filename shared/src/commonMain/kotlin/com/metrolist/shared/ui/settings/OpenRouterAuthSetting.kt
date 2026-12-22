@@ -27,9 +27,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
+import com.metrolist.shared.ui.components.onEnterConfirm
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -58,17 +61,20 @@ internal fun OpenRouterAuthSetting() {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (controller.awaitingCode) {
+            val exchange = { if (!controller.busy && code.isNotBlank()) controller.exchange(code) }
             Text(stringResource(Res.string.openrouter_auth_instruction), style = MaterialTheme.typography.bodyMedium)
             OutlinedSecureTextField(
                 state = codeState,
                 label = { Text(stringResource(Res.string.openrouter_auth_code)) },
                 textObfuscationMode = TextObfuscationMode.Hidden,
                 enabled = !controller.busy,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onEnterConfirm(onConfirm = exchange),
+                keyboardOptions = ConfirmKeyboardOptions.copy(keyboardType = KeyboardType.Password),
+                onKeyboardAction = { exchange() },
             )
             Row {
                 TextButton(
-                    onClick = { controller.exchange(code) },
+                    onClick = exchange,
                     enabled = !controller.busy && code.isNotBlank(),
                     shapes = ButtonDefaults.shapes(),
                 ) {

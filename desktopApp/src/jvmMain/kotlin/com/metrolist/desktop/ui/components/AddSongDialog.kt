@@ -68,6 +68,7 @@ import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PopupContent
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.ComponentShapes
@@ -211,6 +212,7 @@ fun AddSongDialog(
                         duplicateSong = null
                         onDismiss()
                     },
+                    modifier = Modifier.initialFocus(),
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.add_anyway)) }
             },

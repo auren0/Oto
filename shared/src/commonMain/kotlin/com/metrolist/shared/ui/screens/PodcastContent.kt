@@ -117,6 +117,7 @@ import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.SongThumbnailPlayingIndicator
 import com.metrolist.shared.ui.components.episodeProgressFraction
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.components.rememberScreenContentPadding
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -783,6 +784,7 @@ private fun EpisodeDetails(
             confirmButton = {
                 TextButton(
                     onClick = onDismiss,
+                    modifier = Modifier.initialFocus(),
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.close)) }
             },

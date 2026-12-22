@@ -175,6 +175,8 @@ import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.initialFocus
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CsvColumnMappingDialog
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -274,7 +276,11 @@ private fun ProviderImportDialog(
                         placeholder = { Text(stringResource(pasteHint)) },
                         shape = MaterialTheme.shapes.medium,
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier =
+                            Modifier.fillMaxWidth().initialFocus().onEnterConfirm(value.isNotBlank()) {
+                                onDismissRequest()
+                                onSubmit(value)
+                            },
                     )
                     val clipboard = LocalClipboard.current
                     val pasteScope = rememberCoroutineScope()
@@ -804,6 +810,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
             confirmButton = {
                 Button(
                     enabled = warningSeconds == 0,
+                    modifier = Modifier.initialFocus(warningSeconds == 0),
                     onClick = {
                         showBackupWarning = false
                         scope.launch {
@@ -1057,6 +1064,14 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
     }
 
     PopupContent(inputDialogTitle) { title ->
+        val submitInput = {
+            val value = inputDialogValue
+            val callback = onInputSubmitted
+            inputDialogTitle = null
+            onInputSubmitted = null
+            callback?.invoke(value)
+            Unit
+        }
         AlertDialog(
             onDismissRequest = {
                 inputDialogTitle = null
@@ -1073,7 +1088,9 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .then(if (inputDialogIsMultiline) Modifier.heightIn(min = 120.dp, max = 240.dp) else Modifier),
+                                .then(if (inputDialogIsMultiline) Modifier.heightIn(min = 120.dp, max = 240.dp) else Modifier)
+                                .initialFocus()
+                                .onEnterConfirm(inputDialogValue.isNotBlank(), inputDialogIsMultiline, submitInput),
                         singleLine = !inputDialogIsMultiline,
                         maxLines = if (inputDialogIsMultiline) 8 else 1,
                     )
@@ -1082,13 +1099,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
             confirmButton = {
                 Button(
                     enabled = inputDialogValue.isNotBlank(),
-                    onClick = {
-                        val value = inputDialogValue
-                        val callback = onInputSubmitted
-                        inputDialogTitle = null
-                        onInputSubmitted = null
-                        callback?.invoke(value)
-                    },
+                    onClick = submitInput,
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(Res.string.import_action_start))
@@ -1258,6 +1269,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         selectedDestinationPlaylist = null
                         startUnifiedImport(data, destination)
                     },
+                    modifier = Modifier.initialFocus(!isBusy),
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(Res.string.import_action_start))
@@ -1303,7 +1315,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { errorDetails = null }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { errorDetails = null }, modifier = Modifier.initialFocus(), shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.close))
                 }
             },
@@ -1333,6 +1345,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         pendingDuplicateDestination = null
                         startUnifiedImport(data, dest, ignoreDuplicate = true)
                     },
+                    modifier = Modifier.initialFocus(!isBusy),
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(Res.string.import_duplicate_playlist_import_anyway))

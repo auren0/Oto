@@ -36,8 +36,10 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.import_action_start
 import com.metrolist.shared.generated.resources.menu_paste
 import com.metrolist.shared.generated.resources.or
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
 import com.metrolist.shared.ui.components.SheetCloseButton
 import com.metrolist.shared.ui.components.SheetHeader
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.components.rememberModalSheetState
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -99,6 +101,13 @@ internal fun ProviderChoiceDialog(
                 )
                 HorizontalDivider(modifier = Modifier.weight(1f))
             }
+            val submit = {
+                val link = input.text.toString()
+                if (link.isNotBlank()) {
+                    onDismiss()
+                    onImportLink(link)
+                }
+            }
             OutlinedTextField(
                 state = input,
                 label = { Text(stringResource(linkPromptRes)) },
@@ -121,15 +130,13 @@ internal fun ProviderChoiceDialog(
                 },
                 lineLimits = TextFieldLineLimits.SingleLine,
                 shape = MaterialTheme.shapes.large,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onEnterConfirm(onConfirm = submit),
+                keyboardOptions = ConfirmKeyboardOptions,
+                onKeyboardAction = { submit() },
             )
             FilledTonalButton(
                 enabled = input.text.isNotBlank(),
-                onClick = {
-                    val link = input.text.toString()
-                    onDismiss()
-                    onImportLink(link)
-                },
+                onClick = submit,
                 modifier = Modifier.fillMaxWidth(),
                 shapes = ButtonDefaults.shapes(),
             ) {

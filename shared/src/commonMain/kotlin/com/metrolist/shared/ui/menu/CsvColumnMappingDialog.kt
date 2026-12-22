@@ -45,6 +45,7 @@ import com.metrolist.shared.playlistimport.CsvColumnMapping
 import com.metrolist.shared.playlistimport.CsvPlaylist
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
@@ -123,8 +124,10 @@ fun CsvColumnMappingDialog(
             }
         },
         confirmButton = {
+            val canContinue = !submitting && mapping.isValid(csv.columnCount) && csv.rows.size > if (mapping.hasHeader) 1 else 0
             TextButton(
-                enabled = !submitting && mapping.isValid(csv.columnCount) && csv.rows.size > if (mapping.hasHeader) 1 else 0,
+                enabled = canContinue,
+                modifier = Modifier.initialFocus(canContinue),
                 onClick = {
                     submitting = true
                     onConfirm(mapping)

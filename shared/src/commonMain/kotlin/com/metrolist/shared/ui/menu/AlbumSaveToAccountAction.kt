@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_save_to_account
@@ -23,6 +24,7 @@ import com.metrolist.shared.state.saveBookmarkedAlbum
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupContent
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -44,7 +46,7 @@ internal fun rememberAlbumSaveToAccountAction(albumId: String): PlayerMenuAction
             title = { Text(label) },
             text = { Text(stringResource(if (success) Res.string.album_saved_to_account else Res.string.error_occurred)) },
             confirmButton = {
-                TextButton(onClick = { succeeded = null }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { succeeded = null }, modifier = Modifier.initialFocus(), shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.ok))
                 }
             },

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -107,6 +108,7 @@ import com.metrolist.shared.model.historyEntryTimeText
 import com.metrolist.shared.model.toggleDisplayedHistorySelection
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.HistoryEntryGroupPosition
 import com.metrolist.shared.ui.components.HistoryEntryRow
@@ -117,6 +119,7 @@ import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.isAiLabeled
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.components.rememberScreenContentPadding
 import com.metrolist.shared.ui.components.screenMargin
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -584,6 +587,20 @@ fun EditHistoryDialog(
     val artists = remember { TextFieldState(entry.artists) }
     val album = remember { TextFieldState(entry.album.orEmpty()) }
     var showValidationErrors by remember { mutableStateOf(false) }
+    val save = {
+        if (title.text.isBlank()) {
+            showValidationErrors = true
+        } else {
+            onSave(
+                title.text.toString().trim(),
+                artists.text.toString().trim(),
+                album.text
+                    .toString()
+                    .trim()
+                    .takeIf(String::isNotBlank),
+            )
+        }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.edit)) },
@@ -592,6 +609,9 @@ fun EditHistoryDialog(
                 OutlinedTextField(
                     state = title,
                     label = { Text(stringResource(Res.string.title)) },
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    keyboardOptions = ConfirmKeyboardOptions,
+                    onKeyboardAction = { save() },
                     isError = showValidationErrors && title.text.isBlank(),
                     supportingText =
                         if (showValidationErrors &&
@@ -601,36 +621,29 @@ fun EditHistoryDialog(
                         } else {
                             null
                         },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().onEnterConfirm(onConfirm = save),
                 )
                 OutlinedTextField(
                     state = artists,
                     label = { Text(stringResource(Res.string.artists)) },
-                    modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    keyboardOptions = ConfirmKeyboardOptions,
+                    onKeyboardAction = { save() },
+                    modifier = Modifier.fillMaxWidth().onEnterConfirm(onConfirm = save),
                 )
                 OutlinedTextField(
                     state = album,
                     label = { Text(stringResource(Res.string.album)) },
-                    modifier = Modifier.fillMaxWidth(),
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    keyboardOptions = ConfirmKeyboardOptions,
+                    onKeyboardAction = { save() },
+                    modifier = Modifier.fillMaxWidth().onEnterConfirm(onConfirm = save),
                 )
             }
         },
         confirmButton = {
             Button(
-                onClick = {
-                    if (title.text.isBlank()) {
-                        showValidationErrors = true
-                    } else {
-                        onSave(
-                            title.text.toString().trim(),
-                            artists.text.toString().trim(),
-                            album.text
-                                .toString()
-                                .trim()
-                                .takeIf(String::isNotBlank),
-                        )
-                    }
-                },
+                onClick = save,
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(Res.string.save)) }
         },

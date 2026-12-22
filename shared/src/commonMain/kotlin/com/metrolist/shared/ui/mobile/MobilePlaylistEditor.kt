@@ -45,7 +45,9 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
 import com.metrolist.shared.ui.components.PlaylistCoverMethodDialog
+import com.metrolist.shared.ui.components.onEnterConfirm
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -218,6 +220,8 @@ internal class MobilePlaylistEditor(
 @Composable
 internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
     val playlist = editor.playlist ?: return
+    val canConfirm = !editor.busy && (editor.deleting || !editor.canEditMetadata || editor.name.text.isNotBlank())
+    val save = { if (canConfirm) editor.confirm() }
     AlertDialog(
         onDismissRequest = editor::dismiss,
         title = {
@@ -270,12 +274,16 @@ internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
                             label = { Text(stringResource(Res.string.playlist_name)) },
                             lineLimits = TextFieldLineLimits.SingleLine,
                             enabled = !editor.busy,
+                            modifier = Modifier.onEnterConfirm(onConfirm = save),
+                            keyboardOptions = ConfirmKeyboardOptions,
+                            onKeyboardAction = { save() },
                         )
                         if (!playlist.isLocal) {
                             OutlinedTextField(
                                 state = editor.description,
                                 label = { Text(stringResource(Res.string.description)) },
                                 enabled = !editor.busy,
+                                modifier = Modifier.onEnterConfirm(multiline = true, onConfirm = save),
                             )
                         }
                     }
@@ -290,7 +298,7 @@ internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
         },
         confirmButton = {
             TextButton(
-                enabled = !editor.busy && (editor.deleting || !editor.canEditMetadata || editor.name.text.isNotBlank()),
+                enabled = canConfirm,
                 onClick = { editor.confirm() },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(if (editor.deleting) Res.string.delete else Res.string.save)) }

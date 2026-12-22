@@ -74,7 +74,12 @@ import com.metrolist.shared.generated.resources.spotify_playlist_track_count
 import com.metrolist.shared.generated.resources.spotify_preview_summary
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
+import com.metrolist.shared.ui.components.closeOnEscape
+import com.metrolist.shared.ui.components.confirmKeyboardActions
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.initialFocus
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import meow.nyx.spotlib.PlaylistMeta
 import org.jetbrains.compose.resources.pluralStringResource
@@ -94,6 +99,7 @@ internal fun SpotifyPlaylistPickerDialog(
         title = title,
         state = rememberDialogState(width = 760.dp, height = 720.dp),
         visible = true,
+        onPreviewKeyEvent = closeOnEscape(onDismissRequest),
     ) {
         ClearWindowContentOnDispose(awtDialog)
         DesktopDensityProvider {
@@ -220,7 +226,12 @@ internal fun SpotifyPlaylistPickerDialog(
                     ) {
                         TextButton(onClick = onDismissRequest, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
                         Spacer(Modifier.width(12.dp))
-                        Button(enabled = selectedUris.isNotEmpty(), onClick = onReview, shapes = ButtonDefaults.shapes()) {
+                        Button(
+                            enabled = selectedUris.isNotEmpty(),
+                            onClick = onReview,
+                            modifier = Modifier.initialFocus(),
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
                             Text(stringResource(Res.string.spotify_import_review, selectedUris.size))
                         }
                     }
@@ -250,6 +261,7 @@ internal fun SpotifyPlaylistPreviewDialog(
             ),
         state = rememberDialogState(width = 980.dp, height = 760.dp),
         visible = true,
+        onPreviewKeyEvent = closeOnEscape(onDismissRequest),
     ) {
         ClearWindowContentOnDispose(awtDialog)
         DesktopDensityProvider {
@@ -404,7 +416,7 @@ internal fun SpotifyPlaylistPreviewDialog(
                     ) {
                         OutlinedButton(onClick = onBack, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.back)) }
                         Spacer(Modifier.width(12.dp))
-                        Button(onClick = onContinue, shapes = ButtonDefaults.shapes()) {
+                        Button(onClick = onContinue, modifier = Modifier.initialFocus(), shapes = ButtonDefaults.shapes()) {
                             Text(
                                 if (playlists.size == 1) {
                                     stringResource(Res.string.spotify_import_choose_destination)
@@ -437,6 +449,7 @@ internal fun SpotifyDestinationDialog(
         title = stringResource(Res.string.spotify_import_choose_destination),
         state = rememberDialogState(width = 620.dp, height = 680.dp),
         visible = true,
+        onPreviewKeyEvent = closeOnEscape(onDismissRequest),
     ) {
         ClearWindowContentOnDispose(awtDialog)
         DesktopDensityProvider {
@@ -492,9 +505,11 @@ internal fun SpotifyDestinationDialog(
                             OutlinedTextField(
                                 value = playlistName,
                                 onValueChange = onNameChange,
-                                modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
                                 label = { Text(stringResource(Res.string.playlist_name)) },
+                                keyboardOptions = ConfirmKeyboardOptions,
+                                keyboardActions = confirmKeyboardActions(playlistName.isNotBlank(), onImport),
+                                modifier = Modifier.fillMaxWidth().onEnterConfirm(playlistName.isNotBlank(), onConfirm = onImport),
                             )
                         }
                         if (includeFavorites) {
@@ -558,11 +573,13 @@ internal fun SpotifyDestinationDialog(
                     ) {
                         OutlinedButton(onClick = onBack, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.back)) }
                         Spacer(Modifier.width(12.dp))
+                        val canImport =
+                            (selectedDestination != Destination.NewSynced && selectedDestination != Destination.NewLocal) ||
+                                playlistName.isNotBlank()
                         Button(
-                            enabled =
-                                (selectedDestination != Destination.NewSynced && selectedDestination != Destination.NewLocal) ||
-                                    playlistName.isNotBlank(),
+                            enabled = canImport,
                             onClick = onImport,
+                            modifier = Modifier.initialFocus(),
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(Res.string.action_import))

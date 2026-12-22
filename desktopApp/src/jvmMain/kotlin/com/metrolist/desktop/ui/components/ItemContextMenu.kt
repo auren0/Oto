@@ -169,6 +169,7 @@ import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.components.isDislikedAsState
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.localizedBuiltinPlaylist
@@ -702,6 +703,7 @@ fun PlaylistContextMenu(
                             }
                         }
                     },
+                    modifier = Modifier.initialFocus(),
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.save)) }
             },

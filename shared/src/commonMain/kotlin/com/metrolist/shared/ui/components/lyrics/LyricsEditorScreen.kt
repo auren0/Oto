@@ -91,6 +91,8 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.BasicAlertDialog
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.initialFocus
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.utils.setText
@@ -401,34 +403,41 @@ fun LyricsEditorScreen(
         }
     }
     PopupVisibility(visible = importing) {
+        val runImport = {
+            if (importText.text.isNotBlank()) {
+                syncInput()
+                val before = editor.current
+                val submitted = importText.text.toString()
+                if (editor.import(submitted)) {
+                    rejectedImportText = null
+                    textState.resetInput()
+                    revision++
+                    if (before.text != editor.current.text || before.document != editor.current.document) {
+                        autosave.changed(editor.current)
+                    }
+                    importing = false
+                } else {
+                    rejectedImportText = submitted
+                }
+            }
+        }
         AlertDialog(
             onDismissRequest = { importing = false },
             title = { Text(stringResource(Res.string.lyrics_editor_import)) },
             text = {
                 Column {
-                    OutlinedTextField(state = importText, modifier = Modifier.fillMaxWidth(), isError = importError)
+                    OutlinedTextField(
+                        state = importText,
+                        modifier = Modifier.fillMaxWidth().onEnterConfirm(multiline = true, onConfirm = runImport),
+                        isError = importError,
+                    )
                     if (importError) Text(stringResource(Res.string.lyrics_editor_import_error), color = errorColor)
                 }
             },
             confirmButton = {
-                TextButton(enabled = importText.text.isNotBlank(), onClick = {
-                    syncInput()
-                    val before = editor.current
-                    val submitted = importText.text.toString()
-                    if (editor.import(submitted)) {
-                        rejectedImportText = null
-                        textState.resetInput()
-                        revision++
-                        if (before.text != editor.current.text ||
-                            before.document != editor.current.document
-                        ) {
-                            autosave.changed(editor.current)
-                        }
-                        importing = false
-                    } else {
-                        rejectedImportText = submitted
-                    }
-                }) { Text(stringResource(Res.string.lyrics_editor_import)) }
+                TextButton(enabled = importText.text.isNotBlank(), onClick = runImport) {
+                    Text(stringResource(Res.string.lyrics_editor_import))
+                }
             },
             dismissButton = { TextButton(onClick = { importing = false }) { Text(stringResource(Res.string.cancel)) } },
         )
@@ -440,7 +449,7 @@ fun LyricsEditorScreen(
             title = { Text(stringResource(Res.string.lyrics_editor_export)) },
             text = { OutlinedTextField(state = exportText, readOnly = true, modifier = Modifier.fillMaxWidth()) },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(modifier = Modifier.initialFocus(), onClick = {
                     scope.launch {
                         clipboard.setText(current.json)
                         exporting = false

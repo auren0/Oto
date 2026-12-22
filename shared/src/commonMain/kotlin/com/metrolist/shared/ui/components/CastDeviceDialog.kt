@@ -145,6 +145,12 @@ fun CastDeviceDialog(
     onAddManualDevice?.let { addDevice ->
         PopupVisibility(visible = showManualEntry) {
             val endpoint = remember { TextFieldState() }
+            val addEndpoint = {
+                if (endpoint.text.isNotBlank()) {
+                    addDevice(endpoint.text.toString().trim())
+                    showManualEntry = false
+                }
+            }
             AlertDialog(
                 onDismissRequest = { showManualEntry = false },
                 title = { Text(stringResource(Res.string.cast_add_device_url)) },
@@ -154,17 +160,15 @@ fun CastDeviceDialog(
                         label = { Text(stringResource(Res.string.cast_device_description_url)) },
                         supportingText = { Text(stringResource(Res.string.cast_device_description_url_hint)) },
                         lineLimits = TextFieldLineLimits.SingleLine,
-                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
-                        modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = ConfirmKeyboardOptions.copy(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
+                        onKeyboardAction = { addEndpoint() },
+                        modifier = Modifier.fillMaxWidth().onEnterConfirm(onConfirm = addEndpoint),
                     )
                 },
                 confirmButton = {
                     TextButton(
                         enabled = endpoint.text.isNotBlank(),
-                        onClick = {
-                            addDevice(endpoint.text.toString().trim())
-                            showManualEntry = false
-                        },
+                        onClick = addEndpoint,
                     ) { Text(stringResource(Res.string.add)) }
                 },
                 dismissButton = {

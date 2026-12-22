@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.db.refreshHistoryPlaylist
@@ -43,6 +44,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.storage.trackedDownloadPlaylistId
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.components.isDislikedAsState
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.localizedBuiltinPlaylist
@@ -460,6 +462,7 @@ internal fun MobileItemMenu(
                 title = { Text(item.title) },
                 confirmButton = {
                     TextButton(
+                        modifier = Modifier.initialFocus(),
                         onClick = {
                             onDismiss()
                             onOpenItem(item)

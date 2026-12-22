@@ -88,6 +88,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.ExpressiveSwitch
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -540,25 +541,8 @@ fun TokenLoginScreen(
                         }
                     }
                     if (showToken) {
-                        Surface(shape = RoundedCornerShape(4.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
-                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TokenLoginTextField(
-                                    state = tokenText,
-                                    enabled = !isSaving,
-                                    isError = resultIsError,
-                                )
-                                result?.let {
-                                    Text(
-                                        it,
-                                        color = if (resultIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                                    )
-                                }
-                            }
-                        }
-                        Button(
-                            onClick = {
+                        val save = {
+                            if (!isSaving) {
                                 focusManager.clearFocus()
                                 val parsed = parseToken(tokenText.text.toString())
                                 if (!hasAuthCookie(parsed.cookie)) {
@@ -601,7 +585,28 @@ fun TokenLoginScreen(
                                         }
                                     }
                                 }
-                            },
+                            }
+                        }
+                        Surface(shape = RoundedCornerShape(4.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TokenLoginTextField(
+                                    state = tokenText,
+                                    enabled = !isSaving,
+                                    isError = resultIsError,
+                                    onSubmit = save,
+                                )
+                                result?.let {
+                                    Text(
+                                        it,
+                                        color = if (resultIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                    )
+                                }
+                            }
+                        }
+                        Button(
+                            onClick = save,
                             enabled = !isSaving,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).tvFocusHighlight(),
                             shapes =
@@ -634,6 +639,7 @@ private fun TokenLoginTextField(
     state: TextFieldState,
     enabled: Boolean,
     isError: Boolean,
+    onSubmit: () -> Unit,
 ) {
     val isTv = LocalIsTv.current
     val label = stringResource(Res.string.token_login_title)
@@ -685,7 +691,7 @@ private fun TokenLoginTextField(
                             false
                         }
                     }
-                },
+                }.onEnterConfirm(multiline = true, onConfirm = onSubmit),
     )
 }
 

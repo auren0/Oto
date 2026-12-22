@@ -229,6 +229,7 @@ import com.metrolist.shared.ui.components.SongSwipeActions
 import com.metrolist.shared.ui.components.SwipeBackLayout
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
@@ -2011,6 +2012,7 @@ fun MobileApp(
                     text = { Text(stringResource(Res.string.playback_error_unable_to_play_link)) },
                     confirmButton = {
                         TextButton(
+                            modifier = Modifier.initialFocus(),
                             onClick = { playVideo(videoId) },
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.retry)) }
@@ -2036,6 +2038,7 @@ fun MobileApp(
                     text = { Text(stringResource(Res.string.youtube_session_expired_message)) },
                     confirmButton = {
                         TextButton(
+                            modifier = Modifier.initialFocus(),
                             onClick = {
                                 YouTubeSessionState.dismissExpiredSessionNotice()
                                 open(MobileRoute.Login(isSwitchingChannel = false))
@@ -2063,6 +2066,7 @@ fun MobileApp(
                     text = { Text(stringResource(Res.string.lastfm_session_expired_description)) },
                     confirmButton = {
                         TextButton(
+                            modifier = Modifier.initialFocus(),
                             onClick = {
                                 ScrobbleSessions.dismissLastFmExpiredNotice()
                                 open(MobileRoute.Settings(initialPage = SettingsPageId.SCROBBLING))
@@ -2099,6 +2103,7 @@ fun MobileApp(
                     },
                     confirmButton = {
                         TextButton(
+                            modifier = Modifier.initialFocus(),
                             onClick = {
                                 Settings.shared.pendingContinuePlayback = false
                                 showContinuePlaybackPrompt = false

@@ -77,6 +77,7 @@ import com.metrolist.shared.ui.components.BasicAlertDialog
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.toPolygonShape
 import org.jetbrains.compose.resources.pluralStringResource
@@ -378,6 +379,7 @@ internal fun ConfirmEqualizerProfileChange(
                     onDismiss()
                     action()
                 },
+                modifier = Modifier.initialFocus(),
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(Res.string.save)) }
         },

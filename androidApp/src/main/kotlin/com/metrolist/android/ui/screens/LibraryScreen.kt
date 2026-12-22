@@ -145,6 +145,7 @@ import com.metrolist.shared.state.UploadNotificationState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ChipShelf
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
 import com.metrolist.shared.ui.components.FabMenuPopup
 import com.metrolist.shared.ui.components.LibraryItemContainer
 import com.metrolist.shared.ui.components.PlayerMenuAction
@@ -153,6 +154,7 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.ScrollingAddButton
 import com.metrolist.shared.ui.components.isLikedAsState
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.MediaMenuModel
@@ -1020,40 +1022,43 @@ private fun PlaylistNameDialog(
                     state = state,
                     label = { Text(stringResource(Res.string.playlist_name)) },
                     lineLimits = TextFieldLineLimits.SingleLine,
-                    keyboardOptions = KeyboardOptions(showKeyboardOnFocus = !isTv || tvKeyboardRequested),
+                    keyboardOptions = ConfirmKeyboardOptions.copy(showKeyboardOnFocus = !isTv || tvKeyboardRequested),
+                    onKeyboardAction = { if (state.text.isNotBlank()) onConfirm() },
                     modifier =
-                        Modifier.onFocusChanged { if (!it.isFocused) tvKeyboardRequested = false }.onPreviewKeyEvent { event ->
-                            if (!isTv) return@onPreviewKeyEvent false
-                            when (event.key) {
-                                Key.DirectionCenter, Key.Enter -> {
-                                    if (event.type == KeyEventType.KeyUp) {
-                                        tvKeyboardRequested = true
-                                        keyboardController?.show()
+                        Modifier
+                            .onFocusChanged { if (!it.isFocused) tvKeyboardRequested = false }
+                            .onPreviewKeyEvent { event ->
+                                if (!isTv) return@onPreviewKeyEvent false
+                                when (event.key) {
+                                    Key.DirectionCenter, Key.Enter -> {
+                                        if (event.type == KeyEventType.KeyUp) {
+                                            tvKeyboardRequested = true
+                                            keyboardController?.show()
+                                        }
+                                        true
                                     }
-                                    true
-                                }
 
-                                Key.DirectionDown, Key.DirectionRight, Key.DirectionUp, Key.DirectionLeft -> {
-                                    if (event.type == KeyEventType.KeyDown) {
-                                        keyboardController?.hide()
-                                        focusManager.moveFocus(
-                                            if (event.key == Key.DirectionDown ||
-                                                event.key == Key.DirectionRight
-                                            ) {
-                                                FocusDirection.Next
-                                            } else {
-                                                FocusDirection.Previous
-                                            },
-                                        )
+                                    Key.DirectionDown, Key.DirectionRight, Key.DirectionUp, Key.DirectionLeft -> {
+                                        if (event.type == KeyEventType.KeyDown) {
+                                            keyboardController?.hide()
+                                            focusManager.moveFocus(
+                                                if (event.key == Key.DirectionDown ||
+                                                    event.key == Key.DirectionRight
+                                                ) {
+                                                    FocusDirection.Next
+                                                } else {
+                                                    FocusDirection.Previous
+                                                },
+                                            )
+                                        }
+                                        true
                                     }
-                                    true
-                                }
 
-                                else -> {
-                                    false
+                                    else -> {
+                                        false
+                                    }
                                 }
-                            }
-                        },
+                            }.onEnterConfirm { if (state.text.isNotBlank()) onConfirm() },
                 )
                 destination()
             }

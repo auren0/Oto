@@ -79,6 +79,7 @@ import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.listentogether.ListenTogetherBlockedUsersScreen
@@ -277,6 +278,7 @@ fun AppContentHost(
                 text = { Text(stringResource(Res.string.listen_together_guest_choice_message)) },
                 confirmButton = {
                     Button(
+                        modifier = Modifier.initialFocus(),
                         onClick = {
                             ListenTogetherState.listenTogetherManager.suggestTrack(request.song)
                             pendingPlaybackRequest = null

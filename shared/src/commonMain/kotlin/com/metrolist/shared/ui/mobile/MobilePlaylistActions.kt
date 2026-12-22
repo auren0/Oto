@@ -55,10 +55,12 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.PlaylistChooser
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.components.rememberModalSheetState
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
@@ -190,6 +192,9 @@ internal fun MobilePlaylistActions(
                         label = { Text(stringResource(Res.string.playlist_name)) },
                         lineLimits = TextFieldLineLimits.SingleLine,
                         enabled = !workflow.busy,
+                        modifier = Modifier.onEnterConfirm { workflow.createPlaylist() },
+                        keyboardOptions = ConfirmKeyboardOptions,
+                        onKeyboardAction = { workflow.createPlaylist() },
                     )
                     if (workflow.remoteCreationAvailable) {
                         Row(

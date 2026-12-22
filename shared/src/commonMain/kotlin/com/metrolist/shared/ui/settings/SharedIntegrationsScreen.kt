@@ -79,7 +79,9 @@ import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
 import com.metrolist.shared.ui.components.PopupContent
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.MetrolistIconsBrand
 import com.metrolist.shared.ui.mobile.MobileListenTogetherScreen
@@ -1067,6 +1069,81 @@ private fun ScrobbleLoginDialog(
             ScrobbleProvider.TEAL -> "https://bsky.app/settings/app-passwords"
         }
 
+    val canConnect = !connecting && credential.isNotBlank() && (!needsUsername || username.text.isNotBlank())
+    val connect = {
+        if (canConnect) {
+            connecting = true
+            error = null
+            scope.launch {
+                when (provider) {
+                    ScrobbleProvider.LAST_FM -> {
+                        LastFM
+                            .getMobileSession(GlobalYouTube.client, username.text.toString().trim(), credential)
+                            .onSuccess { response ->
+                                val session = response.session
+                                if (session == null) {
+                                    error = invalidLastFmSession
+                                } else {
+                                    ScrobbleSessions.connectLastFm(session.name, session.key)
+                                    onConnected()
+                                }
+                            }.onFailure {
+                                error =
+                                    when (it.lastFmLoginFailure()) {
+                                        LastFmLoginFailure.INVALID_CREDENTIALS -> invalidLastFm
+                                        LastFmLoginFailure.CONNECTION -> connectionFailed
+                                        LastFmLoginFailure.SERVICE -> lastFmServiceError
+                                    }
+                            }
+                    }
+
+                    ScrobbleProvider.LISTEN_BRAINZ -> {
+                        val apiRoot = ListenBrainz.normalizeApiRoot(serverUrl.text.toString())
+                        if (apiRoot == null) {
+                            error = invalidServerUrl
+                        } else {
+                            ListenBrainz
+                                .validateToken(GlobalYouTube.client, credential.trim(), apiRoot)
+                                .onSuccess { user ->
+                                    ScrobbleSessions.connectListenBrainz(user.username, credential.trim(), apiRoot)
+                                    onConnected()
+                                }.onFailure {
+                                    error = listenBrainzFailed
+                                }
+                        }
+                    }
+
+                    ScrobbleProvider.SONOSPHERE -> {
+                        ListenBrainz
+                            .validateToken(GlobalYouTube.client, credential.trim(), ListenBrainz.SONOSPHERE_API_ROOT)
+                            .onSuccess { user ->
+                                ScrobbleSessions.connectSonosphere(user.username, credential.trim())
+                                onConnected()
+                            }.onFailure {
+                                error = connectionFailed
+                            }
+                    }
+
+                    ScrobbleProvider.TEAL -> {
+                        TealFm
+                            .login(GlobalYouTube.client, username.text.toString(), credential.trim())
+                            .onSuccess { session ->
+                                ScrobbleSessions.connectTeal(session, credential.trim())
+                                onConnected()
+                            }.onFailure {
+                                error =
+                                    if (it is ScrobbleApiException && it.disposition != ScrobbleFailureDisposition.RETRY) {
+                                        invalidTeal
+                                    } else {
+                                        connectionFailed
+                                    }
+                            }
+                    }
+                }
+                connecting = false
+            }
+        }
+    }
     AlertDialog(
         onDismissRequest = { if (!connecting) onDismiss() },
         title = {
@@ -1089,8 +1166,9 @@ private fun ScrobbleLoginDialog(
                 if (needsUsername) {
                     OutlinedTextField(
                         state = username,
-                        modifier = Modifier.semantics { contentType = ContentType.Username },
-                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+                        modifier = Modifier.semantics { contentType = ContentType.Username }.onEnterConfirm(onConfirm = connect),
+                        keyboardOptions = ConfirmKeyboardOptions.copy(autoCorrectEnabled = false),
+                        onKeyboardAction = { connect() },
                         label = {
                             Text(stringResource(if (provider == ScrobbleProvider.TEAL) Res.string.teal_handle else Res.string.username))
                         },
@@ -1100,8 +1178,9 @@ private fun ScrobbleLoginDialog(
                 }
                 OutlinedSecureTextField(
                     state = credentialState,
-                    modifier = Modifier.semantics { contentType = ContentType.Password },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.semantics { contentType = ContentType.Password }.onEnterConfirm(onConfirm = connect),
+                    keyboardOptions = ConfirmKeyboardOptions.copy(keyboardType = KeyboardType.Password),
+                    onKeyboardAction = { connect() },
                     label = {
                         Text(
                             stringResource(
@@ -1120,7 +1199,9 @@ private fun ScrobbleLoginDialog(
                 if (provider == ScrobbleProvider.LISTEN_BRAINZ) {
                     OutlinedTextField(
                         state = serverUrl,
-                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
+                        keyboardOptions = ConfirmKeyboardOptions.copy(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
+                        modifier = Modifier.onEnterConfirm(onConfirm = connect),
+                        onKeyboardAction = { connect() },
                         label = { Text(stringResource(Res.string.listenbrainz_server_url)) },
                         placeholder = { Text(ListenBrainz.DEFAULT_API_ROOT) },
                         supportingText = { Text(stringResource(Res.string.listenbrainz_server_url_description)) },
@@ -1165,79 +1246,8 @@ private fun ScrobbleLoginDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = !connecting && credential.isNotBlank() && (!needsUsername || username.text.isNotBlank()),
-                onClick = {
-                    connecting = true
-                    error = null
-                    scope.launch {
-                        when (provider) {
-                            ScrobbleProvider.LAST_FM -> {
-                                LastFM
-                                    .getMobileSession(GlobalYouTube.client, username.text.toString().trim(), credential)
-                                    .onSuccess { response ->
-                                        val session = response.session
-                                        if (session == null) {
-                                            error = invalidLastFmSession
-                                        } else {
-                                            ScrobbleSessions.connectLastFm(session.name, session.key)
-                                            onConnected()
-                                        }
-                                    }.onFailure {
-                                        error =
-                                            when (it.lastFmLoginFailure()) {
-                                                LastFmLoginFailure.INVALID_CREDENTIALS -> invalidLastFm
-                                                LastFmLoginFailure.CONNECTION -> connectionFailed
-                                                LastFmLoginFailure.SERVICE -> lastFmServiceError
-                                            }
-                                    }
-                            }
-
-                            ScrobbleProvider.LISTEN_BRAINZ -> {
-                                val apiRoot = ListenBrainz.normalizeApiRoot(serverUrl.text.toString())
-                                if (apiRoot == null) {
-                                    error = invalidServerUrl
-                                } else {
-                                    ListenBrainz
-                                        .validateToken(GlobalYouTube.client, credential.trim(), apiRoot)
-                                        .onSuccess { user ->
-                                            ScrobbleSessions.connectListenBrainz(user.username, credential.trim(), apiRoot)
-                                            onConnected()
-                                        }.onFailure {
-                                            error = listenBrainzFailed
-                                        }
-                                }
-                            }
-
-                            ScrobbleProvider.SONOSPHERE -> {
-                                ListenBrainz
-                                    .validateToken(GlobalYouTube.client, credential.trim(), ListenBrainz.SONOSPHERE_API_ROOT)
-                                    .onSuccess { user ->
-                                        ScrobbleSessions.connectSonosphere(user.username, credential.trim())
-                                        onConnected()
-                                    }.onFailure {
-                                        error = connectionFailed
-                                    }
-                            }
-
-                            ScrobbleProvider.TEAL -> {
-                                TealFm
-                                    .login(GlobalYouTube.client, username.text.toString(), credential.trim())
-                                    .onSuccess { session ->
-                                        ScrobbleSessions.connectTeal(session, credential.trim())
-                                        onConnected()
-                                    }.onFailure {
-                                        error =
-                                            if (it is ScrobbleApiException && it.disposition != ScrobbleFailureDisposition.RETRY) {
-                                                invalidTeal
-                                            } else {
-                                                connectionFailed
-                                            }
-                                    }
-                            }
-                        }
-                        connecting = false
-                    }
-                },
+                enabled = canConnect,
+                onClick = connect,
                 shapes = ButtonDefaults.shapes(),
             ) {
                 if (connecting) {

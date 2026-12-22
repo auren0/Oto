@@ -93,6 +93,7 @@ import com.metrolist.shared.ui.components.AccountPickerList
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.sanitizeDataSyncId
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -717,6 +718,7 @@ fun LoginScreen(
                         },
                         confirmButton = {
                             Button(
+                                modifier = Modifier.initialFocus(selectedAccount != null),
                                 onClick = {
                                     val account = selectedAccount ?: return@Button
                                     if (account.isSelected || account.selectionDataSyncId("") != null) {

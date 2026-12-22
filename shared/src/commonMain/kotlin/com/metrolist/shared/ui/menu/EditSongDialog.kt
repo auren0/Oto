@@ -28,6 +28,8 @@ import com.metrolist.shared.generated.resources.reset
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.title
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
+import com.metrolist.shared.ui.components.onEnterConfirm
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -57,6 +59,8 @@ fun EditSongDialog(
             )
         }
 
+    val canSave = !editor.busy && editor.title.text.isNotBlank() && editor.artist.text.isNotBlank()
+    val saveEdit = { if (canSave) editor.confirm() }
     AlertDialog(
         onDismissRequest = editor::dismiss,
         title = { Text(stringResource(Res.string.edit_song)) },
@@ -67,6 +71,9 @@ fun EditSongDialog(
                     label = { Text(stringResource(Res.string.title)) },
                     lineLimits = TextFieldLineLimits.SingleLine,
                     enabled = !editor.busy,
+                    modifier = Modifier.onEnterConfirm(onConfirm = saveEdit),
+                    keyboardOptions = ConfirmKeyboardOptions,
+                    onKeyboardAction = { saveEdit() },
                 )
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
@@ -74,6 +81,9 @@ fun EditSongDialog(
                     label = { Text(stringResource(Res.string.artist)) },
                     lineLimits = TextFieldLineLimits.SingleLine,
                     enabled = !editor.busy,
+                    modifier = Modifier.onEnterConfirm(onConfirm = saveEdit),
+                    keyboardOptions = ConfirmKeyboardOptions,
+                    onKeyboardAction = { saveEdit() },
                 )
                 if (editor.failed) {
                     Text(stringResource(Res.string.error_unknown), color = MaterialTheme.colorScheme.error)
@@ -87,7 +97,7 @@ fun EditSongDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = !editor.busy && editor.title.text.isNotBlank() && editor.artist.text.isNotBlank(),
+                enabled = canSave,
                 onClick = editor::confirm,
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(Res.string.save)) }

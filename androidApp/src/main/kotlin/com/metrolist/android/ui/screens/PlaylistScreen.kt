@@ -141,6 +141,7 @@ import com.metrolist.shared.ui.components.AppSnackbarHost
 import com.metrolist.shared.ui.components.CollectionLoadingPlaceholder
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.CollectionSongsLoadingPlaceholder
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlaylistCoverImage
@@ -149,7 +150,9 @@ import com.metrolist.shared.ui.components.PlaylistOrderControls
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.components.isLikedAsState
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.components.withoutAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -1179,15 +1182,20 @@ fun PlaylistScreen(
                             }
                         }
                         if (canEditSingle) {
+                            val save = { if (draftName.text.isNotBlank() && coverReadJob == null) saveFullEdit() }
                             OutlinedTextField(
                                 state = draftName,
                                 label = { Text(stringResource(Res.string.playlist_name)) },
                                 lineLimits = TextFieldLineLimits.SingleLine,
+                                modifier = Modifier.onEnterConfirm(onConfirm = save),
+                                keyboardOptions = ConfirmKeyboardOptions,
+                                onKeyboardAction = { save() },
                             )
                             OutlinedTextField(
                                 state = draftDescription,
                                 label = { Text(stringResource(Res.string.description)) },
                                 lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 6),
+                                modifier = Modifier.onEnterConfirm(multiline = true, onConfirm = save),
                             )
                         }
                     }
@@ -1201,6 +1209,7 @@ fun PlaylistScreen(
                         ) { Text(stringResource(Res.string.save)) }
                     } else {
                         TextButton(
+                            modifier = Modifier.initialFocus(coverReadJob == null),
                             enabled = coverReadJob == null,
                             onClick = { saveFullEdit() },
                             shapes = ButtonDefaults.shapes(),

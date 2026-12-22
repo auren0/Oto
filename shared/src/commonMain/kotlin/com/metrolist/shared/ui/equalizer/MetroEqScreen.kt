@@ -156,6 +156,7 @@ import com.metrolist.shared.generated.resources.settings_filter_q_summary
 import com.metrolist.shared.generated.resources.wizard_multiple_variants
 import com.metrolist.shared.generated.resources.wizard_no_models
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
@@ -163,6 +164,8 @@ import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.initialFocus
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
@@ -517,6 +520,12 @@ private fun ProfilesPage(
         )
     }
     PopupVisibility(visible = namingProfile) {
+        val saveProfile = {
+            if (profileName.text.isNotBlank()) {
+                EqualizerProfiles.saveCurrent(profileName.text.toString(), saveAs = saveAs)
+                namingProfile = false
+            }
+        }
         AlertDialog(
             onDismissRequest = { namingProfile = false },
             title = { Text(stringResource(if (saveAs) Res.string.metroeq_save_as else Res.string.save)) },
@@ -526,16 +535,15 @@ private fun ProfilesPage(
                     label = { Text(stringResource(Res.string.metroeq_profile_name)) },
                     lineLimits = TextFieldLineLimits.SingleLine,
                     shape = MaterialTheme.shapes.large,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().onEnterConfirm(onConfirm = saveProfile),
+                    keyboardOptions = ConfirmKeyboardOptions,
+                    onKeyboardAction = { saveProfile() },
                 )
             },
             confirmButton = {
                 TextButton(
                     enabled = profileName.text.isNotBlank(),
-                    onClick = {
-                        EqualizerProfiles.saveCurrent(profileName.text.toString(), saveAs = saveAs)
-                        namingProfile = false
-                    },
+                    onClick = saveProfile,
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.save)) }
             },
@@ -998,10 +1006,14 @@ private fun EqualizerGraph(
                     )
                 },
                 confirmButton = {
-                    TextButton(onClick = {
-                        updateQ(selectedBand, qValue.toDouble())
-                        editingQ = false
-                    }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.save)) }
+                    TextButton(
+                        onClick = {
+                            updateQ(selectedBand, qValue.toDouble())
+                            editingQ = false
+                        },
+                        modifier = Modifier.initialFocus(),
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(stringResource(Res.string.save)) }
                 },
                 dismissButton = {
                     TextButton(onClick = { editingQ = false }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }

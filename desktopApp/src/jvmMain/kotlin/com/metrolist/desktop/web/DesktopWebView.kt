@@ -19,6 +19,7 @@ import com.metrolist.shared.generated.resources.error_title
 import com.metrolist.shared.generated.resources.webview_runtime_unavailable
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.initialFocus
 import io.github.kdroidfilter.webview.web.WebView
 import io.github.kdroidfilter.webview.web.WebViewNavigator
 import io.github.kdroidfilter.webview.web.WebViewState
@@ -47,7 +48,7 @@ private fun DesktopWebViewError() {
             title = { Text(stringResource(Res.string.error_title)) },
             text = { Text(stringResource(Res.string.webview_runtime_unavailable)) },
             confirmButton = {
-                TextButton(onClick = { dismissed = true }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { dismissed = true }, modifier = Modifier.initialFocus(), shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.close))
                 }
             },

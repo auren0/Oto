@@ -45,6 +45,7 @@ import com.metrolist.shared.generated.resources.statistics_top_artists
 import com.metrolist.shared.generated.resources.statistics_top_tracks
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.screens.StatisticsUiState
 import com.metrolist.shared.ui.screens.hasMeasuredPlayTime
 import com.metrolist.shared.ui.screens.statisticsArtworkShape
@@ -217,6 +218,7 @@ internal fun StatisticsShareDialog(
         confirmButton = {
             Button(
                 enabled = bitmap != null && !busy,
+                modifier = Modifier.initialFocus(bitmap != null && !busy),
                 shapes = ButtonDefaults.shapes(),
                 onClick = {
                     val image = bitmap ?: return@Button

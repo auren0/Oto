@@ -27,6 +27,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
@@ -210,9 +212,12 @@ import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.tidalimport.TidalImportManager
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.initialFocus
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CsvColumnMappingDialog
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -805,6 +810,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             },
             confirmButton = {
                 TextButton(
+                    modifier = Modifier.initialFocus(warningSeconds == 0),
                     enabled = warningSeconds == 0,
                     onClick = {
                         showBackupWarning = false
@@ -897,6 +903,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             },
             confirmButton = {
                 TextButton(
+                    modifier = Modifier.initialFocus(),
                     onClick = {
                         showAutomaticBackupPicker = false
                         restoreLauncher.launchSafely(context, arrayOf("application/zip", "application/octet-stream", "*/*"))
@@ -950,7 +957,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             title = { Text(stringResource(Res.string.restore_failed)) },
             text = { Text(message) },
             confirmButton = {
-                TextButton(onClick = { restoreError = null }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { restoreError = null }, modifier = Modifier.initialFocus(), shapes = ButtonDefaults.shapes()) {
                     Text(androidStringResource(android.R.string.ok))
                 }
             },
@@ -991,12 +998,24 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         Text(it, style = MaterialTheme.typography.bodyMedium)
                         Spacer(modifier = Modifier.height(12.dp))
                     }
+                    val submitInput = {
+                        val value = inputDialogValue.text.toString()
+                        if (value.isNotBlank()) {
+                            val callback = onInputSubmitted
+                            showInputDialog = false
+                            returnToImportInput = { showInputDialog = true }
+                            callback?.invoke(value)
+                        }
+                    }
                     OutlinedTextField(
                         state = inputDialogValue,
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .then(if (inputDialogIsMultiline) Modifier.heightIn(min = 120.dp, max = 240.dp) else Modifier),
+                                .then(if (inputDialogIsMultiline) Modifier.heightIn(min = 120.dp, max = 240.dp) else Modifier)
+                                .onEnterConfirm(multiline = inputDialogIsMultiline, onConfirm = submitInput),
+                        keyboardOptions = if (inputDialogIsMultiline) KeyboardOptions.Default else ConfirmKeyboardOptions,
+                        onKeyboardAction = if (inputDialogIsMultiline) null else KeyboardActionHandler { submitInput() },
                         placeholder = { Text(inputDialogHint.orEmpty()) },
                         lineLimits =
                             if (inputDialogIsMultiline) {
@@ -1156,6 +1175,32 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     returnToInput?.invoke()
                 }
             }
+            val startImport = {
+                if (selectedDestinationPlaylist != null || destinationType == DestinationType.FAVORITES ||
+                    customPlaylistTitle.text.isNotBlank()
+                ) {
+                    val destination =
+                        when {
+                            selectedDestinationPlaylist != null -> {
+                                PlaylistImportManager.Destination.EXISTING(selectedDestinationPlaylist!!)
+                            }
+
+                            destinationType == DestinationType.FAVORITES -> {
+                                PlaylistImportManager.Destination.Favorites
+                            }
+
+                            destinationType == DestinationType.SYNCED -> {
+                                PlaylistImportManager.Destination.NewSynced
+                            }
+
+                            else -> {
+                                PlaylistImportManager.Destination.NewLocal
+                            }
+                        }
+                    showDestinationPicker = false
+                    startUnifiedImport(data, destination)
+                }
+            }
             TaskBottomSheet(
                 title = pluralStringResource(Res.plurals.import_playlists, data.sourcePlaylistCount),
                 onDismissRequest = onBack,
@@ -1191,7 +1236,9 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             label = { Text(stringResource(Res.string.playlist_name)) },
                             enabled = selectedDestinationPlaylist == null && destinationType != DestinationType.FAVORITES,
                             lineLimits = TextFieldLineLimits.SingleLine,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().onEnterConfirm(onConfirm = startImport),
+                            keyboardOptions = ConfirmKeyboardOptions,
+                            onKeyboardAction = { startImport() },
                         )
                     }
                     item {
@@ -1264,34 +1311,13 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     }
                     Spacer(Modifier.weight(1f))
                     Button(
-                        modifier = Modifier.tvFocusHighlight(CircleShape),
+                        modifier = Modifier.tvFocusHighlight(CircleShape).initialFocus(),
                         enabled =
 
                             selectedDestinationPlaylist != null ||
                                 destinationType == DestinationType.FAVORITES ||
                                 customPlaylistTitle.text.isNotBlank(),
-                        onClick = {
-                            val destination =
-                                when {
-                                    selectedDestinationPlaylist != null -> {
-                                        PlaylistImportManager.Destination.EXISTING(selectedDestinationPlaylist!!)
-                                    }
-
-                                    destinationType == DestinationType.FAVORITES -> {
-                                        PlaylistImportManager.Destination.Favorites
-                                    }
-
-                                    destinationType == DestinationType.SYNCED -> {
-                                        PlaylistImportManager.Destination.NewSynced
-                                    }
-
-                                    else -> {
-                                        PlaylistImportManager.Destination.NewLocal
-                                    }
-                                }
-                            showDestinationPicker = false
-                            startUnifiedImport(data, destination)
-                        },
+                        onClick = startImport,
                         shapes = ButtonDefaults.shapes(),
                     ) {
                         Text(stringResource(Res.string.import_action_start))
@@ -1332,6 +1358,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             },
             confirmButton = {
                 Button(
+                    modifier = Modifier.initialFocus(),
                     onClick = {
                         errorDetails = null
                         clearRetainedPreparationResult()
@@ -1464,6 +1491,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             confirmButton = {
                 TextButton(
                     onClick = { spotifyLoadWarning = null },
+                    modifier = Modifier.initialFocus(),
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.close)) }
             },

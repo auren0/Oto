@@ -39,7 +39,9 @@ import com.metrolist.shared.generated.resources.clear_selection
 import com.metrolist.shared.generated.resources.import_playlists
 import com.metrolist.shared.generated.resources.select_all
 import com.metrolist.shared.generated.resources.spotify_playlist_track_count
+import com.metrolist.shared.ui.components.closeOnEscape
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -69,6 +71,7 @@ internal fun DesktopAccountPlaylistPickerDialog(
         title = stringResource(title),
         state = rememberDialogState(width = 760.dp, height = 720.dp),
         visible = true,
+        onPreviewKeyEvent = closeOnEscape(onDismissRequest),
     ) {
         ClearWindowContentOnDispose(awtDialog)
         DesktopDensityProvider {
@@ -200,6 +203,7 @@ internal fun DesktopAccountPlaylistPickerDialog(
                         TextButton(
                             onClick = onReview,
                             enabled = selectedIds.isNotEmpty(),
+                            modifier = Modifier.initialFocus(selectedIds.isNotEmpty()),
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(pluralStringResource(Res.plurals.import_playlists, selectedIds.size))

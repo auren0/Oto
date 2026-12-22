@@ -114,13 +114,17 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.initialLibraryFilter
 import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.ConfirmKeyboardOptions
 import com.metrolist.shared.ui.components.FabMenuPopup
 import com.metrolist.shared.ui.components.LibraryItemContainer
 import com.metrolist.shared.ui.components.PlaylistDeleteConfirmation
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.ScrollingAddButton
+import com.metrolist.shared.ui.components.confirmKeyboardActions
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.initialFocus
+import com.metrolist.shared.ui.components.onEnterConfirm
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.cursorContextMenu
@@ -622,6 +626,7 @@ internal fun PlaylistNameDialog(
     error: String? = null,
     onConfirm: () -> Unit,
 ) {
+    val canConfirm = !isSaving && value.isNotBlank()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -629,6 +634,9 @@ internal fun PlaylistNameDialog(
             OutlinedTextField(
                 value,
                 onValueChange,
+                modifier = Modifier.initialFocus().onEnterConfirm(canConfirm, onConfirm = onConfirm),
+                keyboardOptions = ConfirmKeyboardOptions,
+                keyboardActions = confirmKeyboardActions(canConfirm, onConfirm),
                 enabled = !isSaving,
                 label = { Text(stringResource(Res.string.playlist_name)) },
                 singleLine = true,

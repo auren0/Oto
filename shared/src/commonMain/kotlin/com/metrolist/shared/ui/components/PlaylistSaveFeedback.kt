@@ -87,7 +87,9 @@ class PlaylistDuplicatePrompt {
             title = { Text(stringResource(Res.string.duplicates)) },
             text = { Text(stringResource(Res.string.song_already_in_named_playlist, current.song.title, current.name)) },
             confirmButton = {
-                TextButton(onClick = { current.answer.complete(DuplicateChoice.Add) }) { Text(stringResource(Res.string.add_anyway)) }
+                TextButton(onClick = { current.answer.complete(DuplicateChoice.Add) }, modifier = Modifier.initialFocus()) {
+                    Text(stringResource(Res.string.add_anyway))
+                }
             },
             dismissButton = {
                 Row {

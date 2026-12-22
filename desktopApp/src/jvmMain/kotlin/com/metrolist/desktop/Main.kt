@@ -240,6 +240,7 @@ import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.initialFocus
 import com.metrolist.shared.ui.crash.CrashLogsScreen
 import com.metrolist.shared.ui.navigation.LocalNavigationContainerState
 import com.metrolist.shared.ui.navigation.LocalNavigator
@@ -525,6 +526,7 @@ private fun DesktopWindowScope.AppContent(
                     },
                     confirmButton = {
                         TextButton(
+                            modifier = Modifier.initialFocus(),
                             onClick = {
                                 YouTubeSessionState.dismissExpiredSessionNotice()
                                 UiState.showSignIn = true
@@ -553,6 +555,7 @@ private fun DesktopWindowScope.AppContent(
                     text = { Text(stringResource(Res.string.lastfm_session_expired_description)) },
                     confirmButton = {
                         TextButton(
+                            modifier = Modifier.initialFocus(),
                             onClick = {
                                 ScrobbleSessions.dismissLastFmExpiredNotice()
                                 UiState.integrationsInitialPage = SettingsPageId.SCROBBLING
@@ -591,7 +594,11 @@ private fun DesktopWindowScope.AppContent(
                         }
                     },
                     confirmButton = {
-                        TextButton(onClick = { PlayerState.showPlayerError = false }, shapes = ButtonDefaults.shapes()) {
+                        TextButton(
+                            onClick = { PlayerState.showPlayerError = false },
+                            modifier = Modifier.initialFocus(),
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
                             Text(stringResource(Res.string.ok))
                         }
                     },
@@ -617,6 +624,7 @@ private fun DesktopWindowScope.AppContent(
                     },
                     confirmButton = {
                         TextButton(
+                            modifier = Modifier.initialFocus(),
                             onClick = {
                                 PlayerState.showContinuePlaybackPrompt = false
                                 PlayerState.play()
