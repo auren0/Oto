@@ -68,6 +68,12 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
+private typealias StatisticsSelection = Triple<StatisticsPeriod, StatisticsPeriodMode, StatisticsDateRange?>
+
+private val lastStatistics = mutableMapOf<StatisticsSelection, HistoryStatisticsSnapshot>()
+private val lastArtistThumbnails = mutableStateMapOf<String, String?>()
+private val lastArtistIds = mutableStateMapOf<String, String>()
+
 @Composable
 fun StatsScreen() {
     val exportLabel = stringResource(Res.string.statistics_save_image)
@@ -95,8 +101,8 @@ fun StatsScreen() {
     var isLoading by remember { mutableStateOf(true) }
     var hasLoaded by remember { mutableStateOf(false) }
     var loadFailed by remember { mutableStateOf(false) }
-    val artistThumbnails = remember { mutableStateMapOf<String, String?>() }
-    val artistIds = remember { mutableStateMapOf<String, String>() }
+    val artistThumbnails = lastArtistThumbnails
+    val artistIds = lastArtistIds
     var artistFallbacks by remember { mutableStateOf<Map<String, String?>>(emptyMap()) }
     var showWrapped by rememberSaveable { mutableStateOf(false) }
     if (showWrapped) {
@@ -111,6 +117,35 @@ fun StatsScreen() {
         return
     }
 
+    fun show(snapshot: HistoryStatisticsSnapshot) {
+        val songs = snapshot.songs
+        val artists = snapshot.artists
+        val albums = snapshot.albums
+        val totals = snapshot.totals
+        // The looked-up artist photos stay: they are keyed by artist, and clearing them put the cover of a song
+        // in place of every photo for a moment after each period change.
+        topSongs = songs
+        songItems = snapshot.songItems.associateBy { it.id }
+        topArtists = artists
+        artistFallbacks =
+            topArtists.associate { artist ->
+                artist.name to snapshot.songs.firstOrNull { it.artists.contains(artist.name) }?.thumbnailUrl
+            }
+        topAlbums = albums
+        artistCount = artists.size
+        albumCount = albums.size
+        totalScrobbles = totals.playCount
+        totalTimeMs = totals.playTimeMs
+        dailyStats = snapshot.daily.associate { it.bucket to it.playCount }
+        hourlyStats = snapshot.hourly.associate { it.bucket.toInt() to it.playCount }
+        hasLoaded = true
+        isLoading = false
+        artistLookupGeneration++
+    }
+
+    // The screen is rebuilt on every visit: show the last numbers of this period while they are read again.
+    remember { lastStatistics[Triple(period, mode, dateRange)]?.also(::show) }
+
     LaunchedEffect(period, mode, dateRange, refreshKey) {
         isLoading = true
         loadFailed = false
@@ -118,32 +153,6 @@ fun StatsScreen() {
         var refreshArtistLookups = false
         try {
             val (sinceMs, untilMs) = period.epochRange(dateRange, mode = mode)
-
-            fun show(snapshot: HistoryStatisticsSnapshot) {
-                val songs = snapshot.songs
-                val artists = snapshot.artists
-                val albums = snapshot.albums
-                val totals = snapshot.totals
-                // The looked-up artist photos stay: they are keyed by artist, and clearing them put the cover of a song
-                // in place of every photo for a moment after each period change.
-                topSongs = songs
-                songItems = snapshot.songItems.associateBy { it.id }
-                topArtists = artists
-                artistFallbacks =
-                    topArtists.associate { artist ->
-                        artist.name to snapshot.songs.firstOrNull { it.artists.contains(artist.name) }?.thumbnailUrl
-                    }
-                topAlbums = albums
-                artistCount = artists.size
-                albumCount = albums.size
-                totalScrobbles = totals.playCount
-                totalTimeMs = totals.playTimeMs
-                dailyStats = snapshot.daily.associate { it.bucket to it.playCount }
-                hourlyStats = snapshot.hourly.associate { it.bucket.toInt() to it.playCount }
-                hasLoaded = true
-                isLoading = false
-                artistLookupGeneration++
-            }
 
             // Keep filtering local history while Last.fm loads the selected period.
             val lastFm =
@@ -153,7 +162,9 @@ fun StatsScreen() {
                     if (listens.isNotEmpty()) emit(listens)
                 }
             combine(lastFm, BlockedContent.version) { listens, _ -> listens }.collectLatest { listens ->
-                show(withContext(Dispatchers.IO) { HistoryRepository.getStatisticsSnapshot(sinceMs, untilMs, listens) })
+                val snapshot = withContext(Dispatchers.IO) { HistoryRepository.getStatisticsSnapshot(sinceMs, untilMs, listens) }
+                lastStatistics[Triple(period, mode, dateRange)] = snapshot
+                show(snapshot)
             }
         } catch (error: CancellationException) {
             throw error

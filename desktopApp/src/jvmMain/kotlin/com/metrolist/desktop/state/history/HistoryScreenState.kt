@@ -280,4 +280,28 @@ class HistoryScreenState(
 
     val canDeleteRemote: Boolean
         get() = GlobalYouTubeRepository.instance.isHistorySyncEnabled()
+
+    /** The first page of the unfiltered, newest-first view, once it is fully prepared. */
+    fun firstPage(account: List<String>): HistoryPage? {
+        val isDefaultView =
+            query.isEmpty() && debouncedQuery.isEmpty() && sortMode == HistorySortMode.DATE_LISTENED &&
+                sortDirection == SortDirection.DESCENDING
+        if (!isDefaultView || uiSource !== entries) return null
+        return HistoryPage(account, entries.take(pageSize), uiEntries.take(pageSize))
+    }
+
+    /** Shows [page] until [loadHistory] replaces it. */
+    fun restore(page: HistoryPage) {
+        entries = page.entries
+        uiSource = page.entries
+        uiEntries = page.uiEntries
+        displayedEntries = page.uiEntries
+    }
 }
+
+/** What the history screen showed last, kept because the screen is rebuilt on every visit. */
+class HistoryPage(
+    val account: List<String>,
+    val entries: List<HistoryEntry>,
+    val uiEntries: List<HistoryEntryUi>,
+)

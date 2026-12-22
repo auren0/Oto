@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.metrolist.desktop.state.history.HistoryPage
 import com.metrolist.desktop.state.history.HistoryScreenState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.SongContextMenu
@@ -36,9 +37,14 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 
+private var lastHistoryPage: HistoryPage? = null
+
 @Composable
 fun HistoryScreen() {
-    val state = remember { HistoryScreenState() }
+    val account =
+        listOf(Settings.shared.innerTubeCookie, Settings.shared.dataSyncId, Settings.shared.innerTubeAuthUser.toString())
+    val state = remember { HistoryScreenState().apply { lastHistoryPage?.takeIf { it.account == account }?.let(::restore) } }
+    LaunchedEffect(state.uiEntries) { state.firstPage(account)?.let { lastHistoryPage = it } }
     val scope = rememberCoroutineScope()
     val songMenu = rememberCursorContextMenuState()
     var menuSong by remember { mutableStateOf<SongItem?>(null) }
