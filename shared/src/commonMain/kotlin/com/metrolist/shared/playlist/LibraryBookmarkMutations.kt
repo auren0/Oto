@@ -78,10 +78,12 @@ internal object LibraryBookmarkMutations {
         synchronized(lock) {
             val current = currentSnapshot()
             if (!current.samePlaylistAccount(snapshot)) return@synchronized emptyMap()
-            choices
-                .filter { (key, choice) ->
-                    choice.revision > snapshot.revision && (snapshot.session == current.session || key.startsWith("playlist:"))
-                }.mapValues { it.value.bookmarked }
+            // A playlist YouTube has not listed yet outranks its listing; an explicit choice made later outranks both.
+            CreatedPlaylistGrace.awaitingListing(current.accountKey).associateWith { true } +
+                choices
+                    .filter { (key, choice) ->
+                        choice.revision > snapshot.revision && (snapshot.session == current.session || key.startsWith("playlist:"))
+                    }.mapValues { it.value.bookmarked }
         }
 
     fun filterRemoved(

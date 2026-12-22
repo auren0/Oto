@@ -35,6 +35,7 @@ import com.metrolist.shared.model.parseDisplayCount
 import com.metrolist.shared.model.playlistLibraryKey
 import com.metrolist.shared.model.withDownloadsPlayable
 import com.metrolist.shared.network.isHttpTransportException
+import com.metrolist.shared.playlist.CreatedPlaylistGrace
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryBookmarkSnapshot
 import com.metrolist.shared.playlist.LibraryDeletionTracker
@@ -1258,6 +1259,7 @@ class LibraryViewModel(
             val now = Clock.System.now().toLocalDateTime(TimeZone.UTC)
             PodcastLibrary.synchronize(database, podcasts, episodes)
             database.syncRemotePlaylists(items.filterIsInstance<PlaylistItem>(), newerChoices.keys)
+            CreatedPlaylistGrace.listed(current.accountKey, items.filterIsInstance<PlaylistItem>().mapTo(mutableSetOf(), ::libraryItemKey))
             database.syncRemoteLibraryItems(items, now, newerChoices.keys)
             uploadedSongs?.let { database.synchronizeUploadedSongs(it) }
             if (reconcile) {

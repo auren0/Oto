@@ -92,6 +92,7 @@ import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.parseDisplayCount
 import com.metrolist.shared.model.playlistLibraryKey
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.playlist.CreatedPlaylistGrace
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.playlist.PlaylistChanges
@@ -2637,6 +2638,7 @@ class YouTubeRepository(
     suspend fun createPlaylist(title: String): Result<String> {
         val snapshot = LibraryBookmarkMutations.capture()
         return playlistEdits.createPlaylist(title).onSuccess { id ->
+            CreatedPlaylistGrace.remember(snapshot.accountKey, playlistLibraryKey(id))
             if (innerTube.sessionSnapshot() == snapshot.session) {
                 LibraryBookmarkMutations.record(snapshot.accountKey, playlistLibraryKey(id), true)
             }
