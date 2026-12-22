@@ -151,6 +151,7 @@ import com.metrolist.desktop.utils.WindowsAppIdentity
 import com.metrolist.desktop.utils.allowMainQueueInAwtRunLoop
 import com.metrolist.desktop.utils.configureDesktopJvmErrorFile
 import com.metrolist.desktop.utils.configureLinuxWebKitRenderer
+import com.metrolist.desktop.utils.deleteStaleSharedArchives
 import com.metrolist.desktop.utils.desktopRenderApiOverride
 import com.metrolist.desktop.utils.desktopRestartCommand
 import com.metrolist.desktop.utils.isDesktopPlatformSupported
@@ -1232,6 +1233,9 @@ private fun runDesktopApp(args: Array<String>) {
                 // Otherwise the first cover builds the loader, its HTTP client and disk cache on the UI thread.
                 launch {
                     DesktopImageLoader.create(PlatformContext.INSTANCE)
+                }
+                launch(Dispatchers.IO) {
+                    deleteStaleSharedArchives()
                 }
                 launch {
                     DesktopDeviceConnect.manager
