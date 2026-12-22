@@ -23,7 +23,8 @@ import kotlinx.coroutines.Dispatchers
 import okio.Path.Companion.toPath
 import java.io.File
 
-private const val MEMORY_CACHE_BYTES = 16L * 1024 * 1024
+// Holds the covers of a few screens, so switching back to a tab does not decode them again.
+private const val MEMORY_CACHE_BYTES = 64L * 1024 * 1024
 private const val MAX_CONCURRENT_IMAGE_DECODES = 2
 private const val MAX_CONCURRENT_IMAGE_FETCHES = 4
 
