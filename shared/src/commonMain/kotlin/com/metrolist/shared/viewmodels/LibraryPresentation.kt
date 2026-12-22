@@ -35,6 +35,9 @@ class LibraryPresentation(
 
     internal fun cached(input: LibraryPresentationInput): List<YTItem>? = items.takeIf { this.input == input }
 
+    /** The last prepared list and its filter, so a recreated screen has something to show while it prepares again. */
+    internal fun latest(): Pair<List<YTItem>, LibraryFilter?>? = items?.let { it to input?.filter }
+
     internal suspend fun prepare(input: LibraryPresentationInput): List<YTItem> {
         cached(input)?.let { return it }
         val prepared =

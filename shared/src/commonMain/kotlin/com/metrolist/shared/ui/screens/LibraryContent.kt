@@ -1,17 +1,8 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package com.metrolist.shared.ui.screens
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.BoundsTransform
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
@@ -54,7 +45,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -173,13 +163,13 @@ import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.motion.MotionVisibility
+import com.metrolist.shared.ui.motion.UiMotionDefaults
 import com.metrolist.shared.ui.motion.contentSwitch
 import com.metrolist.shared.ui.motion.rememberContentSwitch
 import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.LocalUseDesktopUi
-import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.player.staticConnectedLeadingButtonShapes
 import com.metrolist.shared.ui.player.staticConnectedTrailingButtonShapes
@@ -469,7 +459,7 @@ fun LibraryContent(
         }
     // A filter change prepares the new list off the main thread. The previous list stays on screen until it is ready,
     // so the content never drops to a loading frame in between.
-    var lastPrepared by remember { mutableStateOf<PreparedLibraryItems?>(null) }
+    var lastPrepared by remember { mutableStateOf(presentation.latest()?.let { PreparedLibraryItems(it.first, it.second) }) }
     val preparedItems =
         if (playbackValues == null) {
             null
@@ -582,330 +572,294 @@ fun LibraryContent(
         }
         val sizedGrid = isGridView && useGridItemSize && pinchColumns == 0
         val gridGap = if (isGridView) (14 - (if (pinchColumns > 0) pinchColumns else gridColumns) * 2).dp else 8.dp
-        val currentLayout =
-            LibraryLayout(
-                isGridView,
-                if (!isGridView) {
-                    GridCells.Fixed(1)
-                } else if (useGridItemSize) {
-                    pinchColumns.takeIf { it > 0 }?.let { GridCells.Fixed(it) } ?: currentGridCells()
-                } else {
-                    LibraryGridCells(gridColumns)
-                },
-                horizontalGap = if (sizedGrid) GridTileSpacing else gridGap,
-                verticalGap = if (sizedGrid) GridRowSpacing else gridGap,
-            )
-        val retainedScrollState = scrollState
-        val motionScheme = MaterialTheme.motionScheme
-        val artworkBounds = remember(motionScheme) { BoundsTransform { _, _ -> motionScheme.defaultSpatialSpec<Rect>() } }
-        // The pinch sits outside the transition so a gesture survives the grid it started on being replaced.
-        SharedTransitionLayout(Modifier.fillMaxSize().libraryGridPinch(isGridView && !useDesktopUi, useGridItemSize)) {
-            AnimatedContent(
-                targetState = currentLayout,
-                transitionSpec = {
-                    if (uiMotion.enabled) {
-                        fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec())
-                    } else {
-                        EnterTransition.None togetherWith ExitTransition.None
-                    }
-                },
-                label = "libraryLayout",
-            ) { layout ->
-                val isGridView = layout.isGrid
-                // Covers move to their new cell on the spatial spring while the rest of each item crossfades.
-                val sharedArtwork: @Composable (String) -> Modifier = { key ->
-                    Modifier.sharedElement(rememberSharedContentState(key), this@AnimatedContent, boundsTransform = artworkBounds)
+        // Both views keep the grid's columns and a list row spans all of them, so switching leaves the header where it is.
+        val columns =
+            if (useGridItemSize) {
+                pinchColumns.takeIf { it > 0 }?.let { GridCells.Fixed(it) } ?: currentGridCells()
+            } else {
+                LibraryGridCells(gridColumns)
+            }
+        // A key per view makes the grid fade the old entries out while the new ones fade in.
+        val viewKey = if (isGridView) "grid_" else "list_"
+        // The old entries lie over the new ones while both are drawn, so they clear quickly instead of lingering.
+        val switchFadeOut = remember(uiMotion) { uiMotion.spec<Float>(UiMotionDefaults.QUICK_MILLIS) }
+        val reorderState =
+            rememberReorderableLazyGridState(
+                scrollState,
+                scrollThresholdPadding = PaddingValues(top = topPadding, bottom = bottomPadding + extraBottomPadding),
+                scrollMoveMode = ScrollMoveMode.INSERT,
+            ) { from, to ->
+                if (reorderEnabled) {
+                    val fromItem = searchedItems.firstOrNull { viewKey + it.libraryReorderKey == from.key }
+                    val toItem = searchedItems.firstOrNull { viewKey + it.libraryReorderKey == to.key }
+                    if (fromItem != null && toItem != null) moveItem(fromItem, toItem, persist = false)
                 }
-                val scrollState =
-                    if (layout == currentLayout) {
-                        retainedScrollState
-                    } else {
-                        remember(currentLayout, retainedScrollState) {
-                            LazyGridState(retainedScrollState.firstVisibleItemIndex, retainedScrollState.firstVisibleItemScrollOffset)
-                        }
-                    }
-                key(layout) {
-                    val reorderState =
-                        rememberReorderableLazyGridState(
-                            scrollState,
-                            scrollThresholdPadding = PaddingValues(top = topPadding, bottom = bottomPadding + extraBottomPadding),
-                            scrollMoveMode = ScrollMoveMode.INSERT,
-                        ) { from, to ->
-                            if (reorderEnabled) {
-                                val fromItem = searchedItems.firstOrNull { it.libraryReorderKey == from.key }
-                                val toItem = searchedItems.firstOrNull { it.libraryReorderKey == to.key }
-                                if (fromItem != null && toItem != null) moveItem(fromItem, toItem, persist = false)
-                            }
-                        }
-                    // Saving on every swap re-prepares the list mid-drag and makes the rows jump, so save once the drag ends.
-                    val dragging = reorderState.isAnyItemDragging
-                    LaunchedEffect(dragging) {
-                        if (!dragging && reorderOrder != manualOrder) onManualOrderChange(reorderOrder)
-                    }
-                    val reorderScrollConnection =
-                        remember(reorderState) { LibraryReorderScrollConnection { reorderState.isAnyItemDragging } }
-                    DragScrollableGrid(
-                        columns = layout.columns,
-                        state = scrollState,
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .nestedScroll(reorderScrollConnection)
-                                .blockInput(layout != currentLayout)
-                                .desktopArrowScroll(scrollState),
-                        contentPadding =
-                            PaddingValues(
-                                top = topPadding,
-                                start = screenSide,
-                                end = screenSide,
-                                bottom = bottomPadding + extraBottomPadding,
-                            ),
-                        horizontalArrangement = Arrangement.spacedBy(layout.horizontalGap),
-                        verticalArrangement = Arrangement.spacedBy(layout.verticalGap),
+            }
+        // Saving on every swap re-prepares the list mid-drag and makes the rows jump, so save once the drag ends.
+        val dragging = reorderState.isAnyItemDragging
+        LaunchedEffect(dragging) {
+            if (!dragging && reorderOrder != manualOrder) onManualOrderChange(reorderOrder)
+        }
+        val reorderScrollConnection =
+            remember(reorderState) { LibraryReorderScrollConnection { reorderState.isAnyItemDragging } }
+        DragScrollableGrid(
+            columns = columns,
+            state = scrollState,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .libraryGridPinch(isGridView && !useDesktopUi, useGridItemSize)
+                    .nestedScroll(reorderScrollConnection)
+                    .desktopArrowScroll(scrollState),
+            contentPadding =
+                PaddingValues(
+                    top = topPadding,
+                    start = screenSide,
+                    end = screenSide,
+                    bottom = bottomPadding + extraBottomPadding,
+                ),
+            horizontalArrangement = Arrangement.spacedBy(if (sizedGrid) GridTileSpacing else gridGap),
+            verticalArrangement = Arrangement.spacedBy(if (sizedGrid) GridRowSpacing else gridGap),
+        ) {
+            item(key = "library_header", contentType = "header", span = { GridItemSpan(maxLineSpan) }) {
+                LibraryHeader(
+                    text = text,
+                    selectedFilter = effectiveFilter,
+                    isGridView = isGridView,
+                    sortType = effectiveSortType,
+                    isSearchOpen = isSearchOpen,
+                    onSearchToggle = toggleSearch,
+                    onGridViewChange = onGridViewChange,
+                ) {
+                    LibraryQuickAccess(
+                        playlists = searchedAutoPlaylists,
+                        showHistory = showsHistory,
+                        onHistoryClick = { onHistoryClick?.invoke() },
+                        onPlaylistClick = onAutoPlaylistClick,
+                        itemContainer = { hiddenItem, _, onClick, content ->
+                            itemContainer(hiddenItem, null, true, onClick, content)
+                        },
+                    )
+                    LibraryContentTypeChips(text, effectiveFilter, onFilterChange)
+                    LibraryServiceFilter(selectedService) { serviceName = it?.name.orEmpty() }
+                }
+            }
+            if (onSearchQueryChange != null) {
+                item(key = "library_search", contentType = "search", span = { GridItemSpan(maxLineSpan) }) {
+                    ExpandableSearchBar(
+                        visible = isSearchOpen,
+                        query = searchQuery,
+                        onQueryChange = onSearchQueryChange,
+                        onClose = toggleSearch,
+                        placeholder = text.searchPlaceholder,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            }
+            if (!isLoading && error) {
+                item(key = "library_error", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
                     ) {
-                        item(key = "library_header", contentType = "header", span = { GridItemSpan(maxLineSpan) }) {
-                            LibraryHeader(
-                                text = text,
-                                selectedFilter = effectiveFilter,
-                                isGridView = isGridView,
-                                sortType = effectiveSortType,
-                                isSearchOpen = isSearchOpen,
-                                onSearchToggle = toggleSearch,
-                                onGridViewChange = onGridViewChange,
-                            ) {
-                                LibraryQuickAccess(
-                                    playlists = searchedAutoPlaylists,
-                                    showHistory = showsHistory,
-                                    onHistoryClick = { onHistoryClick?.invoke() },
-                                    onPlaylistClick = onAutoPlaylistClick,
-                                    itemContainer = { hiddenItem, _, onClick, content ->
-                                        itemContainer(hiddenItem, null, true, onClick, content)
-                                    },
-                                )
-                                LibraryContentTypeChips(text, effectiveFilter, onFilterChange)
-                                LibraryServiceFilter(selectedService) { serviceName = it?.name.orEmpty() }
-                            }
-                        }
-                        if (onSearchQueryChange != null) {
-                            item(key = "library_search", contentType = "search", span = { GridItemSpan(maxLineSpan) }) {
-                                ExpandableSearchBar(
-                                    visible = isSearchOpen,
-                                    query = searchQuery,
-                                    onQueryChange = onSearchQueryChange,
-                                    onClose = toggleSearch,
-                                    placeholder = text.searchPlaceholder,
-                                    modifier = Modifier.padding(top = 8.dp),
-                                )
-                            }
-                        }
-                        if (!isLoading && error) {
-                            item(key = "library_error", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                                    shape = MaterialTheme.shapes.extraLarge,
-                                    color = MaterialTheme.colorScheme.errorContainer,
-                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
+                            Text(stringResource(Res.string.library_load_failed))
+                            onRetry?.let { retry ->
+                                TextButton(
+                                    onClick = retry,
+                                    modifier = Modifier.align(Alignment.End),
+                                    shapes = ButtonDefaults.shapes(),
+                                    colors =
+                                        ButtonDefaults.textButtonColors(
+                                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                        ),
                                 ) {
-                                    Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
-                                        Text(stringResource(Res.string.library_load_failed))
-                                        onRetry?.let { retry ->
-                                            TextButton(
-                                                onClick = retry,
-                                                modifier = Modifier.align(Alignment.End),
-                                                shapes = ButtonDefaults.shapes(),
-                                                colors =
-                                                    ButtonDefaults.textButtonColors(
-                                                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                                                    ),
-                                            ) {
-                                                Text(stringResource(Res.string.try_again))
-                                            }
-                                        }
-                                    }
+                                    Text(stringResource(Res.string.try_again))
                                 }
                             }
                         }
-                        if (grouped && showsReal) {
-                            item(key = "service_youtube", contentType = "service_header", span = { GridItemSpan(maxLineSpan) }) {
-                                LibraryServiceHeader(
-                                    service = MusicService.YOUTUBE,
-                                    count = searchedItems.size,
-                                    status = youTubeSyncStatus(isLoading, error),
-                                    demo = false,
-                                    expanded = MusicService.YOUTUBE.name !in collapsedServices,
-                                    onToggle = { toggleCollapsed(MusicService.YOUTUBE) },
-                                )
-                            }
+                    }
+                }
+            }
+            if (grouped && showsReal) {
+                item(key = "service_youtube", contentType = "service_header", span = { GridItemSpan(maxLineSpan) }) {
+                    LibraryServiceHeader(
+                        service = MusicService.YOUTUBE,
+                        count = searchedItems.size,
+                        status = youTubeSyncStatus(isLoading, error),
+                        demo = false,
+                        expanded = MusicService.YOUTUBE.name !in collapsedServices,
+                        onToggle = { toggleCollapsed(MusicService.YOUTUBE) },
+                    )
+                }
+            }
+            if (!showsReal || (grouped && MusicService.YOUTUBE.name in collapsedServices)) {
+                // Another service is chosen or the YouTube section is folded.
+            } else if (searchedItems.isEmpty() && (searchQuery.isBlank() || searchedAutoPlaylists.isEmpty()) && !error) {
+                item(key = "library_empty", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
+                    if (isLoading) {
+                        Box(
+                            Modifier.fillMaxWidth().padding(48.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            ContainedLoadingIndicator(label = text.loading)
                         }
-                        if (!showsReal || (grouped && MusicService.YOUTUBE.name in collapsedServices)) {
-                            // Another service is chosen or the YouTube section is folded.
-                        } else if (searchedItems.isEmpty() && (searchQuery.isBlank() || searchedAutoPlaylists.isEmpty()) && !error) {
-                            item(key = "library_empty", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
-                                if (isLoading) {
-                                    Box(
-                                        Modifier.fillMaxWidth().padding(48.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        ContainedLoadingIndicator(label = text.loading)
-                                    }
-                                } else if (searchQuery.isNotBlank()) {
-                                    LibraryEmptyState(
-                                        icon = MetrolistIcons.Default.Search,
-                                        message = text.searchNoResults,
-                                        actionLabel = stringResource(Res.string.clear_search),
-                                        onAction = onSearchQueryChange?.let { change -> { change("") } },
-                                    )
-                                } else if (showsLikedAlbums) {
-                                    LibraryEmptyState(
-                                        icon = MetrolistIcons.Outlined.Album,
-                                        message = stringResource(Res.string.library_albums_liked_empty),
-                                        actionLabel = stringResource(Res.string.filter_library),
-                                        onAction = { Settings.shared.albumFilter = AlbumFilter.LIBRARY },
-                                    )
-                                } else {
-                                    LibraryEmptyState(
-                                        icon = MetrolistIcons.Outlined.LibraryMusic,
-                                        message = text.empty,
-                                        actionLabel = stringResource(Res.string.refresh),
-                                        onAction = onRetry,
-                                    )
-                                }
-                            }
-                        } else {
-                            items(
-                                count = searchedItems.size,
-                                key = { index -> searchedItems[index].libraryReorderKey },
-                                contentType = { index -> searchedItems[index]::class },
-                                span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
-                            ) { index ->
-                                val item = searchedItems[index]
-                                val playback by rememberItemPlayback(item.id, currentSongIdState, isPlayingState)
+                    } else if (searchQuery.isNotBlank()) {
+                        LibraryEmptyState(
+                            icon = MetrolistIcons.Default.Search,
+                            message = text.searchNoResults,
+                            actionLabel = stringResource(Res.string.clear_search),
+                            onAction = onSearchQueryChange?.let { change -> { change("") } },
+                        )
+                    } else if (showsLikedAlbums) {
+                        LibraryEmptyState(
+                            icon = MetrolistIcons.Outlined.Album,
+                            message = stringResource(Res.string.library_albums_liked_empty),
+                            actionLabel = stringResource(Res.string.filter_library),
+                            onAction = { Settings.shared.albumFilter = AlbumFilter.LIBRARY },
+                        )
+                    } else {
+                        LibraryEmptyState(
+                            icon = MetrolistIcons.Outlined.LibraryMusic,
+                            message = text.empty,
+                            actionLabel = stringResource(Res.string.refresh),
+                            onAction = onRetry,
+                        )
+                    }
+                }
+            } else {
+                items(
+                    count = searchedItems.size,
+                    key = { index -> viewKey + searchedItems[index].libraryReorderKey },
+                    contentType = { index -> searchedItems[index]::class },
+                    span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
+                ) { index ->
+                    val item = searchedItems[index]
+                    val playback by rememberItemPlayback(item.id, currentSongIdState, isPlayingState)
 
-                                fun moveTo(targetIndex: Int): (() -> Unit)? =
-                                    searchedItems
-                                        .getOrNull(targetIndex)
-                                        ?.takeIf { targetIndex != index }
-                                        ?.let { { moveItem(item, it) } }
-                                ReorderableItem(
-                                    reorderState,
-                                    key = item.libraryReorderKey,
-                                    modifier =
-                                        (
-                                            if (isGridView) {
-                                                Modifier
-                                            } else {
-                                                Modifier.listRowBleed(
-                                                    screenSide,
-                                                )
-                                            }
-                                        ).contentSwitch(contentSwitch),
-                                    enabled = reorderEnabled,
-                                    animateItemModifier =
-                                        Modifier.animateItem(uiMotion.itemFadeIn, uiMotion.itemPlacement, uiMotion.itemFadeOut),
-                                ) {
-                                    val dragHandleModifier =
-                                        Modifier.draggableHandle(
-                                            enabled = reorderEnabled,
-                                            onDragStarted = { haptics.perform(HapticEvent.DRAG_START) },
-                                            dragGestureDetector =
-                                                if (isDesktop) DragGestureDetector.Press else DragGestureDetector.LongPress,
-                                        )
-                                    itemContainer(
-                                        HiddenLibraryItem.from(item),
-                                        item,
-                                        isGridView,
-                                        {
-                                            dispatchLibraryItemClick(searchedItems, index, onPlaySongs, onItemClick)
-                                        },
-                                    ) {
-                                        LibraryItem(
-                                            artistLabel = text.artist,
-                                            item = item,
-                                            isGridView = isGridView,
-                                            artworkModifier = sharedArtwork(item.libraryReorderKey),
-                                            isCurrent = item is SongItem && playback.isCurrent,
-                                            isPlaying = playback.isPlaying,
-                                            onAlbumPlay =
-                                                (item as? AlbumItem)?.let { album ->
-                                                    onPlayAlbum?.let { play -> { play(album) } }
-                                                },
-                                            reorderHandle =
-                                                if (reorderEnabled && searchedItems.size > 1) {
-                                                    { modifier ->
-                                                        ReorderMenu(
-                                                            onMoveUp = moveTo(index - 1),
-                                                            onMoveDown = moveTo(index + 1),
-                                                            onMoveToTop = moveTo(0),
-                                                            onMoveToBottom = moveTo(searchedItems.lastIndex),
-                                                            modifier = modifier,
-                                                            dragHandleModifier = dragHandleModifier,
-                                                            onArtwork = true,
-                                                        )
-                                                    }
-                                                } else {
-                                                    null
-                                                },
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        demoServices.forEach { service ->
-                            val titles =
-                                demoPlaylists[service]
-                                    .orEmpty()
-                                    .filter { it.title.containsNormalized(searchTerm) }
-                            val results =
-                                demoResults.filter {
-                                    it.kind == demoKind(effectiveFilter) && it.title.containsNormalized(searchTerm)
-                                }
-                            if (effectiveFilter == LibraryFilter.PLAYLISTS && titles.isNotEmpty()) {
-                                if (grouped) {
-                                    item(
-                                        key = "header_${service.name}",
-                                        contentType = "service_header",
-                                        span = { GridItemSpan(maxLineSpan) },
-                                    ) {
-                                        LibraryServiceHeader(
-                                            service = service,
-                                            count = titles.size,
-                                            status = demoSyncStatus(service),
-                                            demo = true,
-                                            expanded = service.name !in collapsedServices,
-                                            onToggle = { toggleCollapsed(service) },
-                                        )
-                                    }
-                                }
-                                if (!grouped || service.name !in collapsedServices) {
-                                    item(
-                                        key = "service_${service.name}",
-                                        contentType = "service_demo",
-                                        span = { GridItemSpan(maxLineSpan) },
-                                    ) {
-                                        DemoPlaylistRows(titles)
-                                    }
-                                }
-                            } else if (results.isNotEmpty()) {
-                                item(key = "service_${service.name}", contentType = "service_demo", span = { GridItemSpan(maxLineSpan) }) {
-                                    DemoResultRows(service, results)
-                                }
-                            } else if (selectedService == service) {
-                                item(key = "empty_${service.name}", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
-                                    val searching = searchQuery.isNotBlank()
-                                    LibraryEmptyState(
-                                        icon = if (searching) MetrolistIcons.Default.Search else MetrolistIcons.Outlined.LibraryMusic,
-                                        message =
-                                            if (searching) {
-                                                text.searchNoResults
-                                            } else {
-                                                stringResource(Res.string.library_service_empty, serviceName(service))
-                                            },
-                                        actionLabel = stringResource(Res.string.library_show_all_services),
-                                        onAction = { serviceName = "" },
+                    fun moveTo(targetIndex: Int): (() -> Unit)? =
+                        searchedItems
+                            .getOrNull(targetIndex)
+                            ?.takeIf { targetIndex != index }
+                            ?.let { { moveItem(item, it) } }
+                    ReorderableItem(
+                        reorderState,
+                        key = viewKey + item.libraryReorderKey,
+                        modifier =
+                            (
+                                if (isGridView) {
+                                    Modifier
+                                } else {
+                                    Modifier.listRowBleed(
+                                        screenSide,
                                     )
                                 }
-                            }
+                            ).contentSwitch(contentSwitch),
+                        enabled = reorderEnabled,
+                        animateItemModifier =
+                            Modifier.animateItem(uiMotion.itemFadeIn, uiMotion.itemPlacement, switchFadeOut),
+                    ) {
+                        val dragHandleModifier =
+                            Modifier.draggableHandle(
+                                enabled = reorderEnabled,
+                                onDragStarted = { haptics.perform(HapticEvent.DRAG_START) },
+                                dragGestureDetector =
+                                    if (isDesktop) DragGestureDetector.Press else DragGestureDetector.LongPress,
+                            )
+                        itemContainer(
+                            HiddenLibraryItem.from(item),
+                            item,
+                            isGridView,
+                            {
+                                dispatchLibraryItemClick(searchedItems, index, onPlaySongs, onItemClick)
+                            },
+                        ) {
+                            LibraryItem(
+                                artistLabel = text.artist,
+                                item = item,
+                                isGridView = isGridView,
+                                isCurrent = item is SongItem && playback.isCurrent,
+                                isPlaying = playback.isPlaying,
+                                onAlbumPlay =
+                                    (item as? AlbumItem)?.let { album ->
+                                        onPlayAlbum?.let { play -> { play(album) } }
+                                    },
+                                reorderHandle =
+                                    if (reorderEnabled && searchedItems.size > 1) {
+                                        { modifier ->
+                                            ReorderMenu(
+                                                onMoveUp = moveTo(index - 1),
+                                                onMoveDown = moveTo(index + 1),
+                                                onMoveToTop = moveTo(0),
+                                                onMoveToBottom = moveTo(searchedItems.lastIndex),
+                                                modifier = modifier,
+                                                dragHandleModifier = dragHandleModifier,
+                                                onArtwork = true,
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                            )
                         }
+                    }
+                }
+            }
+            demoServices.forEach { service ->
+                val titles =
+                    demoPlaylists[service]
+                        .orEmpty()
+                        .filter { it.title.containsNormalized(searchTerm) }
+                val results =
+                    demoResults.filter {
+                        it.kind == demoKind(effectiveFilter) && it.title.containsNormalized(searchTerm)
+                    }
+                if (effectiveFilter == LibraryFilter.PLAYLISTS && titles.isNotEmpty()) {
+                    if (grouped) {
+                        item(
+                            key = "header_${service.name}",
+                            contentType = "service_header",
+                            span = { GridItemSpan(maxLineSpan) },
+                        ) {
+                            LibraryServiceHeader(
+                                service = service,
+                                count = titles.size,
+                                status = demoSyncStatus(service),
+                                demo = true,
+                                expanded = service.name !in collapsedServices,
+                                onToggle = { toggleCollapsed(service) },
+                            )
+                        }
+                    }
+                    if (!grouped || service.name !in collapsedServices) {
+                        item(
+                            key = "service_${service.name}",
+                            contentType = "service_demo",
+                            span = { GridItemSpan(maxLineSpan) },
+                        ) {
+                            DemoPlaylistRows(titles)
+                        }
+                    }
+                } else if (results.isNotEmpty()) {
+                    item(key = "service_${service.name}", contentType = "service_demo", span = { GridItemSpan(maxLineSpan) }) {
+                        DemoResultRows(service, results)
+                    }
+                } else if (selectedService == service) {
+                    item(key = "empty_${service.name}", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
+                        val searching = searchQuery.isNotBlank()
+                        LibraryEmptyState(
+                            icon = if (searching) MetrolistIcons.Default.Search else MetrolistIcons.Outlined.LibraryMusic,
+                            message =
+                                if (searching) {
+                                    text.searchNoResults
+                                } else {
+                                    stringResource(Res.string.library_service_empty, serviceName(service))
+                                },
+                            actionLabel = stringResource(Res.string.library_show_all_services),
+                            onAction = { serviceName = "" },
+                        )
                     }
                 }
             }
@@ -1259,7 +1213,6 @@ private fun LibraryItem(
     artistLabel: String,
     item: YTItem,
     isGridView: Boolean,
-    artworkModifier: Modifier,
     reorderHandle: (@Composable (Modifier) -> Unit)? = null,
     onAlbumPlay: (() -> Unit)? = null,
     isCurrent: Boolean,
@@ -1332,7 +1285,6 @@ private fun LibraryItem(
                 isPlaylistArtwork = item is PlaylistItem,
                 icon = null,
                 artistId = artistId,
-                artworkModifier = artworkModifier,
                 artworkOverlay = artworkOverlay,
                 artworkAspectRatio = item.thumbnailAspectRatio,
                 isCurrent = isCurrent,
@@ -1361,7 +1313,6 @@ private fun LibraryItem(
                     isPlaylistArtwork = item is PlaylistItem,
                     icon = null,
                     artistId = artistId,
-                    artworkModifier = artworkModifier,
                     artworkOverlay = artworkOverlay,
                     artworkAspectRatio = item.thumbnailAspectRatio,
                     isCurrent = isCurrent,
@@ -1379,13 +1330,6 @@ private fun LibraryItem(
 private data class PreparedLibraryItems(
     val items: List<YTItem>,
     val filter: LibraryFilter?,
-)
-
-private data class LibraryLayout(
-    val isGrid: Boolean,
-    val columns: GridCells,
-    val horizontalGap: Dp,
-    val verticalGap: Dp,
 )
 
 private val YTItem.libraryReorderKey: String
