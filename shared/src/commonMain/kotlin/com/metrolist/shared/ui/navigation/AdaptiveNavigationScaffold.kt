@@ -98,6 +98,7 @@ import com.metrolist.shared.generated.resources.expand_sidebar
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.motion.deferredWidth
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
@@ -464,21 +465,22 @@ private fun <T> DesktopWideNavigationRail(
     LaunchedEffect(isSidebarExpanded) {
         if (isSidebarExpanded) railState.expand() else railState.collapse()
     }
-    val animatedWidth by animateDpAsState(
-        targetValue = if (isSidebarExpanded) WideNavigationRailExpandedWidth else WideNavigationRailCollapsedWidth,
-        animationSpec =
-            spring(
-                dampingRatio = 0.82f,
-                stiffness = 380f,
-            ),
-        label = "sidebarWidth",
-    )
+    val animatedWidth =
+        animateDpAsState(
+            targetValue = if (isSidebarExpanded) WideNavigationRailExpandedWidth else WideNavigationRailCollapsedWidth,
+            animationSpec =
+                spring(
+                    dampingRatio = 0.82f,
+                    stiffness = 380f,
+                ),
+            label = "sidebarWidth",
+        )
 
     Row {
         Surface(
             modifier =
                 Modifier
-                    .width(animatedWidth)
+                    .deferredWidth { animatedWidth.value }
                     .fillMaxHeight(),
             color = MaterialTheme.colorScheme.surfaceContainer,
         ) {

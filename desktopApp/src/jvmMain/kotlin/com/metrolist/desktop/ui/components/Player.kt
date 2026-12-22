@@ -66,6 +66,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -147,6 +148,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.metrolist.shared.ui.motion.deferredWidth
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.context.GlobalContext
 import kotlin.math.abs
@@ -165,11 +167,13 @@ fun PersistentPlayerDrawer(
             PlayerState.currentTrack != null &&
             availableWidth >= 280.dp
     val targetDrawerWidth = if (drawerOpen) minOf(preferredWidth, availableWidth) else 0.dp
-    val animatedDrawerWidth by animateDpAsState(
-        targetValue = targetDrawerWidth,
-        animationSpec = tween(durationMillis = 280, easing = EaseOutCubic),
-        label = "queueDrawerWidth",
-    )
+    val animatedDrawerWidth =
+        animateDpAsState(
+            targetValue = targetDrawerWidth,
+            animationSpec = tween(durationMillis = 280, easing = EaseOutCubic),
+            label = "queueDrawerWidth",
+        )
+    val isResizing by remember(targetDrawerWidth) { derivedStateOf { animatedDrawerWidth.value != targetDrawerWidth } }
     AnimatedVisibility(
         visible = drawerOpen,
         modifier = modifier.fillMaxHeight(),
@@ -179,7 +183,7 @@ fun PersistentPlayerDrawer(
         DesktopQueueContent(
             onDismiss = { UiState.showPersistentPlayerDrawer = false },
             colorScheme = colorScheme,
-            modifier = Modifier.width(animatedDrawerWidth).blockInput(!drawerOpen || animatedDrawerWidth != targetDrawerWidth),
+            modifier = Modifier.deferredWidth { animatedDrawerWidth.value }.blockInput(!drawerOpen || isResizing),
         )
     }
 }
@@ -196,14 +200,15 @@ fun LyricsDrawer(
             PlayerState.currentTrack != null &&
             availableWidth >= 280.dp
     val targetDrawerWidth = if (drawerOpen) minOf(preferredWidth, availableWidth) else 0.dp
-    val animatedDrawerWidth by animateDpAsState(
-        targetValue = targetDrawerWidth,
-        animationSpec = tween(durationMillis = 280, easing = EaseOutCubic),
-        label = "lyricsDrawerWidth",
-    )
+    val animatedDrawerWidth =
+        animateDpAsState(
+            targetValue = targetDrawerWidth,
+            animationSpec = tween(durationMillis = 280, easing = EaseOutCubic),
+            label = "lyricsDrawerWidth",
+        )
     LyricsDrawer(
         drawerOpen = drawerOpen,
-        animatedDrawerWidth = animatedDrawerWidth,
+        drawerWidth = { animatedDrawerWidth.value },
         colorScheme = colorScheme,
         modifier = modifier,
         onClose = { UiState.showLyricsDrawer = false },

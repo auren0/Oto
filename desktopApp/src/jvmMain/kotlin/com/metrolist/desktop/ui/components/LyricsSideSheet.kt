@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -69,12 +68,13 @@ import com.metrolist.shared.ui.player.PlayerGradientBackground
 import com.metrolist.shared.ui.theme.getGradientColors
 import com.metrolist.shared.ui.utils.ArtworkBlurStyle
 import kotlinx.coroutines.delay
+import com.metrolist.shared.ui.motion.deferredWidth
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LyricsDrawer(
     drawerOpen: Boolean,
-    animatedDrawerWidth: Dp,
+    drawerWidth: () -> Dp,
     colorScheme: ColorScheme,
     modifier: Modifier = Modifier,
     onClose: () -> Unit = { UiState.showLyricsDrawer = false },
@@ -97,7 +97,7 @@ fun LyricsDrawer(
         DesktopLyricsContent(
             onClose = onClose,
             colorScheme = colorScheme,
-            modifier = Modifier.width(animatedDrawerWidth),
+            modifier = Modifier.deferredWidth(drawerWidth),
             isVisible = isVisible,
         )
     }

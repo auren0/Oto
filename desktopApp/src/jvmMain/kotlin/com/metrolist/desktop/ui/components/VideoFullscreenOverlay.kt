@@ -261,7 +261,7 @@ fun VideoFullscreenOverlay(
 
                     LyricsDrawer(
                         drawerOpen = showLyrics,
-                        animatedDrawerWidth = animatedLyricsWidth.coerceAtLeast(0.dp),
+                        drawerWidth = { animatedLyricsWidth.coerceAtLeast(0.dp) },
                         colorScheme = colorScheme,
                         onClose = { UiState.showVideoFullscreenLyrics = false },
                     )
