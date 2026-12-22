@@ -83,7 +83,7 @@ class PlaylistCopyImportTest {
 
     @Test
     fun aNewSyncedPlaylistOpensFromStorageWithoutBrowsingYouTube() =
-        runBlocking {
+        runBlocking<Unit> {
             val path = Files.createTempFile("playlist-new", ".db")
             Files.deleteIfExists(path)
             val database = getDatabaseBuilder(path.toFile()).build()
