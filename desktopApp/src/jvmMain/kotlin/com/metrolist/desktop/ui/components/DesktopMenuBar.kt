@@ -122,6 +122,7 @@ import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
+import com.metrolist.shared.ui.navigation.isBrowsableArtistId
 import com.metrolist.shared.ui.navigation.screenForNavigationId
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.ShareUrls
@@ -362,11 +363,11 @@ fun FrameWindowScope.DesktopMenuBar(
                 text = stringResource(Res.string.menu_show_artist_in_library),
                 icon = menuIcon(personPainter),
                 onClick = {
-                    currentTrack?.artists?.firstOrNull { it.id != null }?.let {
+                    currentTrack?.artists?.firstOrNull { it.id.isBrowsableArtistId() }?.let {
                         ArtistState.fetchArtistData(it.id!!)
                     }
                 },
-                enabled = currentTrack?.artists?.any { it.id != null } == true,
+                enabled = currentTrack?.artists?.any { it.id.isBrowsableArtistId() } == true,
             )
             Item(
                 text = stringResource(Res.string.menu_show_album_in_library),

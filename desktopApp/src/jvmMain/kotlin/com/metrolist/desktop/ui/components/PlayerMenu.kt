@@ -121,6 +121,7 @@ import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songPrimaryActions
 import com.metrolist.shared.ui.menu.suggestToHostMenuAction
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
+import com.metrolist.shared.ui.navigation.isOpenableAlbumId
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.utils.ShareUrls
 import org.jetbrains.compose.resources.stringResource
@@ -611,7 +612,9 @@ fun PlayerMenuPanel(
                     artistAction,
                     albumNavigationMenuAction(
                         onDismiss,
-                        currentTrack?.album?.id?.let { albumId -> { PlaylistAlbumState.fetchAlbumData(albumId) } },
+                        currentTrack?.album?.id?.takeIf { it.isOpenableAlbumId() }?.let { albumId ->
+                            { PlaylistAlbumState.fetchAlbumData(albumId) }
+                        },
                         currentTrack?.album?.name,
                     ),
                 ),

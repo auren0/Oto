@@ -92,6 +92,7 @@ import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.isInLibraryAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.navigation.isBrowsableArtistId
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.monthlyAudienceText
 import com.metrolist.shared.utils.parseAudienceCount
@@ -127,7 +128,7 @@ fun artistNavigationMenuAction(
     val viewArtistLabel = stringResource(Res.string.view_artist)
     val viewArtistsLabel = stringResource(Res.string.view_artists)
     val artistsLabel = stringResource(Res.string.artists)
-    val artists = songArtists.filter { !it.id.isNullOrBlank() }.distinctBy { it.id }
+    val artists = songArtists.filter { it.id.isBrowsableArtistId() }.distinctBy { it.id }
     var choosingArtist by remember(artists) { mutableStateOf(false) }
     PopupVisibility(visible = choosingArtist && onGoToArtist != null) {
         AlertDialog(
@@ -373,7 +374,7 @@ internal data class SongMenuNavigation(
 
 internal fun songMenuNavigation(song: SongItem): SongMenuNavigation =
     SongMenuNavigation(
-        artists = song.artists.filter { !it.id.isNullOrBlank() }.distinctBy { it.id },
+        artists = song.artists.filter { it.id.isBrowsableArtistId() }.distinctBy { it.id },
         albumId = song.album?.id?.takeIf(String::isNotBlank),
     )
 
@@ -464,7 +465,7 @@ fun albumMediaMenuModel(
                     emptyList()
                 } else {
                     album.artists.mapNotNull { artist ->
-                        artist.id?.let { artistId ->
+                        artist.id?.takeIf { it.isBrowsableArtistId() }?.let { artistId ->
                             action(
                                 MetrolistIcons.Outlined.Person,
                                 viewArtistLabel,

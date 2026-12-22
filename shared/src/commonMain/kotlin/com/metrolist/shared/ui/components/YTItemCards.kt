@@ -124,6 +124,8 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.artworkMenuActions
 import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.AlbumArtworkSource
+import com.metrolist.shared.ui.navigation.isBrowsableArtistId
+import com.metrolist.shared.ui.navigation.isOpenableAlbumId
 import com.metrolist.shared.ui.navigation.navigationPageSource
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.rememberAlbumArtworkSource
@@ -149,7 +151,7 @@ fun MetadataLink(
     enabled: Boolean = true,
     linkColor: Color = MaterialTheme.colorScheme.primary,
 ) {
-    if (!enabled || id == null || onClick == null) {
+    if (!enabled || !id.isOpenableAlbumId() || onClick == null) {
         Text(text, modifier, color = color, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
         return
     }
@@ -174,7 +176,7 @@ fun ArtistSubtitle(
     val separator = stringResource(Res.string.artist_list_separator)
     val hasMore = artists.size > MAX_SUBTITLE_ARTISTS
     val shown = if (hasMore) artists.subList(0, MAX_SUBTITLE_ARTISTS) else artists
-    if (!clickable || onArtistClick == null || shown.all { it.id.isNullOrBlank() }) {
+    if (!clickable || onArtistClick == null || shown.none { it.id.isBrowsableArtistId() }) {
         val suffix = if (hasMore) stringResource(Res.string.artist_list_ellipsis) else ""
         val text =
             remember(shown, ArtistNameAliases.aliases, separator, suffix) {
@@ -188,7 +190,7 @@ fun ArtistSubtitle(
     @Composable
     fun ArtistName(artist: ArtistTiny) {
         val id = artist.id
-        if (id.isNullOrBlank()) {
+        if (!id.isBrowsableArtistId()) {
             Text(artist.displayName, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else {
             MetadataText(artist.displayName, Modifier, style, color, linkColor, viewArtist) {

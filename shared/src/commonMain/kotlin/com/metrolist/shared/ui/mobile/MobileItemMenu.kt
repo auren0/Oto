@@ -64,6 +64,7 @@ import com.metrolist.shared.ui.menu.rememberSongWithAlbum
 import com.metrolist.shared.ui.menu.rememberSpeedDialToggle
 import com.metrolist.shared.ui.menu.songMediaMenuModel
 import com.metrolist.shared.ui.menu.withMediaMenuSongs
+import com.metrolist.shared.ui.navigation.isOpenableAlbumId
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.utils.ShareUrls
 import kotlinx.coroutines.CancellationException
@@ -204,7 +205,7 @@ internal fun MobileItemMenu(
                             onOpenArtist(artistId)
                         },
                         onGoToAlbum =
-                            song.album?.id?.let { albumId ->
+                            song.album?.id?.takeIf { it.isOpenableAlbumId() }?.let { albumId ->
                                 {
                                     onDismiss()
                                     onOpenAlbum(albumId, song.album.name)

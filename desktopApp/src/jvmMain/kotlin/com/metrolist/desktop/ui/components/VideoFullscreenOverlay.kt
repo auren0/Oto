@@ -123,6 +123,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.isBrowsableArtistId
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.utils.OsUtil
@@ -765,7 +766,7 @@ private fun FullscreenVideoControls(
                                             overflow = TextOverflow.Ellipsis,
                                             modifier =
                                                 Modifier.clickable(
-                                                    enabled = artist.id != null,
+                                                    enabled = artist.id.isBrowsableArtistId(),
                                                     indication = null,
                                                     interactionSource = remember { MutableInteractionSource() },
                                                 ) {

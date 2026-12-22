@@ -70,6 +70,7 @@ import com.metrolist.desktop.ui.components.SongSwipeActions
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_occurred
+import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.songs
@@ -134,7 +135,7 @@ fun AlbumScreen(
     if (selected && PlaylistAlbumState.albumLoadFailed && loaded == null) {
         val errorNavigator = LocalNavigator.current
         CollectionHeaderNavigation({ errorNavigator.goBack() }) {
-            RetryableError(stringResource(Res.string.error_occurred)) {
+            RetryableError(PlaylistAlbumState.albumLoadError ?: stringResource(Res.string.error_unknown)) {
                 PlaylistAlbumState.fetchAlbumData(albumId, addToHistory = false)
             }
         }

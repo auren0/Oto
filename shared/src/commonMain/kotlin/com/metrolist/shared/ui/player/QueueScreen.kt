@@ -183,6 +183,7 @@ import com.metrolist.shared.ui.motion.MotionVisibility
 import com.metrolist.shared.ui.motion.fadeThroughTransition
 import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
+import com.metrolist.shared.ui.navigation.isOpenableAlbumId
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.tv.TvReorderScrollTarget
@@ -2026,7 +2027,11 @@ fun QueueScreen(
                     onLike = {
                         viewModel.toggleLikeQueueEntry(menuEntryKey)
                     },
-                    onGoToAlbum = song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
+                    onGoToAlbum =
+                        song.album
+                            ?.id
+                            ?.takeIf { it.isOpenableAlbumId() }
+                            ?.let { albumId -> { onNavigateToAlbum(albumId) } },
                     onGoToArtist = onNavigateToArtist,
                     onShare = {
                         viewModel.shareSong(song)

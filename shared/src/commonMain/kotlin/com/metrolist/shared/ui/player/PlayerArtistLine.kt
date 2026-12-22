@@ -62,6 +62,7 @@ import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ExplicitBadge
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.animateMarquee
+import com.metrolist.shared.ui.navigation.isBrowsableArtistId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
@@ -242,7 +243,7 @@ private fun ArtistMarquee(
                                     maxLines = 1,
                                     softWrap = false,
                                     modifier =
-                                        if (id.isNullOrBlank()) {
+                                        if (!id.isBrowsableArtistId()) {
                                             Modifier
                                         } else {
                                             Modifier

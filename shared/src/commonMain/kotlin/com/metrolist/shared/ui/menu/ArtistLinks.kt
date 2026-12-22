@@ -10,6 +10,7 @@ import androidx.compose.ui.text.withLink
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.components.CollectionPreviews
+import com.metrolist.shared.ui.navigation.isBrowsableArtistId
 
 private val NoLinkStyle = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.None))
 
@@ -22,7 +23,7 @@ fun artistLinksText(
             artists.forEachIndexed { index, artist ->
                 if (index > 0) append(", ")
                 val id = artist.id
-                if (id.isNullOrBlank()) {
+                if (!id.isBrowsableArtistId()) {
                     append(artist.displayName)
                 } else {
                     withLink(

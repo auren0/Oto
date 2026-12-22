@@ -353,6 +353,7 @@ import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.navigation.currentAdaptiveLayout
 import com.metrolist.shared.ui.navigation.isNavigationBar
+import com.metrolist.shared.ui.navigation.isPodcastShowId
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.rememberNavigationState
@@ -2686,6 +2687,15 @@ fun getEntryProvider(
         }
 
         entry<Screen.Album>(metadata = navTabMetadata + detailViewModelMetadata) { album ->
+            // A podcast episode links to its show through the album field.
+            if (album.id.isPodcastShowId()) {
+                PodcastScreen(
+                    podcastId = album.id,
+                    onNavigateBack = { navigator.goBack() },
+                    onChannelClick = { navigator.navigate(Screen.Artist(it)) },
+                )
+                return@entry
+            }
             CompositionLocalProvider(
                 LocalNavVisibilityScope provides LocalNavAnimatedContentScope.current,
                 LocalAlbumArtworkSource provides album.artworkSource,

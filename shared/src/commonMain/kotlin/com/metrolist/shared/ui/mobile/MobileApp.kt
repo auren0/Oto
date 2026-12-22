@@ -254,6 +254,7 @@ import com.metrolist.shared.ui.navigation.NavigationContentProvider
 import com.metrolist.shared.ui.navigation.NavigationDestination
 import com.metrolist.shared.ui.navigation.currentAdaptiveLayout
 import com.metrolist.shared.ui.navigation.isNavigationBar
+import com.metrolist.shared.ui.navigation.isPodcastShowId
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.playback.LocalPlaybackController
@@ -648,7 +649,14 @@ fun MobileApp(
         BlockScreenshots()
     }
 
-    fun open(route: MobileRoute) {
+    fun open(requested: MobileRoute) {
+        // A podcast episode links to its show through the album field.
+        val route =
+            if (requested is MobileRoute.Album && requested.id.isPodcastShowId()) {
+                MobileRoute.Podcast(requested.id, requested.title)
+            } else {
+                requested
+            }
         if (route is MobileRoute.ListenTogether && !Settings.shared.listenTogetherEnabled) return
         setPlayerVisible(false)
         cancelVideoLookup()

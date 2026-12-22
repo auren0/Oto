@@ -265,6 +265,7 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
+import com.metrolist.shared.ui.navigation.isOpenableAlbumId
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.utils.supportsNativeBlur
@@ -2831,7 +2832,7 @@ fun PlayerScreen(
                                                         overflow = TextOverflow.Ellipsis,
                                                         modifier =
                                                             Modifier
-                                                                .clickable(enabled = displayedSong?.albumId != null) {
+                                                                .clickable(enabled = displayedSong?.albumId.isOpenableAlbumId()) {
                                                                     displayedSong?.albumId?.let(onNavigateToAlbum)
                                                                 }.then(
                                                                     displayedSong?.let { song ->

@@ -138,6 +138,7 @@ import com.metrolist.shared.ui.menu.SongDetailsContent
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.blockInput
+import com.metrolist.shared.ui.navigation.isBrowsableArtistId
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.utils.ShareUrls
@@ -694,7 +695,7 @@ fun StandardBottomPlayer(
                                         maxLines = 1,
                                         modifier =
                                             Modifier.clickable(
-                                                enabled = artist.id != null,
+                                                enabled = artist.id.isBrowsableArtistId(),
                                                 indication = null,
                                                 interactionSource = remember { MutableInteractionSource() },
                                             ) {
@@ -901,7 +902,7 @@ fun StandardBottomPlayer(
                                             maxLines = 1,
                                             modifier =
                                                 Modifier.clickable(
-                                                    enabled = artist.id != null,
+                                                    enabled = artist.id.isBrowsableArtistId(),
                                                     indication = null,
                                                     interactionSource = remember { MutableInteractionSource() },
                                                 ) {

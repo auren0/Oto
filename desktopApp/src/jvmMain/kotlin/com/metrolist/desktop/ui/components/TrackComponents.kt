@@ -119,6 +119,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.navigation.isBrowsableArtistId
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.utils.artistArtworkShape
@@ -410,7 +411,7 @@ fun YTListItem(
                                 is AlbumItem -> {
                                     item.artists.forEachIndexed { index, artist ->
                                         val link =
-                                            artist.id?.let { id ->
+                                            artist.id?.takeIf { it.isBrowsableArtistId() }?.let { id ->
                                                 LinkAnnotation.Clickable("ARTIST") {
                                                     CollectionPreviews.record(artist)
                                                     ArtistState.fetchArtistData(id)

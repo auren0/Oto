@@ -195,6 +195,7 @@ import com.metrolist.shared.ui.components.usesAdaptiveMonochromePlayerControls
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.navigation.isOpenableAlbumId
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -518,7 +519,7 @@ internal fun TabletPlayerContent(
                                     Modifier
                                         .fillMaxWidth()
                                         .clipToBounds()
-                                        .clickable(enabled = currentSong?.albumId != null) {
+                                        .clickable(enabled = currentSong?.albumId.isOpenableAlbumId()) {
                                             currentSong?.albumId?.let(onNavigateToAlbum)
                                         }.then(
                                             currentSong?.let { song ->
@@ -1187,7 +1188,7 @@ internal fun LandscapePlayerContent(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier =
-                        Modifier.clickable(enabled = currentSong?.albumId != null) {
+                        Modifier.clickable(enabled = currentSong?.albumId.isOpenableAlbumId()) {
                             currentSong?.albumId?.let(onNavigateToAlbum)
                         },
                 )
@@ -1660,7 +1661,7 @@ internal fun LandscapePlayerContent(
                                             Modifier
                                                 .fillMaxWidth()
                                                 .clipToBounds()
-                                                .clickable(enabled = currentSong?.albumId != null) {
+                                                .clickable(enabled = currentSong?.albumId.isOpenableAlbumId()) {
                                                     currentSong?.albumId?.let(onNavigateToAlbum)
                                                 }.then(
                                                     currentSong?.let { song ->

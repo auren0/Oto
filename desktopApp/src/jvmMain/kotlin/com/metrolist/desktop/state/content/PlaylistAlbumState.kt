@@ -50,7 +50,10 @@ import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.ui.localizedPageLoadError
 import com.metrolist.shared.ui.navigation.Screen
+import com.metrolist.shared.ui.navigation.isOpenableAlbumId
+import com.metrolist.shared.ui.navigation.isPodcastShowId
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
@@ -106,6 +109,7 @@ object PlaylistAlbumState {
     var albumPageData by mutableStateOf<AlbumPage?>(null)
     private var unfilteredAlbumPageData: AlbumPage? = null
     var albumLoadFailed by mutableStateOf(false)
+    var albumLoadError by mutableStateOf<String?>(null)
         private set
     var isAlbumLoading by mutableStateOf(false)
     var selectedAlbumIdSetter: String? = null
@@ -417,7 +421,15 @@ object PlaylistAlbumState {
     fun openSongAlbum(song: SongItem) {
         val session = GlobalYouTube.innerTube.sessionSnapshot()
         AppState.scope.launch {
-            val album = withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.resolveSongAlbum(song) }
+            val album =
+                try {
+                    withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.resolveSongAlbum(song) }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    YtLogger.e("AlbumBrowse", "Song album lookup failed type=${error::class.simpleName}")
+                    null
+                }
             currentCoroutineContext().ensureActive()
             val current = GlobalYouTube.innerTube.sessionSnapshot()
             if ((current != session && !current.isDelegationInstallationOf(session) && !current.isVisitorPublicationOf(session)) ||
@@ -425,11 +437,12 @@ object PlaylistAlbumState {
             ) {
                 return@launch
             }
-            val id = album?.id
-            if (id == null) {
-                AppState.snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
-            } else {
+            val id = album?.id ?: song.podcastId
+            if (id.isOpenableAlbumId()) {
                 fetchAlbumData(id)
+            } else {
+                // No album to open (a video, an upload, a local file) or the lookup failed: search for the track.
+                SearchState.search(listOfNotNull(song.title, song.artists.firstOrNull()?.name).joinToString(" "))
             }
         }
     }
@@ -439,6 +452,10 @@ object PlaylistAlbumState {
         addToHistory: Boolean = true,
         artworkSource: String? = null,
     ) {
+        if (id.isPodcastShowId()) {
+            PodcastState.fetch(id, addToHistory)
+            return
+        }
         PodcastState.clear()
         if (addToHistory) DesktopNavigation.navigate(Screen.Album(id, artworkSource = artworkSource))
         PlayerState.exitExpanded()
@@ -462,6 +479,7 @@ object PlaylistAlbumState {
         ArtistState.selectedArtistId = null
         selectedPlaylistId = null
         albumLoadFailed = false
+        albumLoadError = null
         isAlbumLoading = true
         albumLoadJob?.cancel()
         albumLoadJob =
@@ -499,13 +517,15 @@ object PlaylistAlbumState {
                         "Album browse id=$id continuation=${firstPage != null} " +
                             "status=${(error as? InnerTubeHttpException)?.status?.value} type=${error::class.simpleName}",
                     )
+                    val message = error.localizedPageLoadError()
                     if (retainSession()) {
+                        albumLoadError = message
                         albumLoadFailed = true
                         unfilteredAlbumPageData = firstPage
                         albumSession = session
                         albumPageData = firstPage?.let(BlockedContent::filterAlbumPage)
                         if (firstPage != null) {
-                            AppState.snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
+                            AppState.snackbarHostState.showSnackbar(message)
                         }
                     }
                 } finally {
