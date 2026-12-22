@@ -380,7 +380,7 @@ fun HistoryContent(
                             }
                             grouped.forEach { (header, sectionEntries) ->
                                 if (header.isNotEmpty()) {
-                                    item(key = "header_$header") {
+                                    item(key = "header_$header", contentType = "history_header") {
                                         Text(
                                             header,
                                             style = MaterialTheme.typography.labelLarge,
@@ -390,7 +390,11 @@ fun HistoryContent(
                                         )
                                     }
                                 }
-                                itemsIndexed(sectionEntries, key = { _, entry -> entry.id }) { index, entry ->
+                                itemsIndexed(
+                                    sectionEntries,
+                                    key = { _, entry -> entry.id },
+                                    contentType = { _, _ -> "history_entry" },
+                                ) { index, entry ->
                                     val groupPosition =
                                         when {
                                             sectionEntries.size == 1 -> HistoryEntryGroupPosition.SINGLE

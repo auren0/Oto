@@ -48,6 +48,10 @@ configurations.matching { it.name.startsWith("desktop") }.configureEach {
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
 }
 
+composeCompiler {
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose-stability.conf"))
+}
+
 // Adoptium publishes no Windows ARM64 JDK 25; Microsoft's OpenJDK build is the one available there.
 val jdkVendor =
     if (System.getProperty("os.name").startsWith("Windows") && System.getProperty("os.arch") == "aarch64") {

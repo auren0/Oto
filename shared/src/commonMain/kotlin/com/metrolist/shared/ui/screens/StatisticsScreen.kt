@@ -70,6 +70,7 @@ import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -237,6 +238,7 @@ data class StatisticsItem(
     val album: HistoryAlbumStatistic? = null,
 )
 
+@Immutable
 data class StatisticsUiState(
     val period: StatisticsPeriod = StatisticsPeriod.WEEK,
     val dateRange: StatisticsDateRange? = null,
@@ -896,7 +898,7 @@ fun StatisticsDetailScreen(
                         )
                     }
                 }
-                itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
+                itemsIndexed(items, key = { _, item -> item.id }, contentType = { _, _ -> "statistics_item" }) { index, item ->
                     LaunchedEffect(item.id, artistLookupGeneration) { if (item.circularArtwork) onArtistVisible?.invoke(item) }
                     val interactions = remember { MutableInteractionSource() }
                     val pressed by interactions.collectIsPressedAsState()
