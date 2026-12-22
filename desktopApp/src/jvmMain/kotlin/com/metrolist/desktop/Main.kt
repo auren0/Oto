@@ -79,6 +79,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
+import coil3.PlatformContext
 import coil3.compose.setSingletonImageLoaderFactory
 import com.materialkolor.ktx.isLight
 import com.metrolist.desktop.backup.DesktopAutomaticBackupScheduler
@@ -1227,6 +1228,10 @@ private fun runDesktopApp(args: Array<String>) {
                 }
                 launch {
                     HomeState.uiState
+                }
+                // Otherwise the first cover builds the loader, its HTTP client and disk cache on the UI thread.
+                launch {
+                    DesktopImageLoader.create(PlatformContext.INSTANCE)
                 }
                 launch {
                     DesktopDeviceConnect.manager
