@@ -362,6 +362,11 @@ android {
             isDebuggable = false
             isProfileable = true
             matchingFallbacks += "release"
+            // :baselineprofile records class and method names, so its runs need them as they are in the sources.
+            if (providers.gradleProperty("collectBaselineProfile").isPresent) {
+                isMinifyEnabled = false
+                isShrinkResources = false
+            }
         }
         debug {
             applicationIdSuffix = ".debug"
