@@ -45,12 +45,14 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -164,7 +166,6 @@ import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.motion.MotionVisibility
 import com.metrolist.shared.ui.motion.UiMotionDefaults
-import com.metrolist.shared.ui.motion.contentSwitch
 import com.metrolist.shared.ui.motion.rememberContentSwitch
 import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.motion.rememberViewSwitchPop
@@ -180,7 +181,11 @@ import com.metrolist.shared.ui.screens.library.LibraryEmptyState
 import com.metrolist.shared.ui.screens.library.LibraryQuickAccess
 import com.metrolist.shared.ui.screens.library.LibraryServiceFilter
 import com.metrolist.shared.ui.screens.library.LibraryServiceHeader
+import com.metrolist.shared.ui.screens.library.ScrollToTopOnContentChange
+import com.metrolist.shared.ui.screens.library.contentEnter
 import com.metrolist.shared.ui.screens.library.demoSyncStatus
+import com.metrolist.shared.ui.screens.library.rememberScrollHoldHeight
+import com.metrolist.shared.ui.screens.library.rememberShownGridView
 import com.metrolist.shared.ui.screens.library.serviceName
 import com.metrolist.shared.ui.screens.library.youTubeSyncStatus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -386,7 +391,6 @@ fun LibraryContent(
             }
         }
     val searchMatches = contentMatchedSongs.takeIf { effectiveFilter == null || effectiveFilter == LibraryFilter.TRACKS }.orEmpty()
-    val showsLikedAlbums = effectiveFilter == LibraryFilter.ALBUMS && Settings.shared.albumFilter == AlbumFilter.LIKED
     val orderableItems =
         remember(items, contentItems, effectiveSortType) {
             if (effectiveSortType == LibrarySortType.MANUAL) {
@@ -463,7 +467,7 @@ fun LibraryContent(
     // A filter change prepares the new list off the main thread. The previous list stays on screen until it is ready,
     // so the content never drops to a loading frame in between.
     var lastPrepared by remember { mutableStateOf(presentation.latest()?.let { PreparedLibraryItems(it.first, it.second) }) }
-    val preparedItems =
+    val currentItems =
         if (playbackValues == null) {
             null
         } else {
@@ -473,11 +477,15 @@ fun LibraryContent(
 
                 lastPrepared = PreparedLibraryItems(presentation.prepare(presentationInput), effectiveFilter)
             }
-            cachedItems ?: lastPrepared?.items
+            cachedItems
         }
+    // Everything below the header follows the list on screen, which lags the chip until the new list is ready.
+    val preparedItems = currentItems ?: lastPrepared?.items
+    val listFilter = if (currentItems != null) effectiveFilter else lastPrepared?.filter
+    val shownFilter = if (preparedItems != null) listFilter else effectiveFilter
     val contentSwitch =
         rememberContentSwitch(
-            key = (lastPrepared?.filter ?: effectiveFilter) to selectedService,
+            key = shownFilter to selectedService,
             order = effectiveFilter?.ordinal ?: -1,
             motion = uiMotion,
         )
@@ -531,7 +539,8 @@ fun LibraryContent(
     val historyTitle = stringResource(Res.string.menu_history)
     val showsHistory = onHistoryClick != null && (searchTerm.isEmpty() || historyTitle.containsNormalized(searchTerm))
     val showsReal = selectedService == null || selectedService == MusicService.YOUTUBE
-    val grouped = DEMO_SERVICES && effectiveFilter == LibraryFilter.PLAYLISTS && searchQuery.isBlank()
+    val grouped = DEMO_SERVICES && shownFilter == LibraryFilter.PLAYLISTS && searchQuery.isBlank()
+    val showsLikedAlbums = shownFilter == LibraryFilter.ALBUMS && Settings.shared.albumFilter == AlbumFilter.LIKED
     val demoServices =
         when {
             !DEMO_SERVICES -> emptyList()
@@ -573,8 +582,13 @@ fun LibraryContent(
             haptics.perform(HapticEvent.DRAG_SNAP)
             if (persist) onManualOrderChange(reorderOrder)
         }
-        val sizedGrid = isGridView && useGridItemSize && pinchColumns == 0
-        val gridGap = if (isGridView) (14 - (if (pinchColumns > 0) pinchColumns else gridColumns) * 2).dp else 8.dp
+        val shownGridView = rememberShownGridView(isGridView, listIsCurrent = shownFilter == effectiveFilter)
+        val contentKey = shownFilter to selectedService
+        val keyPrefix = "${shownFilter?.name}/"
+        val scrollHold = rememberScrollHoldHeight(contentKey, scrollState, searchedItems.size, shownGridView)
+        ScrollToTopOnContentChange(contentKey, scrollState)
+        val sizedGrid = shownGridView && useGridItemSize && pinchColumns == 0
+        val gridGap = if (shownGridView) (14 - (if (pinchColumns > 0) pinchColumns else gridColumns) * 2).dp else 8.dp
         // Both views keep the grid's columns and a list row spans all of them, so switching leaves the header where it is.
         val columns =
             if (useGridItemSize) {
@@ -583,7 +597,8 @@ fun LibraryContent(
                 LibraryGridCells(gridColumns)
             }
         // Both views use the same keys, so a switch moves every entry to its new place instead of replacing it.
-        val viewPop = rememberViewSwitchPop(isGridView, uiMotion)
+        // A new filter brings its own view mode along, which is not a view switch.
+        val viewPop = key(shownFilter) { rememberViewSwitchPop(shownGridView, uiMotion) }
         // While the search field opens or closes, entries follow it frame by frame; a spring would trail behind.
         var settledSearch by remember { mutableStateOf(isSearchOpen) }
         LaunchedEffect(isSearchOpen) {
@@ -598,8 +613,8 @@ fun LibraryContent(
                 scrollMoveMode = ScrollMoveMode.INSERT,
             ) { from, to ->
                 if (reorderEnabled) {
-                    val fromItem = searchedItems.firstOrNull { it.libraryReorderKey == from.key }
-                    val toItem = searchedItems.firstOrNull { it.libraryReorderKey == to.key }
+                    val fromItem = searchedItems.firstOrNull { keyPrefix + it.libraryReorderKey == from.key }
+                    val toItem = searchedItems.firstOrNull { keyPrefix + it.libraryReorderKey == to.key }
                     if (fromItem != null && toItem != null) moveItem(fromItem, toItem, persist = false)
                 }
             }
@@ -741,9 +756,10 @@ fun LibraryContent(
             } else {
                 items(
                     count = searchedItems.size,
-                    key = { index -> searchedItems[index].libraryReorderKey },
+                    // A new filter gets new keys: its entries cross-fade in place instead of flying to each other's spots.
+                    key = { index -> keyPrefix + searchedItems[index].libraryReorderKey },
                     contentType = { index -> searchedItems[index]::class },
-                    span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
+                    span = { GridItemSpan(if (shownGridView) 1 else maxLineSpan) },
                 ) { index ->
                     val item = searchedItems[index]
                     val playback by rememberItemPlayback(item.id, currentSongIdState, isPlayingState)
@@ -753,22 +769,24 @@ fun LibraryContent(
                             .getOrNull(targetIndex)
                             ?.takeIf { targetIndex != index }
                             ?.let { { moveItem(item, it) } }
+                    val fadeIn =
+                        remember { Snapshot.withoutReadObservation { uiMotion.itemFadeIn.takeIf { contentSwitch.progress == 1f } } }
                     ReorderableItem(
                         reorderState,
-                        key = item.libraryReorderKey,
+                        key = keyPrefix + item.libraryReorderKey,
                         modifier =
                             (
-                                if (isGridView) {
+                                if (shownGridView) {
                                     Modifier
                                 } else {
                                     Modifier.listRowBleed(
                                         screenSide,
                                     )
                                 }
-                            ).contentSwitch(contentSwitch).viewSwitchPop(viewPop),
+                            ).contentEnter(contentSwitch, contentKey).viewSwitchPop(viewPop),
                         enabled = reorderEnabled,
                         animateItemModifier =
-                            Modifier.animateItem(uiMotion.itemFadeIn, itemPlacement, uiMotion.itemFadeOut),
+                            Modifier.animateItem(fadeIn, itemPlacement, uiMotion.itemFadeOut),
                     ) {
                         val dragHandleModifier =
                             Modifier.draggableHandle(
@@ -780,7 +798,7 @@ fun LibraryContent(
                         itemContainer(
                             HiddenLibraryItem.from(item),
                             item,
-                            isGridView,
+                            shownGridView,
                             {
                                 dispatchLibraryItemClick(searchedItems, index, onPlaySongs, onItemClick)
                             },
@@ -788,7 +806,7 @@ fun LibraryContent(
                             LibraryItem(
                                 artistLabel = text.artist,
                                 item = item,
-                                isGridView = isGridView,
+                                isGridView = shownGridView,
                                 isCurrent = item is SongItem && playback.isCurrent,
                                 isPlaying = playback.isPlaying,
                                 onAlbumPlay =
@@ -823,9 +841,9 @@ fun LibraryContent(
                         .filter { it.title.containsNormalized(searchTerm) }
                 val results =
                     demoResults.filter {
-                        it.kind == demoKind(effectiveFilter) && it.title.containsNormalized(searchTerm)
+                        it.kind == demoKind(shownFilter) && it.title.containsNormalized(searchTerm)
                     }
-                if (effectiveFilter == LibraryFilter.PLAYLISTS && titles.isNotEmpty()) {
+                if (shownFilter == LibraryFilter.PLAYLISTS && titles.isNotEmpty()) {
                     if (grouped) {
                         item(
                             key = "header_${service.name}",
@@ -848,12 +866,12 @@ fun LibraryContent(
                             contentType = "service_demo",
                             span = { GridItemSpan(maxLineSpan) },
                         ) {
-                            DemoPlaylistRows(titles)
+                            Box(Modifier.contentEnter(contentSwitch, contentKey)) { DemoPlaylistRows(titles) }
                         }
                     }
                 } else if (results.isNotEmpty()) {
                     item(key = "service_${service.name}", contentType = "service_demo", span = { GridItemSpan(maxLineSpan) }) {
-                        DemoResultRows(service, results)
+                        Box(Modifier.contentEnter(contentSwitch, contentKey)) { DemoResultRows(service, results) }
                     }
                 } else if (selectedService == service) {
                     item(key = "empty_${service.name}", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
@@ -870,6 +888,11 @@ fun LibraryContent(
                             onAction = { serviceName = "" },
                         )
                     }
+                }
+            }
+            if (scrollHold > 0.dp) {
+                item(key = "library_scroll_hold", contentType = "spacer", span = { GridItemSpan(maxLineSpan) }) {
+                    Spacer(Modifier.height(scrollHold))
                 }
             }
         }
