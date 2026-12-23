@@ -863,7 +863,8 @@ compose.desktop {
                 } else {
                     versionComponents.joinToString(".")
                 }
-            description = "Oto, a YouTube Music client (fork of Metrolist, GPL-3.0)"
+            // Windows shows the description as the name of the running program: taskbar tooltip, Task Manager, exe properties.
+            description = if (platform == "win") "Oto" else "Oto, a YouTube Music client (fork of Metrolist, GPL-3.0)"
             copyright = "© 2026 auren0. Based on Metrolist, GPL-3.0"
             vendor = "auren0"
 
