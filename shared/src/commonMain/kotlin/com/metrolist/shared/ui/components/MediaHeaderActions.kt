@@ -195,6 +195,8 @@ fun ExpandableSearchBar(
     modifier: Modifier = Modifier,
     placeholder: String = stringResource(Res.string.search_songs),
     maxWidth: Dp? = null,
+    // False keeps the page where it is, scrolling only as far as the keyboard needs.
+    scrollForResults: Boolean = true,
 ) {
     val visibility = remember { MutableTransitionState(false) }
     visibility.targetState = visible
@@ -213,7 +215,7 @@ fun ExpandableSearchBar(
             }
         }
         var barSize by remember { mutableStateOf(IntSize.Zero) }
-        val revealHeight = searchResultsRevealHeight(imeBottom)
+        val revealHeight = if (scrollForResults || imeBottom > 0) searchResultsRevealHeight(imeBottom) else 0f
         LaunchedEffect(visibility.isIdle, visibility.currentState, imeBottom, barSize) {
             if (visibility.isIdle && visibility.currentState) {
                 bringIntoViewRequester.revealBelow(barSize, revealHeight)

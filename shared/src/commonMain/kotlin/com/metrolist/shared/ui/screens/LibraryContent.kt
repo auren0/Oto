@@ -661,6 +661,7 @@ fun LibraryContent(
                         onClose = toggleSearch,
                         placeholder = text.searchPlaceholder,
                         modifier = Modifier.padding(top = 8.dp),
+                        scrollForResults = false,
                     )
                 }
             }
