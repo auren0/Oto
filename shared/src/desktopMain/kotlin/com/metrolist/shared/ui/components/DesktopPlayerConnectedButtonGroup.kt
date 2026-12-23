@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -268,228 +267,228 @@ fun DesktopPlayerConnectedButtonGroup(
         }
     val minimumTouchTarget = LocalMinimumInteractiveComponentSize.current.takeOrElse { 0.dp }
 
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        val groups =
-            if (sectioned) {
-                listOf(leftActions, listOf(volumeAction) + rightActions)
-            } else {
-                listOf(leftActions + volumeAction + rightActions)
-            }
-        groups.forEachIndexed { groupIndex, actions ->
-            if (groupIndex > 0) Spacer(Modifier.weight(1f))
-            var measuredWidth by remember(groupIndex, sectioned) { mutableIntStateOf(0) }
-            var overflowWidth by remember(groupIndex, sectioned) { mutableIntStateOf(0) }
-            val density = LocalDensity.current
-            val spacingPx = with(density) { ButtonGroupDefaults.ConnectedSpaceBetween.toPx() }
-            val itemWidthPx = with(density) { playerGroupButtonWidth(height).coerceAtLeast(minimumTouchTarget).toPx() }
-            val overflowWidthPx =
-                if (overflowWidth > 0) {
-                    overflowWidth.toFloat()
+    SegmentedMenuTheme {
+        Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+            val groups =
+                if (sectioned) {
+                    listOf(leftActions, listOf(volumeAction) + rightActions)
                 } else {
-                    with(density) { 40.dp.coerceAtLeast(minimumTouchTarget).toPx() }
+                    listOf(leftActions + volumeAction + rightActions)
                 }
-            val lastVisibleIndex =
-                remember(measuredWidth, actions.size, itemWidthPx, spacingPx, overflowWidthPx) {
-                    playerControlLastVisibleIndex(measuredWidth.toFloat(), actions.size, itemWidthPx, spacingPx, overflowWidthPx)
-                }
-            ButtonGroup(
-                overflowIndicator = { menuState ->
-                    ButtonGroupDefaults.OverflowIndicator(
-                        menuState = menuState,
-                        // Square, so it is a circle like the other icon-only buttons.
-                        modifier = Modifier.size(height).onSizeChanged { size -> overflowWidth = size.width },
-                        colors =
-                            IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor =
-                                    if (menuState.isShowing) {
-                                        MaterialTheme.colorScheme.secondary
-                                    } else {
-                                        playerInactiveControlContainerColor()
-                                    },
-                                contentColor =
-                                    if (menuState.isShowing) {
-                                        MaterialTheme.colorScheme.onSecondary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSecondaryContainer
-                                    },
-                            ),
-                    )
-                },
-                expandedRatio = 1f,
-                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier =
-                    Modifier
-                        .height(height)
-                        .onSizeChanged { measuredWidth = it.width }
-                        .then(if (sectioned) Modifier else Modifier.weight(1f, fill = false))
-                        .playerControlBlend(),
-            ) {
-                actions.forEachIndexed { index, action ->
-                    customItem(
-                        buttonGroupContent = {
-                            val interactionSource = remember { MutableInteractionSource() }
-                            val startsSegment = index == 0
-                            val endsSegment = index == lastVisibleIndex
-                            val focusRequester = remember { FocusRequester() }
-                            var focused by remember { mutableStateOf(false) }
-                            // Capture focus before the position change replaces the toggle's focus target.
-                            val restoreFocus = remember(endsSegment) { focused && action.enabled }
-                            if (restoreFocus) {
-                                LaunchedEffect(endsSegment) { focusRequester.requestFocus() }
-                            }
-                            Box {
-                                PlayerGroupToggleButton(
-                                    checked = action.checked == true,
-                                    interactionSource = interactionSource,
-                                    onCheckedChange = { action.onClick() },
-                                    enabled = action.enabled,
-                                    leading = startsSegment,
-                                    trailing = endsSegment,
-                                    height = height,
-                                    contentPadding = PaddingValues(horizontal = if (action.text != null) 8.dp else 0.dp),
-                                    modifier =
-                                        Modifier
-                                            .focusRequester(focusRequester)
-                                            .onFocusChanged { focused = it.isFocused }
-                                            .navigationPopupSource()
-                                            .then(
-                                                if (action.text !=
-                                                    null
-                                                ) {
-                                                    Modifier.widthIn(min = playerGroupButtonWidth(height))
-                                                } else {
-                                                    Modifier.width(playerGroupButtonWidth(height))
-                                                },
-                                            ).then(
-                                                if (action ===
-                                                    volumeAction
-                                                ) {
-                                                    Modifier
-                                                        .onPreviewKeyEvent { event ->
-                                                            if (event.key in
-                                                                listOf(Key.DirectionUp, Key.DirectionDown, Key.Enter, Key.Spacebar)
-                                                            ) {
-                                                                if (event.type == KeyEventType.KeyDown) keyboardVolume = true
-                                                                true
-                                                            } else {
-                                                                false
-                                                            }
-                                                        }.hoverable(
-                                                            volumeHover,
-                                                        ).then(volumeScrollModifier)
-                                                } else {
-                                                    Modifier
-                                                },
-                                            ),
-                                ) {
-                                    if (action.text !=
-                                        null
-                                    ) {
-                                        Text(
-                                            action.text,
-                                            maxLines = 1,
-                                            modifier =
-                                                Modifier.semantics {
-                                                    contentDescription =
-                                                        action.contentDescription
-                                                },
-                                        )
-                                    } else {
-                                        Icon(action.icon, action.contentDescription, Modifier.size(iconSize))
-                                    }
+            groups.forEachIndexed { groupIndex, actions ->
+                if (groupIndex > 0) Spacer(Modifier.weight(1f))
+                var measuredWidth by remember(groupIndex, sectioned) { mutableIntStateOf(0) }
+                var overflowWidth by remember(groupIndex, sectioned) { mutableIntStateOf(0) }
+                val segments = rememberSegmentedMenuState()
+                val density = LocalDensity.current
+                val spacingPx = with(density) { ButtonGroupDefaults.ConnectedSpaceBetween.toPx() }
+                val itemWidthPx = with(density) { playerGroupButtonWidth(height).coerceAtLeast(minimumTouchTarget).toPx() }
+                val overflowWidthPx =
+                    if (overflowWidth > 0) {
+                        overflowWidth.toFloat()
+                    } else {
+                        with(density) { 40.dp.coerceAtLeast(minimumTouchTarget).toPx() }
+                    }
+                val lastVisibleIndex =
+                    remember(measuredWidth, actions.size, itemWidthPx, spacingPx, overflowWidthPx) {
+                        playerControlLastVisibleIndex(measuredWidth.toFloat(), actions.size, itemWidthPx, spacingPx, overflowWidthPx)
+                    }
+                ButtonGroup(
+                    overflowIndicator = { menuState ->
+                        ButtonGroupDefaults.OverflowIndicator(
+                            menuState = menuState,
+                            // Square, so it is a circle like the other icon-only buttons.
+                            modifier = Modifier.size(height).onSizeChanged { size -> overflowWidth = size.width },
+                            colors =
+                                IconButtonDefaults.filledTonalIconButtonColors(
+                                    containerColor =
+                                        if (menuState.isShowing) {
+                                            MaterialTheme.colorScheme.secondary
+                                        } else {
+                                            playerInactiveControlContainerColor()
+                                        },
+                                    contentColor =
+                                        if (menuState.isShowing) {
+                                            MaterialTheme.colorScheme.onSecondary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSecondaryContainer
+                                        },
+                                ),
+                        )
+                    },
+                    expandedRatio = 1f,
+                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier =
+                        Modifier
+                            .height(height)
+                            .onSizeChanged { measuredWidth = it.width }
+                            .then(if (sectioned) Modifier else Modifier.weight(1f, fill = false))
+                            .playerControlBlend(),
+                ) {
+                    actions.forEachIndexed { index, action ->
+                        customItem(
+                            buttonGroupContent = {
+                                val interactionSource = remember { MutableInteractionSource() }
+                                val startsSegment = index == 0
+                                val endsSegment = index == lastVisibleIndex
+                                val focusRequester = remember { FocusRequester() }
+                                var focused by remember { mutableStateOf(false) }
+                                // Capture focus before the position change replaces the toggle's focus target.
+                                val restoreFocus = remember(endsSegment) { focused && action.enabled }
+                                if (restoreFocus) {
+                                    LaunchedEffect(endsSegment) { focusRequester.requestFocus() }
                                 }
-                                if (action === volumeAction) {
-                                    // Fade and scale like the app's other popups instead of appearing at once.
-                                    PopupVisibility(visible = showVolume || keyboardVolume) {
-                                        Popup(
-                                            popupPositionProvider = remember { VolumePopupPosition },
-                                            onDismissRequest = {
-                                                showVolume = false
-                                                keyboardVolume = false
-                                            },
-                                            properties = PopupProperties(focusable = keyboardVolume),
+                                Box {
+                                    PlayerGroupToggleButton(
+                                        checked = action.checked == true,
+                                        interactionSource = interactionSource,
+                                        onCheckedChange = { action.onClick() },
+                                        enabled = action.enabled,
+                                        leading = startsSegment,
+                                        trailing = endsSegment,
+                                        height = height,
+                                        contentPadding = PaddingValues(horizontal = if (action.text != null) 8.dp else 0.dp),
+                                        modifier =
+                                            Modifier
+                                                .focusRequester(focusRequester)
+                                                .onFocusChanged { focused = it.isFocused }
+                                                .navigationPopupSource()
+                                                .then(
+                                                    if (action.text !=
+                                                        null
+                                                    ) {
+                                                        Modifier.widthIn(min = playerGroupButtonWidth(height))
+                                                    } else {
+                                                        Modifier.width(playerGroupButtonWidth(height))
+                                                    },
+                                                ).then(
+                                                    if (action ===
+                                                        volumeAction
+                                                    ) {
+                                                        Modifier
+                                                            .onPreviewKeyEvent { event ->
+                                                                if (event.key in
+                                                                    listOf(Key.DirectionUp, Key.DirectionDown, Key.Enter, Key.Spacebar)
+                                                                ) {
+                                                                    if (event.type == KeyEventType.KeyDown) keyboardVolume = true
+                                                                    true
+                                                                } else {
+                                                                    false
+                                                                }
+                                                            }.hoverable(
+                                                                volumeHover,
+                                                            ).then(volumeScrollModifier)
+                                                    } else {
+                                                        Modifier
+                                                    },
+                                                ),
+                                    ) {
+                                        if (action.text !=
+                                            null
                                         ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(20.dp),
-                                                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(0.75f),
-                                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                            Text(
+                                                action.text,
+                                                maxLines = 1,
                                                 modifier =
-                                                    Modifier
-                                                        .popupMotion()
-                                                        .hoverable(popupHover)
-                                                        .padding(bottom = 8.dp)
-                                                        .then(volumeScrollModifier),
+                                                    Modifier.semantics {
+                                                        contentDescription =
+                                                            action.contentDescription
+                                                    },
+                                            )
+                                        } else {
+                                            Icon(action.icon, action.contentDescription, Modifier.size(iconSize))
+                                        }
+                                    }
+                                    if (action === volumeAction) {
+                                        // Fade and scale like the app's other popups instead of appearing at once.
+                                        PopupVisibility(visible = showVolume || keyboardVolume) {
+                                            Popup(
+                                                popupPositionProvider = remember { VolumePopupPosition },
+                                                onDismissRequest = {
+                                                    showVolume = false
+                                                    keyboardVolume = false
+                                                },
+                                                properties = PopupProperties(focusable = keyboardVolume),
                                             ) {
-                                                Column(
-                                                    modifier = Modifier.padding(12.dp),
-                                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                                Surface(
+                                                    shape = RoundedCornerShape(20.dp),
+                                                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(0.75f),
+                                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                                    modifier =
+                                                        Modifier
+                                                            .popupMotion()
+                                                            .hoverable(popupHover)
+                                                            .padding(bottom = 8.dp)
+                                                            .then(volumeScrollModifier),
                                                 ) {
-                                                    Text(
-                                                        text = volumeFormat.format(sliderState.value.toDouble()),
-                                                        style = MaterialTheme.typography.labelLarge,
-                                                        maxLines = 1,
-                                                    )
-                                                    VerticalSlider(
-                                                        state = sliderState,
-                                                        onValueChange = onVolumeChange,
-                                                        topToBottom = false,
-                                                        interactionSource = sliderInteraction,
-                                                        modifier =
-                                                            Modifier.height(200.dp).semantics {
-                                                                contentDescription =
-                                                                    volumeLabel
+                                                    Column(
+                                                        modifier = Modifier.padding(12.dp),
+                                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                                    ) {
+                                                        Text(
+                                                            text = volumeFormat.format(sliderState.value.toDouble()),
+                                                            style = MaterialTheme.typography.labelLarge,
+                                                            maxLines = 1,
+                                                        )
+                                                        VerticalSlider(
+                                                            state = sliderState,
+                                                            onValueChange = onVolumeChange,
+                                                            topToBottom = false,
+                                                            interactionSource = sliderInteraction,
+                                                            modifier =
+                                                                Modifier.height(200.dp).semantics {
+                                                                    contentDescription =
+                                                                        volumeLabel
+                                                                },
+                                                            track = {
+                                                                SliderDefaults.Track(
+                                                                    sliderState = it,
+                                                                    trackCornerSize = Dp.Unspecified,
+                                                                    modifier = Modifier.width(32.dp),
+                                                                )
                                                             },
-                                                        track = {
-                                                            SliderDefaults.Track(
-                                                                sliderState = it,
-                                                                trackCornerSize = Dp.Unspecified,
-                                                                modifier = Modifier.width(32.dp),
-                                                            )
-                                                        },
-                                                    )
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
                                     }
                                 }
-                            }
-                        },
-                        menuContent = { menu ->
-                            val overflowIndex = (index - lastVisibleIndex - 1).coerceAtLeast(0)
-                            val overflowCount = (actions.size - lastVisibleIndex - 1).coerceAtLeast(1)
-                            val shape = MenuDefaults.itemShape(overflowIndex, overflowCount).shape
-                            // One shape clips first, so the background, the hover and press tint and the ripple of an
-                            // entry all share the same bounds.
-                            PlateMenuItem(
-                                text = action.contentDescription,
-                                icon = menuOutlineIcon(action.icon),
-                                shape = shape,
-                                restColor = MenuDefaults.groupStandardContainerColor,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                enabled = action.enabled,
-                                trailing =
-                                    when {
-                                        action.trailingText != null -> {
-                                            { Text(action.trailingText) }
-                                        }
+                            },
+                            menuContent = { menu ->
+                                // One shape clips first, so the background, the hover and press tint and the ripple of an
+                                // entry all share the same bounds.
+                                PlateMenuItem(
+                                    text = action.contentDescription,
+                                    icon = menuOutlineIcon(action.icon),
+                                    shape = segments.shape(index),
+                                    restColor = segmentedMenuItemColor,
+                                    modifier = Modifier.segmentedMenuItemPadding(),
+                                    enabled = action.enabled,
+                                    trailing =
+                                        when {
+                                            action.trailingText != null -> {
+                                                { Text(action.trailingText) }
+                                            }
 
-                                        action.checked == true -> {
-                                            { Icon(MenuOutlineIcons.Checkmark, null, Modifier.size(24.dp)) }
-                                        }
+                                            action.checked == true -> {
+                                                { Icon(MenuOutlineIcons.Checkmark, null, Modifier.size(24.dp)) }
+                                            }
 
-                                        else -> {
-                                            null
-                                        }
+                                            else -> {
+                                                null
+                                            }
+                                        },
+                                    onClick = {
+                                        action.onClick()
+                                        menu.dismiss()
                                     },
-                                onClick = {
-                                    action.onClick()
-                                    menu.dismiss()
-                                },
-                            )
-                        },
-                    )
+                                )
+                            },
+                        )
+                    }
                 }
             }
         }

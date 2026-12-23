@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -173,93 +172,98 @@ fun PlayerConnectedButtonGroup(
 
     if (actions.isEmpty()) return
 
-    ButtonGroup(
-        overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
-        expandedRatio = 1f,
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.height(touchTarget).playerControlBlend(),
-    ) {
-        actions.forEachIndexed { index, action ->
-            customItem(
-                buttonGroupContent = {
-                    val leading = index == 0
-                    val trailing = index == actions.lastIndex
-                    PlayerGroupToggleButton(
-                        checked = action.checked == true,
-                        onCheckedChange = { action.onClick() },
-                        leading = leading,
-                        trailing = trailing,
-                        height = touchTarget,
-                        enabled = action.enabled,
-                        contentPadding =
-                            if (action.text != null) {
-                                PaddingValues(horizontal = 8.dp)
-                            } else {
-                                PaddingValues(0.dp)
-                            },
-                        modifier =
-                            Modifier
-                                .navigationPopupSource()
-                                .then(if (action.text != null) Modifier.widthIn(min = buttonWidth) else Modifier.width(buttonWidth))
-                                .tvFocusHighlight(playerGroupButtonShapes(leading, trailing).shape, bringIntoView = false),
-                    ) {
-                        if (action.text != null) {
-                            Text(
-                                text = action.text,
-                                modifier = Modifier.semantics { contentDescription = action.contentDescription },
-                                style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1,
-                            )
-                        } else {
-                            Icon(
-                                imageVector = action.icon,
-                                contentDescription = action.contentDescription,
-                                modifier = Modifier.size(iconSize),
-                            )
-                        }
-                    }
-                },
-                menuContent = {
-                    // The menu draws an app surface, so take the accent from the app theme.
-                    PlayerControlColors {
-                        PlateMenuItem(
-                            text = action.contentDescription,
-                            icon = menuOutlineIcon(action.icon),
-                            selected = action.checked == true,
+    val segments = rememberSegmentedMenuState()
+    SegmentedMenuTheme {
+        ButtonGroup(
+            overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
+            expandedRatio = 1f,
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = modifier.height(touchTarget).playerControlBlend(),
+        ) {
+            actions.forEachIndexed { index, action ->
+                customItem(
+                    buttonGroupContent = {
+                        val leading = index == 0
+                        val trailing = index == actions.lastIndex
+                        PlayerGroupToggleButton(
+                            checked = action.checked == true,
+                            onCheckedChange = { action.onClick() },
+                            leading = leading,
+                            trailing = trailing,
+                            height = touchTarget,
                             enabled = action.enabled,
-                            modifier = Modifier.widthIn(min = 180.dp).padding(horizontal = 4.dp, vertical = 2.dp),
-                            trailing =
-                                if (action.checked == true || action.trailingText != null) {
-                                    @Composable {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                        ) {
-                                            if (action.trailingText != null) {
-                                                Text(
-                                                    action.trailingText,
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.Bold,
-                                                )
-                                            }
-                                            if (action.checked == true) {
-                                                Icon(
-                                                    MenuOutlineIcons.Checkmark,
-                                                    contentDescription = stringResource(Res.string.active),
-                                                    modifier = Modifier.size(24.dp),
-                                                )
+                            contentPadding =
+                                if (action.text != null) {
+                                    PaddingValues(horizontal = 8.dp)
+                                } else {
+                                    PaddingValues(0.dp)
+                                },
+                            modifier =
+                                Modifier
+                                    .navigationPopupSource()
+                                    .then(if (action.text != null) Modifier.widthIn(min = buttonWidth) else Modifier.width(buttonWidth))
+                                    .tvFocusHighlight(playerGroupButtonShapes(leading, trailing).shape, bringIntoView = false),
+                        ) {
+                            if (action.text != null) {
+                                Text(
+                                    text = action.text,
+                                    modifier = Modifier.semantics { contentDescription = action.contentDescription },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = action.icon,
+                                    contentDescription = action.contentDescription,
+                                    modifier = Modifier.size(iconSize),
+                                )
+                            }
+                        }
+                    },
+                    menuContent = {
+                        // The menu draws an app surface, so take the accent from the app theme.
+                        PlayerControlColors {
+                            PlateMenuItem(
+                                text = action.contentDescription,
+                                icon = menuOutlineIcon(action.icon),
+                                selected = action.checked == true,
+                                enabled = action.enabled,
+                                shape = segments.shape(index),
+                                restColor = segmentedMenuItemColor,
+                                modifier = Modifier.widthIn(min = 180.dp).segmentedMenuItemPadding(),
+                                trailing =
+                                    if (action.checked == true || action.trailingText != null) {
+                                        @Composable {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                            ) {
+                                                if (action.trailingText != null) {
+                                                    Text(
+                                                        action.trailingText,
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = FontWeight.Bold,
+                                                    )
+                                                }
+                                                if (action.checked == true) {
+                                                    Icon(
+                                                        MenuOutlineIcons.Checkmark,
+                                                        contentDescription = stringResource(Res.string.active),
+                                                        modifier = Modifier.size(24.dp),
+                                                    )
+                                                }
                                             }
                                         }
-                                    }
-                                } else {
-                                    null
-                                },
-                            onClick = { action.onClick() },
-                        )
-                    }
-                },
-            )
+                                    } else {
+                                        null
+                                    },
+                                onClick = { action.onClick() },
+                            )
+                        }
+                    },
+                )
+            }
         }
     }
 }
