@@ -167,6 +167,8 @@ import com.metrolist.shared.ui.motion.UiMotionDefaults
 import com.metrolist.shared.ui.motion.contentSwitch
 import com.metrolist.shared.ui.motion.rememberContentSwitch
 import com.metrolist.shared.ui.motion.rememberUiMotion
+import com.metrolist.shared.ui.motion.rememberViewSwitchPop
+import com.metrolist.shared.ui.motion.viewSwitchPop
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.LocalUseDesktopUi
@@ -189,6 +191,7 @@ import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.utils.normalizeForSearch
 import com.metrolist.shared.viewmodels.LibraryPresentation
 import com.metrolist.shared.viewmodels.LibraryPresentationInput
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -579,10 +582,15 @@ fun LibraryContent(
             } else {
                 LibraryGridCells(gridColumns)
             }
-        // A key per view makes the grid fade the old entries out while the new ones fade in.
-        val viewKey = if (isGridView) "grid_" else "list_"
-        // The old entries lie over the new ones while both are drawn, so they clear quickly instead of lingering.
-        val switchFadeOut = remember(uiMotion) { uiMotion.spec<Float>(UiMotionDefaults.QUICK_MILLIS) }
+        // Both views use the same keys, so a switch moves every entry to its new place instead of replacing it.
+        val viewPop = rememberViewSwitchPop(isGridView, uiMotion)
+        // While the search field opens or closes, entries follow it frame by frame; a spring would trail behind.
+        var settledSearch by remember { mutableStateOf(isSearchOpen) }
+        LaunchedEffect(isSearchOpen) {
+            delay(UiMotionDefaults.SLOW_MILLIS.toLong())
+            settledSearch = isSearchOpen
+        }
+        val itemPlacement = uiMotion.placementBounce.takeIf { settledSearch == isSearchOpen }
         val reorderState =
             rememberReorderableLazyGridState(
                 scrollState,
@@ -590,8 +598,8 @@ fun LibraryContent(
                 scrollMoveMode = ScrollMoveMode.INSERT,
             ) { from, to ->
                 if (reorderEnabled) {
-                    val fromItem = searchedItems.firstOrNull { viewKey + it.libraryReorderKey == from.key }
-                    val toItem = searchedItems.firstOrNull { viewKey + it.libraryReorderKey == to.key }
+                    val fromItem = searchedItems.firstOrNull { it.libraryReorderKey == from.key }
+                    val toItem = searchedItems.firstOrNull { it.libraryReorderKey == to.key }
                     if (fromItem != null && toItem != null) moveItem(fromItem, toItem, persist = false)
                 }
             }
@@ -732,7 +740,7 @@ fun LibraryContent(
             } else {
                 items(
                     count = searchedItems.size,
-                    key = { index -> viewKey + searchedItems[index].libraryReorderKey },
+                    key = { index -> searchedItems[index].libraryReorderKey },
                     contentType = { index -> searchedItems[index]::class },
                     span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
                 ) { index ->
@@ -746,7 +754,7 @@ fun LibraryContent(
                             ?.let { { moveItem(item, it) } }
                     ReorderableItem(
                         reorderState,
-                        key = viewKey + item.libraryReorderKey,
+                        key = item.libraryReorderKey,
                         modifier =
                             (
                                 if (isGridView) {
@@ -756,10 +764,10 @@ fun LibraryContent(
                                         screenSide,
                                     )
                                 }
-                            ).contentSwitch(contentSwitch),
+                            ).contentSwitch(contentSwitch).viewSwitchPop(viewPop),
                         enabled = reorderEnabled,
                         animateItemModifier =
-                            Modifier.animateItem(uiMotion.itemFadeIn, uiMotion.itemPlacement, switchFadeOut),
+                            Modifier.animateItem(uiMotion.itemFadeIn, itemPlacement, uiMotion.itemFadeOut),
                     ) {
                         val dragHandleModifier =
                             Modifier.draggableHandle(

@@ -3,9 +3,12 @@ package com.metrolist.shared.ui.motion
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -44,6 +47,9 @@ object UiMotionDefaults {
 
     const val PRESSED_SCALE = 0.97f
     const val POP_SCALE = 0.85f
+
+    /** Low enough to overshoot visibly once, without wobbling. */
+    const val BOUNCE_DAMPING = 0.65f
     val ContentShift = 32.dp
 }
 
@@ -65,6 +71,16 @@ class UiMotion internal constructor(
     val itemPlacement: FiniteAnimationSpec<IntOffset> = spec(UiMotionDefaults.SLOW_MILLIS)
     val color: FiniteAnimationSpec<Color> = spec(UiMotionDefaults.QUICK_MILLIS)
     val size: FiniteAnimationSpec<IntSize> = spec(UiMotionDefaults.SLOW_MILLIS)
+
+    /** Springs for entries that travel or grow and may overshoot their place a little. */
+    val placementBounce: FiniteAnimationSpec<IntOffset> =
+        if (enabled) {
+            spring(UiMotionDefaults.BOUNCE_DAMPING, Spring.StiffnessMedium, IntOffset.VisibilityThreshold)
+        } else {
+            snap()
+        }
+    val popBounce: FiniteAnimationSpec<Float> =
+        if (enabled) spring(UiMotionDefaults.BOUNCE_DAMPING, Spring.StiffnessMediumLow) else snap()
 }
 
 @Composable
