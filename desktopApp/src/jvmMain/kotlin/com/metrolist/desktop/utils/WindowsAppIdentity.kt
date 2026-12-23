@@ -44,6 +44,8 @@ internal object WindowsAppIdentity {
             Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, key, "DisplayName", displayName)
             Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, key, "IconUri", icon.absolutePath)
         }.onFailure { AppLogger.warning("WindowsAppIdentity", "Unable to register Windows app identity", it) }
+        runCatching { WindowsShortcutIdentity.apply(appId) }
+            .onFailure { AppLogger.warning("WindowsAppIdentity", "Unable to identify the Windows shortcuts", it) }
         runCatching {
             // Native images have no jpackage launcher property; their own executable is the launcher.
             val launcher =

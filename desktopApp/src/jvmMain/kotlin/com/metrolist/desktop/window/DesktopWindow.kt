@@ -2,6 +2,7 @@ package com.metrolist.desktop.window
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.currentCompositionLocalContext
 import androidx.compose.runtime.remember
@@ -21,6 +22,7 @@ import androidx.compose.ui.window.rememberDialogState
 import androidx.compose.ui.window.rememberWindowState
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.utils.rememberOtoWindowIcon
+import com.metrolist.desktop.utils.setOtoWindowIcon
 import dev.nucleusframework.window.tao.DecoratedDialog
 import dev.nucleusframework.window.tao.DecoratedWindow
 import dev.nucleusframework.window.tao.TaoWindow
@@ -191,6 +193,7 @@ internal fun DesktopWindow(
         alwaysOnTop = alwaysOnTop,
     ) {
         val frame = window
+        LaunchedEffect(frame) { setOtoWindowIcon(frame) }
         val scope =
             remember(frame) {
                 object : DesktopFrameWindowScope {
@@ -254,6 +257,7 @@ internal fun DesktopDialogWindow(
         onPreviewKeyEvent = onPreviewKeyEvent,
     ) {
         val dialog = window
+        LaunchedEffect(dialog) { setOtoWindowIcon(dialog) }
         val scope =
             remember(dialog) {
                 object : DesktopDialogWindowScope {

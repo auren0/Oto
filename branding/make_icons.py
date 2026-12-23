@@ -233,11 +233,10 @@ def svg(image, size=1024):
 
 
 def write_ico(path, sizes):
-    """A Windows icon with PNG entries. Small sizes show the bare record, which stays sharp in the tray."""
+    """A Windows icon with PNG entries. Every size keeps the background: the taskbar draws the small ones."""
     entries = []
     for size in sizes:
-        image = full_color(size, 0.96) if size <= 32 else tile(size)
-        entries.append((size, png_bytes(image)))
+        entries.append((size, png_bytes(tile(size))))
     header = struct.pack("<HHH", 0, 1, len(entries))
     offset = 6 + 16 * len(entries)
     directory = b""
@@ -378,7 +377,7 @@ def ios():
 def desktop_and_store():
     for path in (f"{DESKTOP}/logo.png", f"{DESKTOP}/logo_dark.png", f"{SHARED}/logo.png", "flatpak/com.metrolist.desktop.png"):
         STORE.save(out(path))
-    write_ico(BRANDING / "oto.ico", (16, 24, 32, 48, 64, 128, 256))
+    write_ico(BRANDING / "oto.ico", (16, 20, 24, 32, 40, 48, 64, 96, 128, 256))
     shutil.copyfile(BRANDING / "oto.ico", out(f"{DESKTOP}/logo.ico"))
     # macOS icons keep a transparent margin around the rounded square.
     mac = Image.new("RGBA", (1024, 1024))
