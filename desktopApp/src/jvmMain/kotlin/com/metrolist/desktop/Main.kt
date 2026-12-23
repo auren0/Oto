@@ -128,6 +128,7 @@ import com.metrolist.desktop.ui.screens.LoginDialog
 import com.metrolist.desktop.ui.screens.settings.ApplicationLogsDialog
 import com.metrolist.desktop.ui.screens.settings.IntegrationsOverlay
 import com.metrolist.desktop.ui.screens.settings.SettingsOverlay
+import com.metrolist.desktop.ui.theme.CjkFonts
 import com.metrolist.desktop.ui.theme.MetrolistTheme
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.ComposeTrayManager
@@ -995,6 +996,7 @@ fun main(args: Array<String>) {
         }
         configureDesktopJvmErrorFile()
         NativeMemoryTrimmer.limitArenasByReexec()
+        CjkFonts.preload()
         runDesktopApp(args)
     } catch (error: Throwable) {
         retryWithXWayland(error)

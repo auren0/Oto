@@ -172,3 +172,7 @@
 -dontwarn org.jetbrains.compose.reload.**
 
 -keepattributes Exceptions,InnerClasses,Signature,EnclosingMethod,*Annotation*
+
+# CjkFonts reads these internals by name.
+-keep class androidx.compose.ui.text.platform.PlatformFont_skikoKt { *; }
+-keep class androidx.compose.ui.text.platform.SkiaParagraph_skikoKt { *; }

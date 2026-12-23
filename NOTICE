@@ -1,0 +1,10 @@
+Third-party fonts
+=================
+
+Noto Sans JP, Noto Sans SC, Noto Sans KR
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Licensed under the SIL Open Font License, Version 1.1.
+License text: desktopApp/src/desktopMain/resources/fonts/cjk/OFL.txt (also packaged with the desktop app).
+
+The desktop app ships static Regular, Medium and Bold instances cut down to common characters
+by scripts/subset_cjk_fonts.py.

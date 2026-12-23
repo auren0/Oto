@@ -679,6 +679,7 @@ tasks.named<ProcessResources>("jvmProcessResources") {
                 add("logo.png")
                 add("logo_dark.png")
                 add("nucleus/nucleus-app.properties")
+                add("fonts/cjk/*")
                 if (platform == "mac") add("logo.icns")
                 if (platform == "win") add("logo.ico")
             },

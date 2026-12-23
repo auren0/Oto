@@ -53,7 +53,8 @@ private fun appFontFamily(
 fun AppTypography(): Typography {
     val localeList = currentAppLocaleList()
     val sharedTypography = MetrolistTypography(localeList)
-    val systemFamily = sharedTypography.bodyLarge.fontFamily ?: FontFamily.Default
+    val systemFamily =
+        rememberCjkFontFamily(sharedTypography.bodyLarge.fontFamily ?: FontFamily.Default, localeList[0].toLanguageTag())
     val family = appFontFamily(systemFamily, localeList[0].toLanguageTag())
     return Typography(
         fontFamily = family,
