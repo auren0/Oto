@@ -101,3 +101,4 @@ HANDOFF.md
 *.jks
 /release-artifacts/
 Oto-icon/
+desktopApp/src/desktopMain/resources/windows/Microsoft.Web.WebView2.*.xml
