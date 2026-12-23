@@ -16,16 +16,12 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,14 +30,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -93,16 +84,10 @@ import androidx.window.core.layout.WindowSizeClass
 import com.metrolist.shared.constants.WideNavigationRailCollapsedWidth
 import com.metrolist.shared.constants.WideNavigationRailExpandedWidth
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.drag_to_reorder_x
 import com.metrolist.shared.generated.resources.expand_sidebar
-import com.metrolist.shared.ui.haptics.HapticEvent
-import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.motion.deferredWidth
-import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.stringResource
-import sh.calvin.reorderable.ReorderableItem
-import sh.calvin.reorderable.rememberReorderableLazyListState
 
 class AdaptiveNavigationItem<T>(
     val key: T,
@@ -467,7 +452,12 @@ private fun <T> DesktopWideNavigationRail(
     }
     val animatedWidth =
         animateDpAsState(
-            targetValue = if (isSidebarExpanded) WideNavigationRailExpandedWidth else WideNavigationRailCollapsedWidth,
+            targetValue =
+                when {
+                    !isSidebarExpanded -> WideNavigationRailCollapsedWidth
+                    isEditing -> SidebarEditingWidth
+                    else -> WideNavigationRailExpandedWidth
+                },
             animationSpec =
                 spring(
                     dampingRatio = 0.82f,
@@ -533,127 +523,98 @@ private fun <T> DesktopWideNavigationRail(
                                 PaddingValues(0.dp)
                             },
                     ) {
-                        if (isEditing && onReorderFinished != null && onToggleVisibility != null) {
-                            val haptics = rememberMetrolistHaptics()
-                            val itemKeys = items.map { it.key }
-                            var itemOrder by remember(itemKeys) { mutableStateOf(itemKeys) }
-                            var pendingReorder by remember { mutableStateOf(false) }
-                            val editingItems = itemOrder.mapNotNull { key -> items.firstOrNull { it.key == key } }
-                            val lazyListState = rememberLazyListState()
-                            val reorderableState =
-                                rememberReorderableLazyListState(lazyListState) { from, to ->
-                                    itemOrder = itemOrder.toMutableList().apply { add(to.index, removeAt(from.index)) }
-                                    pendingReorder = true
-                                    haptics.perform(HapticEvent.DRAG_SNAP)
-                                }
-                            LaunchedEffect(reorderableState.isAnyItemDragging) {
-                                if (!reorderableState.isAnyItemDragging && pendingReorder) {
-                                    pendingReorder = false
-                                    if (itemOrder != itemKeys) onReorderFinished(itemOrder)
-                                }
-                            }
-                            DragScrollableColumn(
-                                state = lazyListState,
-                                modifier = Modifier.fillMaxWidth().fillMaxHeight(),
-                            ) {
-                                itemsIndexed(editingItems, key = { _, item -> item.key.toString() }) { _, item ->
-                                    ReorderableItem(reorderableState, key = item.key.toString()) { isDragging ->
-                                        EditingSidebarNavItem(
-                                            item = item,
-                                            onToggleVisibility = { onToggleVisibility(item.key) },
-                                            expanded = isSidebarExpanded,
-                                            isDragging = isDragging,
-                                            modifier =
-                                                Modifier.draggableHandle(
-                                                    onDragStarted = { haptics.perform(HapticEvent.DRAG_START) },
-                                                ),
-                                        )
-                                    }
-                                }
-                            }
-                        } else {
-                            Column(
-                                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                                verticalArrangement = Arrangement.spacedBy(if (isSidebarExpanded) 0.dp else 4.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                visibleItems.forEach { item ->
-                                    val selected = item.key == selectedKey
-                                    val icon: @Composable () -> Unit = {
-                                        AnimatedContent(
-                                            targetState = selected,
-                                            contentAlignment = Alignment.Center,
-                                            transitionSpec = {
-                                                (
-                                                    fadeIn(animationSpec = tween(180)) +
-                                                        scaleIn(
-                                                            initialScale = 0.8f,
-                                                            animationSpec =
-                                                                spring(
-                                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                                    stiffness = Spring.StiffnessMediumLow,
-                                                                ),
-                                                        )
-                                                ) togetherWith (
-                                                    fadeOut(animationSpec = tween(120)) +
-                                                        scaleOut(
-                                                            targetScale = 0.85f,
-                                                            animationSpec = tween(120),
-                                                        )
+                        SidebarEditSwitch(isEditing && onReorderFinished != null && onToggleVisibility != null) { editing ->
+                            if (editing && onReorderFinished != null && onToggleVisibility != null) {
+                                EditingSidebarList(
+                                    items = items,
+                                    expanded = isSidebarExpanded,
+                                    onReorderFinished = onReorderFinished,
+                                    onToggleVisibility = onToggleVisibility,
+                                )
+                            } else {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                                    verticalArrangement = Arrangement.spacedBy(if (isSidebarExpanded) 0.dp else 4.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    visibleItems.forEach { item ->
+                                        val selected = item.key == selectedKey
+                                        val icon: @Composable () -> Unit = {
+                                            AnimatedContent(
+                                                targetState = selected,
+                                                contentAlignment = Alignment.Center,
+                                                transitionSpec = {
+                                                    (
+                                                        fadeIn(animationSpec = tween(180)) +
+                                                            scaleIn(
+                                                                initialScale = 0.8f,
+                                                                animationSpec =
+                                                                    spring(
+                                                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                                        stiffness = Spring.StiffnessMediumLow,
+                                                                    ),
+                                                            )
+                                                    ) togetherWith (
+                                                        fadeOut(animationSpec = tween(120)) +
+                                                            scaleOut(
+                                                                targetScale = 0.85f,
+                                                                animationSpec = tween(120),
+                                                            )
+                                                    )
+                                                },
+                                                contentKey = { it },
+                                            ) { isSelected ->
+                                                Icon(
+                                                    imageVector = if (isSelected) item.selectedIcon else item.icon,
+                                                    contentDescription = null,
                                                 )
-                                            },
-                                            contentKey = { it },
-                                        ) { isSelected ->
-                                            Icon(
-                                                imageVector = if (isSelected) item.selectedIcon else item.icon,
-                                                contentDescription = null,
+                                            }
+                                        }
+                                        if (isSidebarExpanded) {
+                                            NavigationDrawerItem(
+                                                selected = selected,
+                                                onClick = { onSelect(item.key) },
+                                                icon = icon,
+                                                label = {
+                                                    Text(
+                                                        item.label,
+                                                        style = MaterialTheme.typography.labelLarge,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                },
+                                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+                                            )
+                                        } else {
+                                            WideNavigationRailItem(
+                                                selected = selected,
+                                                onClick = { onSelect(item.key) },
+                                                icon = icon,
+                                                label = {
+                                                    Text(
+                                                        text = item.label,
+                                                        // The item remembers the theme style from its first composition,
+                                                        // which predates the selected font.
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        textAlign = TextAlign.Center,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                },
+                                                railExpanded = false,
+                                                iconPosition = NavigationItemIconPosition.Top,
+                                                colors =
+                                                    WideNavigationRailItemDefaults.colors(
+                                                        selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                        selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
+                                                        selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                        selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    ),
+                                                modifier = Modifier.heightIn(min = 64.dp).padding(vertical = 4.dp),
                                             )
                                         }
-                                    }
-                                    if (isSidebarExpanded) {
-                                        NavigationDrawerItem(
-                                            selected = selected,
-                                            onClick = { onSelect(item.key) },
-                                            icon = icon,
-                                            label = {
-                                                Text(
-                                                    item.label,
-                                                    style = MaterialTheme.typography.labelLarge,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                )
-                                            },
-                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
-                                        )
-                                    } else {
-                                        WideNavigationRailItem(
-                                            selected = selected,
-                                            onClick = { onSelect(item.key) },
-                                            icon = icon,
-                                            label = {
-                                                Text(
-                                                    text = item.label,
-                                                    // The item remembers the theme style from its first composition,
-                                                    // which predates the selected font.
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    textAlign = TextAlign.Center,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                )
-                                            },
-                                            railExpanded = false,
-                                            iconPosition = NavigationItemIconPosition.Top,
-                                            colors =
-                                                WideNavigationRailItemDefaults.colors(
-                                                    selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                    selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
-                                                    selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                    selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-                                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                ),
-                                            modifier = Modifier.heightIn(min = 64.dp).padding(vertical = 4.dp),
-                                        )
                                     }
                                 }
                             }
@@ -753,78 +714,5 @@ private fun <T> SlimNavigationBarContent(
                 modifier = itemModifier(item.key),
             )
         }
-    }
-}
-
-@Composable
-private fun <T> EditingSidebarNavItem(
-    item: AdaptiveNavigationItem<T>,
-    onToggleVisibility: () -> Unit,
-    expanded: Boolean,
-    isDragging: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    val contentColor = if (item.visible) colorScheme.onSurface else colorScheme.onSurface.copy(alpha = 0.3f)
-    val handleInteractionSource = remember { MutableInteractionSource() }
-    val isHandleHovered by handleInteractionSource.collectIsHoveredAsState()
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .background(
-                    color = if (isDragging) colorScheme.secondaryContainer else Color.Transparent,
-                    shape = MaterialTheme.shapes.small,
-                ).padding(start = if (expanded) 36.dp else 8.dp, end = if (expanded) 12.dp else 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (expanded) {
-            Icon(
-                item.icon,
-                contentDescription = item.label,
-                tint = contentColor,
-                modifier = Modifier.size(24.dp),
-            )
-
-            Spacer(Modifier.width(12.dp))
-            Text(
-                item.label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = contentColor,
-                modifier = Modifier.weight(1f),
-            )
-
-            Checkbox(
-                checked = item.visible,
-                onCheckedChange = { onToggleVisibility() },
-                colors = CheckboxDefaults.colors(checkedColor = colorScheme.primary),
-            )
-        } else {
-            IconButton(
-                onClick = onToggleVisibility,
-                modifier = Modifier.size(40.dp),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
-                Icon(
-                    item.icon,
-                    contentDescription = item.label,
-                    tint = contentColor,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-        }
-
-        Icon(
-            MetrolistIcons.Default.DragIndicator,
-            contentDescription = stringResource(Res.string.drag_to_reorder_x, item.label),
-            tint = if (isDragging || isHandleHovered) colorScheme.primary else colorScheme.onSurfaceVariant,
-            modifier =
-                modifier
-                    .hoverable(handleInteractionSource)
-                    .size(24.dp)
-                    .padding(start = if (expanded) 4.dp else 0.dp),
-        )
     }
 }

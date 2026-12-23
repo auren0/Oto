@@ -14,6 +14,7 @@
 package com.metrolist.desktop.ui.layouts
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -103,6 +104,8 @@ import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.settings.desktopDefaultOpenTab
 import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.motion.UiMotionDefaults
+import com.metrolist.shared.ui.motion.rememberUiMotion
 import com.metrolist.shared.ui.navigation.AdaptiveFormFactor
 import com.metrolist.shared.ui.navigation.AdaptiveLayout
 import com.metrolist.shared.ui.navigation.AdaptiveNavigationItem
@@ -110,6 +113,7 @@ import com.metrolist.shared.ui.navigation.AdaptiveNavigationScaffold
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.Screen
+import com.metrolist.shared.ui.navigation.SidebarEditIcon
 import com.metrolist.shared.ui.navigation.currentAdaptiveLayout
 import com.metrolist.shared.ui.navigation.isNavigationBar
 import com.metrolist.shared.ui.navigation.navigationId
@@ -214,6 +218,15 @@ private fun DesktopNavigationScaffold(
             )
         }
 
+    val motion = rememberUiMotion()
+    // Held here because the header is rebuilt when the sidebar widens for editing.
+    val editProgress =
+        animateFloatAsState(
+            targetValue = if (LibraryState.isEditingSidebar) 1f else 0f,
+            animationSpec = motion.spec(UiMotionDefaults.STANDARD_MILLIS),
+            label = "sidebarEditIcon",
+        )
+
     AdaptiveNavigationScaffold(
         layout = adaptiveLayout,
         items = allItems,
@@ -281,14 +294,13 @@ private fun DesktopNavigationScaffold(
                         modifier = Modifier.size(36.dp),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
-                        Icon(
-                            imageVector = if (LibraryState.isEditingSidebar) MetrolistIcons.Default.Check else MetrolistIcons.Default.Edit,
+                        SidebarEditIcon(
+                            progress = { editProgress.value },
                             contentDescription =
                                 stringResource(
                                     if (LibraryState.isEditingSidebar) Res.string.done else Res.string.edit_sidebar,
                                 ),
                             tint = if (LibraryState.isEditingSidebar) colorScheme.primary else colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
@@ -307,14 +319,13 @@ private fun DesktopNavigationScaffold(
                         modifier = Modifier.size(36.dp),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
-                        Icon(
-                            imageVector = if (LibraryState.isEditingSidebar) MetrolistIcons.Default.Check else MetrolistIcons.Default.Edit,
+                        SidebarEditIcon(
+                            progress = { editProgress.value },
                             contentDescription =
                                 stringResource(
                                     if (LibraryState.isEditingSidebar) Res.string.done else Res.string.edit_sidebar,
                                 ),
                             tint = if (LibraryState.isEditingSidebar) colorScheme.primary else colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
