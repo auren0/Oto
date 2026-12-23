@@ -3,10 +3,8 @@ package com.metrolist.desktop.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
@@ -49,6 +47,8 @@ import androidx.compose.ui.window.PopupProperties
 import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.desktop.ui.layouts.sidePaneEnter
+import com.metrolist.desktop.ui.layouts.sidePaneExit
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.device_connect_picker_title
@@ -68,14 +68,11 @@ fun DeviceConnectSideSheet(
     panelWidth: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
-    val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-
     AnimatedVisibility(
         visible = UiState.showDeviceConnectPanel,
         modifier = modifier.fillMaxHeight(),
-        enter = expandHorizontally(expandFrom = Alignment.End, animationSpec = spatialSpec) + fadeIn(effectsSpec),
-        exit = shrinkHorizontally(shrinkTowards = Alignment.End, animationSpec = spatialSpec) + fadeOut(effectsSpec),
+        enter = sidePaneEnter(),
+        exit = sidePaneExit(),
     ) {
         DeviceConnectPanelSurface(panelWidth)
     }

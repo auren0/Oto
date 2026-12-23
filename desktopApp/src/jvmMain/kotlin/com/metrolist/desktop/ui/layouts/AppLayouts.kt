@@ -14,13 +14,6 @@
 package com.metrolist.desktop.ui.layouts
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -579,6 +572,23 @@ private fun ColumnScope.MainLayoutContent(
                 singlePaneWidth
             }
 
+        // What the panes that push the content aside will take once they have finished moving.
+        val queuePane =
+            if (!playerDrawersOverlayContent && isQueueOpen) {
+                preferredQueueWidth.coerceAtMost(maxQueueWidth) + ResizeHandleWidth
+            } else {
+                0.dp
+            }
+        val lyricsPane =
+            if (!playerDrawersOverlayContent && isLyricsOpen) {
+                preferredLyricsWidth.coerceAtMost(maxLyricsWidth) + ResizeHandleWidth
+            } else {
+                0.dp
+            }
+        val devicePane = if (!deviceConnectOverlaysContent && UiState.showDeviceConnectPanel) deviceConnectWidth else 0.dp
+        val sidePanes = queuePane + lyricsPane + devicePane
+        val contentWidth = steadyContentWidth(sidePanes, overlayWidth - MainContentPadding * 2 - sidePanes)
+
         Box(Modifier.fillMaxSize()) {
             Row(
                 modifier =
@@ -594,29 +604,14 @@ private fun ColumnScope.MainLayoutContent(
                     libraryGridState = libraryGridState,
                     onLibraryScrollStateChange = onLibraryScrollStateChange,
                     modifier = Modifier.weight(1f).fillMaxHeight(),
+                    contentModifier = contentWidth,
                 )
 
                 if (!playerDrawersOverlayContent) {
                     AnimatedVisibility(
                         visible = isQueueOpen,
-                        enter =
-                            expandHorizontally(
-                                expandFrom = Alignment.End,
-                                animationSpec =
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMediumLow,
-                                    ),
-                            ) + fadeIn(animationSpec = tween(200)),
-                        exit =
-                            shrinkHorizontally(
-                                shrinkTowards = Alignment.End,
-                                animationSpec =
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMedium,
-                                    ),
-                            ) + fadeOut(animationSpec = tween(150)),
+                        enter = sidePaneEnter(),
+                        exit = sidePaneExit(),
                     ) {
                         Row(modifier = Modifier.fillMaxHeight()) {
                             PaneResizeHandle(
@@ -633,24 +628,8 @@ private fun ColumnScope.MainLayoutContent(
 
                     AnimatedVisibility(
                         visible = isLyricsOpen,
-                        enter =
-                            expandHorizontally(
-                                expandFrom = Alignment.End,
-                                animationSpec =
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMediumLow,
-                                    ),
-                            ) + fadeIn(animationSpec = tween(200)),
-                        exit =
-                            shrinkHorizontally(
-                                shrinkTowards = Alignment.End,
-                                animationSpec =
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMedium,
-                                    ),
-                            ) + fadeOut(animationSpec = tween(150)),
+                        enter = sidePaneEnter(),
+                        exit = sidePaneExit(),
                     ) {
                         Row(modifier = Modifier.fillMaxHeight()) {
                             PaneResizeHandle(
@@ -702,6 +681,7 @@ private fun StandardContentSurface(
     libraryGridState: LazyGridState,
     onLibraryScrollStateChange: (LazyGridState) -> Unit,
     modifier: Modifier = Modifier,
+    contentModifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier,
@@ -716,7 +696,7 @@ private fun StandardContentSurface(
                 colorScheme = colorScheme,
                 libraryGridState = libraryGridState,
                 onLibraryScrollStateChange = onLibraryScrollStateChange,
-                modifier = Modifier.fillMaxSize(),
+                modifier = contentModifier.fillMaxSize(),
             )
             VideoMiniViewer(
                 colorScheme = colorScheme,
