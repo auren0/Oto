@@ -8,29 +8,19 @@
 package com.metrolist.android.ui.screens
 
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -65,6 +55,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalStartupPresentation
 import com.metrolist.android.playback.LocalPlayerConnection
+import com.metrolist.android.ui.component.ActionFabGroup
+import com.metrolist.android.ui.component.ActionFabGroupClearance
 import com.metrolist.android.ui.component.tabContentTopPadding
 import com.metrolist.android.ui.components.ErrorBox
 import com.metrolist.android.ui.components.handleItemClick
@@ -79,7 +71,6 @@ import com.metrolist.shared.generated.resources.home_offline_empty
 import com.metrolist.shared.generated.resources.no_playable_items
 import com.metrolist.shared.generated.resources.pin_to_speed_dial
 import com.metrolist.shared.generated.resources.player_not_ready
-import com.metrolist.shared.generated.resources.recognize_music
 import com.metrolist.shared.generated.resources.refresh
 import com.metrolist.shared.generated.resources.refreshing
 import com.metrolist.shared.generated.resources.shuffle
@@ -329,7 +320,7 @@ fun HomeScreen(
             contentPadding =
                 PaddingValues(
                     top = topPadding,
-                    bottom = miniPlayerInset + 16.dp,
+                    bottom = miniPlayerInset + if (isTv) 16.dp else ActionFabGroupClearance,
                 ),
             modifier =
                 Modifier
@@ -440,12 +431,11 @@ fun HomeScreen(
         }
 
         if (!isTv) {
-            HomeFloatingActions(
-                visibleState = showFloatingActions,
-                bottomInsetState = floatingActionsBottomInset,
+            ActionFabGroup(
+                visible = showFloatingActions.value,
                 onRecognizeMusic = onNavigateToRecognition,
                 onShuffle = ::shuffleHomeContent,
-                modifier = Modifier.align(Alignment.BottomEnd),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = floatingActionsBottomInset.value),
             )
         }
     }
@@ -466,49 +456,6 @@ fun HomeScreen(
             onDismiss = { showSpeedDialSurpriseMenu = false },
             onSetPinned = viewModel.shared::setSpeedDialSurprisePinned,
         )
-    }
-}
-
-@Composable
-private fun HomeFloatingActions(
-    visibleState: State<Boolean>,
-    bottomInsetState: State<Dp>,
-    onRecognizeMusic: () -> Unit,
-    onShuffle: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    AnimatedVisibility(
-        visible = visibleState.value,
-        enter = fadeIn() + slideInVertically { it / 2 },
-        exit = fadeOut() + slideOutVertically { it / 2 },
-        modifier = modifier.padding(bottom = bottomInsetState.value),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            SmallFloatingActionButton(
-                onClick = onRecognizeMusic,
-                shape = RoundedCornerShape(8.dp),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Outlined.AudioCapture,
-                    contentDescription = stringResource(Res.string.recognize_music),
-                )
-            }
-            FloatingActionButton(
-                onClick = onShuffle,
-                shape = RoundedCornerShape(12.dp),
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Rounded.Shuffle,
-                    contentDescription = stringResource(Res.string.shuffle),
-                )
-            }
-        }
     }
 }
 

@@ -13,11 +13,6 @@ import android.speech.RecognizerIntent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,11 +28,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -72,6 +63,8 @@ import com.metrolist.android.LocalPlayerExpanded
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.playback.LocalPlayerConnection
+import com.metrolist.android.ui.component.ActionFabGroup
+import com.metrolist.android.ui.component.RecognitionFabClearance
 import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
@@ -87,7 +80,6 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_link
 import com.metrolist.shared.generated.resources.artist_link
 import com.metrolist.shared.generated.resources.playlist_link
-import com.metrolist.shared.generated.resources.recognize_music
 import com.metrolist.shared.generated.resources.search_history_removal_failed
 import com.metrolist.shared.generated.resources.share_podcast
 import com.metrolist.shared.generated.resources.share_song
@@ -111,7 +103,6 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.isLikedAsState
-import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
 import com.metrolist.shared.ui.menu.rememberSongWithAlbum
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
@@ -518,7 +509,8 @@ fun SearchScreen(
                         onRetryLoadMore = searchViewModel.shared::retryLoadMoreFilteredResults,
                         currentSongId = currentSong?.id,
                         isPlaying = isPlaying,
-                        contentPadding = PaddingValues(bottom = bottomOverlayInset + 24.dp),
+                        contentPadding =
+                            PaddingValues(bottom = bottomOverlayInset + if (submitted) 24.dp else RecognitionFabClearance),
                         onArtistClick = { artistId ->
                             dismissKeyboardAndFocus()
                             navigator.navigate(Screen.Artist(artistId))
@@ -561,27 +553,14 @@ fun SearchScreen(
                 }
             }
 
-            AnimatedVisibility(
+            ActionFabGroup(
                 visible = !isQuerySubmitted && (isTv || showFloatingAction) && !isImeVisible,
-                enter = fadeIn() + slideInVertically { it / 2 },
-                exit = fadeOut() + slideOutVertically { it / 2 },
+                onRecognizeMusic = { navigator.navigate(Screen.Recognition) },
                 modifier =
                     Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(end = 16.dp, bottom = maxOf(imeBottomInset, floatingActionsBottomInset.value) + 16.dp),
-            ) {
-                FloatingActionButton(
-                    onClick = { navigator.navigate(Screen.Recognition) },
-                    shape = RoundedCornerShape(12.dp),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ) {
-                    Icon(
-                        imageVector = MetrolistIcons.Outlined.AudioCapture,
-                        contentDescription = stringResource(Res.string.recognize_music),
-                    )
-                }
-            }
+                        .padding(bottom = maxOf(imeBottomInset, floatingActionsBottomInset.value)),
+            )
         }
     }
 
