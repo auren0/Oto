@@ -6159,4 +6159,8 @@
     <string name="playlist_menu_change_cover">Change cover</string>
     <!-- Translators: Playlist menu item that removes the playlist's own cover so it shows its first track again. -->
     <string name="playlist_menu_remove_cover">Remove custom cover</string>
+    <!-- Translators: Short label of the floating button that plays the home page songs in random order. -->
+    <string name="fab_label_shuffle">Shuffle</string>
+    <!-- Translators: Short label of the floating button that recognizes the song playing nearby. -->
+    <string name="fab_label_identify_song">Identify song</string>
 </resources>
