@@ -1,0 +1,9 @@
+- Faster Android startup with a new Baseline Profile
+- History and Statistics open right away
+- Smoother Library and side panel animations
+- Rounded player menu
+- Bundled Japanese, Chinese and Korean fonts on desktop
+- "Oto" name and icon in the Windows taskbar
+- New labelled Shuffle and recognition buttons on phones
+- Fixed playlist creation and taps on track titles
+- Enter confirms dialogs
