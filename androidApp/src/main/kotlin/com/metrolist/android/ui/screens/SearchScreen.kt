@@ -45,10 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -65,6 +62,7 @@ import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.component.ActionFabGroup
 import com.metrolist.android.ui.component.RecognitionFabClearance
+import com.metrolist.android.ui.component.rememberActionFabExpansion
 import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
@@ -218,7 +216,7 @@ fun SearchScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val voiceSearchEnabled = Settings.shared.voiceSearchEnabled
     val isPlayerExpanded = LocalPlayerExpanded.current
-    var showFloatingAction by remember { mutableStateOf(true) }
+    val fabExpansion = rememberActionFabExpansion()
 
     val dismissKeyboardAndFocus = {
         keyboardController?.hide()
@@ -234,24 +232,6 @@ fun SearchScreen(
             onSearchResultsVisible(false)
         }
     }
-
-    val fabNestedScrollConnection =
-        remember {
-            object : NestedScrollConnection {
-                override fun onPreScroll(
-                    available: Offset,
-                    source: NestedScrollSource,
-                ): Offset {
-                    if (source == NestedScrollSource.UserInput) {
-                        when {
-                            available.y < -1f -> showFloatingAction = false
-                            available.y > 1f -> showFloatingAction = true
-                        }
-                    }
-                    return Offset.Zero
-                }
-            }
-        }
 
     val returnToMainSearch = {
         dismissKeyboardAndFocus()
@@ -387,7 +367,7 @@ fun SearchScreen(
                 Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .nestedScroll(fabNestedScrollConnection),
+                    .nestedScroll(fabExpansion.connection),
             contentAlignment = Alignment.TopCenter,
         ) {
             val searchBarEndPadding =
@@ -554,7 +534,8 @@ fun SearchScreen(
             }
 
             ActionFabGroup(
-                visible = !isQuerySubmitted && (isTv || showFloatingAction) && !isImeVisible,
+                visible = !isQuerySubmitted && !isImeVisible,
+                expanded = isTv || fabExpansion.expanded,
                 onRecognizeMusic = { navigator.navigate(Screen.Recognition) },
                 modifier =
                     Modifier

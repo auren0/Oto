@@ -43,9 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
@@ -57,6 +54,7 @@ import com.metrolist.android.LocalStartupPresentation
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.component.ActionFabGroup
 import com.metrolist.android.ui.component.ActionFabGroupClearance
+import com.metrolist.android.ui.component.rememberActionFabExpansion
 import com.metrolist.android.ui.component.tabContentTopPadding
 import com.metrolist.android.ui.components.ErrorBox
 import com.metrolist.android.ui.components.handleItemClick
@@ -184,24 +182,7 @@ fun HomeScreen(
     var isRefreshing by remember { mutableStateOf(false) }
     val showTopRefreshIndicator = isRefreshing || uiState.isRefreshing
     val isTv = LocalIsTv.current
-    val showFloatingActions = remember { mutableStateOf(true) }
-    val fabNestedScrollConnection =
-        remember {
-            object : NestedScrollConnection {
-                override fun onPreScroll(
-                    available: Offset,
-                    source: NestedScrollSource,
-                ): Offset {
-                    if (source == NestedScrollSource.UserInput) {
-                        when {
-                            available.y < -1f -> if (showFloatingActions.value) showFloatingActions.value = false
-                            available.y > 1f -> if (!showFloatingActions.value) showFloatingActions.value = true
-                        }
-                    }
-                    return Offset.Zero
-                }
-            }
-        }
+    val fabExpansion = rememberActionFabExpansion()
 
     val selectedChip = uiState.selectedChip
 
@@ -401,7 +382,7 @@ fun HomeScreen(
     }
 
     Box(
-        modifier = Modifier.fillMaxSize().nestedScroll(fabNestedScrollConnection),
+        modifier = Modifier.fillMaxSize().nestedScroll(fabExpansion.connection),
     ) {
         if (enablePullToRefresh) {
             val pullToRefreshState = rememberPullToRefreshState()
@@ -432,7 +413,8 @@ fun HomeScreen(
 
         if (!isTv) {
             ActionFabGroup(
-                visible = showFloatingActions.value,
+                visible = true,
+                expanded = fabExpansion.expanded,
                 onRecognizeMusic = onNavigateToRecognition,
                 onShuffle = ::shuffleHomeContent,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = floatingActionsBottomInset.value),
