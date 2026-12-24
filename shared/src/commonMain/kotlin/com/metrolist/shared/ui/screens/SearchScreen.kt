@@ -342,7 +342,7 @@ fun SearchBar(
                                 }
                             } else {
                                 Icon(
-                                    imageVector = MetrolistIcons.Default.Search,
+                                    imageVector = MetrolistIcons.Outlined.Search,
                                     contentDescription = null,
                                     modifier = Modifier.size(24.dp),
                                 )
@@ -360,7 +360,7 @@ fun SearchBar(
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
-                                        imageVector = MetrolistIcons.Rounded.Mic,
+                                        imageVector = MetrolistIcons.Outlined.Mic,
                                         contentDescription = microphoneContentDescription,
                                         modifier = Modifier.size(24.dp),
                                     )
@@ -408,7 +408,7 @@ fun SearchBar(
                         }
                     } else {
                         Icon(
-                            imageVector = MetrolistIcons.Default.Search,
+                            imageVector = MetrolistIcons.Outlined.Search,
                             contentDescription = null,
                             modifier = Modifier.size(iconSize),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -508,7 +508,7 @@ fun SearchBar(
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
-                                imageVector = MetrolistIcons.Rounded.Mic,
+                                imageVector = MetrolistIcons.Outlined.Mic,
                                 contentDescription = microphoneContentDescription,
                                 modifier = Modifier.size(iconSize),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,

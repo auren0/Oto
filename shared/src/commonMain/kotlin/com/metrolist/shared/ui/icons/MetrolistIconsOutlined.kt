@@ -124,6 +124,7 @@ object MetrolistIconsOutlined {
 
     val Lyrics: ImageVector get() = FluentIcons.CommentNoteRegular
 
+    val Mic: ImageVector get() = FluentIcons.MicRegular
     val MoreVert: ImageVector get() = FluentIcons.MoreVerticalRegular
 
     val MusicHistory: ImageVector get() = FluentIcons.MusicNote1Regular
